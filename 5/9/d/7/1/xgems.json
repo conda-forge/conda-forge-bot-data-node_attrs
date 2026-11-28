@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_python3.11.____cpython.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\nspdlog:\n- '1.17'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n- - python\n  - channel_sources\n",
+  "ci_support_linux_64_python3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nnumpy:\n- '2'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\nspdlog:\n- '1.17'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
   "ci_support_migrations": {
     "python315": {
       "migration_number": 1,
@@ -9,9 +9,6 @@
     }
   },
   "conda-forge.yml": {
-    "build_platform": {
-      "linux_ppc64le": "linux_64"
-    },
     "conda_build": {
       "pkg_format": "2"
     },
@@ -21,28 +18,30 @@
       "tooling_branch_name": "main"
     },
     "provider": {
-      "linux_aarch64": "default",
       "osx_arm64": "default",
       "win": "azure"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "83a1036bd340c7dceb50e8ddc6f6ae346aa0559d",
-  "feedstock_hash_ts": 1788697448,
+  "feedstock_hash": "ff7dbdad30037d48cb786c29c486f1b927255a4b",
+  "feedstock_hash_ts": 1795887717,
   "feedstock_name": "xgems",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
       "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
+      "doc_url": "https://xgems.readthedocs.io",
       "home": "https://github.com/gemshub/xgems",
       "license": "LGPL-3.0-or-later",
       "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
+      "license_file": [
+        "COPYING",
+        "COPYING.LESSER"
+      ],
+      "summary": "C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -54,7 +53,7 @@
     },
     "package": {
       "name": "xgems",
-      "version": "2.1.2"
+      "version": "2.2.2"
     },
     "requirements": {
       "build": [
@@ -62,7 +61,7 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "python",
@@ -70,27 +69,29 @@
         "setuptools",
         "wheel",
         "pybind11",
+        "numpy",
         "eigen >=3.4.0",
         "spdlog",
-        "gems3k",
-        "thermofun"
+        "nlohmann_json",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ],
       "run": [
         "python",
-        "gems3k",
-        "thermofun"
+        "numpy",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
+      "sha256": "13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130",
+      "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz"
     },
     "test": {
       "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp"
+        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp",
+        "python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\""
       ],
       "imports": [
         "xgems"
@@ -105,7 +106,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -113,6 +114,8 @@
       "elements": [
         "eigen",
         "gems3k",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
@@ -126,214 +129,7 @@
       "__set__": true,
       "elements": [
         "gems3k",
-        "python",
-        "thermofun"
-      ]
-    },
-    "test": {
-      "__set__": true,
-      "elements": []
-    }
-  },
-  "linux_aarch64_meta_yaml": {
-    "about": {
-      "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
-      "home": "https://github.com/gemshub/xgems",
-      "license": "LGPL-3.0-or-later",
-      "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
-    },
-    "build": {
-      "number": "1"
-    },
-    "extra": {
-      "recipe-maintainers": [
-        "gdmiron",
-        "dimitrikulik",
-        "sdmytrievs",
-        "allanleal"
-      ]
-    },
-    "package": {
-      "name": "xgems",
-      "version": "2.1.2"
-    },
-    "requirements": {
-      "build": [
-        "cxx_compiler_stub",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "cmake",
-        "make"
-      ],
-      "host": [
-        "python",
-        "pip",
-        "setuptools",
-        "wheel",
-        "pybind11",
-        "eigen >=3.4.0",
-        "spdlog",
-        "gems3k",
-        "thermofun"
-      ],
-      "run": [
-        "python",
-        "gems3k",
-        "thermofun"
-      ]
-    },
-    "schema_version": 0,
-    "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp"
-      ],
-      "imports": [
-        "xgems"
-      ]
-    }
-  },
-  "linux_aarch64_requirements": {
-    "build": {
-      "__set__": true,
-      "elements": [
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "cmake",
-        "cxx_compiler_stub",
-        "make"
-      ]
-    },
-    "host": {
-      "__set__": true,
-      "elements": [
-        "eigen",
-        "gems3k",
-        "pip",
-        "pybind11",
-        "python",
-        "setuptools",
-        "spdlog",
-        "thermofun",
-        "wheel"
-      ]
-    },
-    "run": {
-      "__set__": true,
-      "elements": [
-        "gems3k",
-        "python",
-        "thermofun"
-      ]
-    },
-    "test": {
-      "__set__": true,
-      "elements": []
-    }
-  },
-  "linux_ppc64le_meta_yaml": {
-    "about": {
-      "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
-      "home": "https://github.com/gemshub/xgems",
-      "license": "LGPL-3.0-or-later",
-      "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
-    },
-    "build": {
-      "number": "1"
-    },
-    "extra": {
-      "recipe-maintainers": [
-        "gdmiron",
-        "dimitrikulik",
-        "sdmytrievs",
-        "allanleal"
-      ]
-    },
-    "package": {
-      "name": "xgems",
-      "version": "2.1.2"
-    },
-    "requirements": {
-      "build": [
-        "cxx_compiler_stub",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "cmake",
-        "make"
-      ],
-      "host": [
-        "python",
-        "pip",
-        "setuptools",
-        "wheel",
-        "pybind11",
-        "eigen >=3.4.0",
-        "spdlog",
-        "gems3k",
-        "thermofun"
-      ],
-      "run": [
-        "python",
-        "gems3k",
-        "thermofun"
-      ]
-    },
-    "schema_version": 0,
-    "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp"
-      ],
-      "imports": [
-        "xgems"
-      ]
-    }
-  },
-  "linux_ppc64le_requirements": {
-    "build": {
-      "__set__": true,
-      "elements": [
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "cmake",
-        "cxx_compiler_stub",
-        "make"
-      ]
-    },
-    "host": {
-      "__set__": true,
-      "elements": [
-        "eigen",
-        "gems3k",
-        "pip",
-        "pybind11",
-        "python",
-        "setuptools",
-        "spdlog",
-        "thermofun",
-        "wheel"
-      ]
-    },
-    "run": {
-      "__set__": true,
-      "elements": [
-        "gems3k",
+        "numpy",
         "python",
         "thermofun"
       ]
@@ -346,15 +142,18 @@
   "meta_yaml": {
     "about": {
       "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
+      "doc_url": "https://xgems.readthedocs.io",
       "home": "https://github.com/gemshub/xgems",
       "license": "LGPL-3.0-or-later",
       "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
+      "license_file": [
+        "COPYING",
+        "COPYING.LESSER"
+      ],
+      "summary": "C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -366,7 +165,7 @@
     },
     "package": {
       "name": "xgems",
-      "version": "2.1.2"
+      "version": "2.2.2"
     },
     "requirements": {
       "build": [
@@ -374,80 +173,7 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make",
-        "python",
-        "pip",
-        "setuptools",
-        "wheel",
-        "ninja"
-      ],
-      "host": [
-        "python",
-        "pip",
-        "setuptools",
-        "wheel",
-        "pybind11",
-        "eigen >=3.4.0",
-        "spdlog",
-        "gems3k",
-        "thermofun"
-      ],
-      "run": [
-        "python",
-        "gems3k",
-        "thermofun"
-      ]
-    },
-    "schema_version": 0,
-    "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp",
-        "if exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp (exit 0) else (exit 1)"
-      ],
-      "imports": [
-        "xgems"
-      ]
-    }
-  },
-  "name": "xgems",
-  "osx_64_meta_yaml": {
-    "about": {
-      "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
-      "home": "https://github.com/gemshub/xgems",
-      "license": "LGPL-3.0-or-later",
-      "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
-    },
-    "build": {
-      "number": "1"
-    },
-    "extra": {
-      "recipe-maintainers": [
-        "gdmiron",
-        "dimitrikulik",
-        "sdmytrievs",
-        "allanleal"
-      ]
-    },
-    "package": {
-      "name": "xgems",
-      "version": "2.1.2"
-    },
-    "requirements": {
-      "build": [
-        "cxx_compiler_stub",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "cmake",
-        "make",
+        "ninja",
         "python",
         "pip",
         "setuptools",
@@ -459,29 +185,110 @@
         "setuptools",
         "wheel",
         "pybind11",
+        "numpy",
         "eigen >=3.4.0",
         "spdlog",
-        "gems3k",
-        "thermofun"
+        "nlohmann_json",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ],
       "run": [
         "python",
-        "gems3k",
-        "thermofun"
+        "numpy",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
+      "sha256": "13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130",
+      "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz"
     },
     "test": {
       "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp"
+        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp",
+        "python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\"",
+        "if not exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp exit /b 1"
       ],
-      "imports": null
+      "imports": [
+        "xgems"
+      ]
+    }
+  },
+  "name": "xgems",
+  "osx_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/gemshub/xgems",
+      "doc_url": "https://xgems.readthedocs.io",
+      "home": "https://github.com/gemshub/xgems",
+      "license": "LGPL-3.0-or-later",
+      "license_family": "LGPL",
+      "license_file": [
+        "COPYING",
+        "COPYING.LESSER"
+      ],
+      "summary": "C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes."
+    },
+    "build": {
+      "number": "0"
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "gdmiron",
+        "dimitrikulik",
+        "sdmytrievs",
+        "allanleal"
+      ]
+    },
+    "package": {
+      "name": "xgems",
+      "version": "2.2.2"
+    },
+    "requirements": {
+      "build": [
+        "cxx_compiler_stub",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "ninja",
+        "python",
+        "pip",
+        "setuptools",
+        "wheel"
+      ],
+      "host": [
+        "python",
+        "pip",
+        "setuptools",
+        "wheel",
+        "pybind11",
+        "numpy",
+        "eigen >=3.4.0",
+        "spdlog",
+        "nlohmann_json",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
+      ],
+      "run": [
+        "python",
+        "numpy",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
+      ]
+    },
+    "schema_version": 0,
+    "source": {
+      "sha256": "13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130",
+      "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz"
+    },
+    "test": {
+      "commands": [
+        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp",
+        "python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\""
+      ],
+      "imports": [
+        "xgems"
+      ]
     }
   },
   "osx_64_requirements": {
@@ -492,7 +299,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make",
+        "ninja",
         "pip",
         "python",
         "setuptools",
@@ -504,6 +311,8 @@
       "elements": [
         "eigen",
         "gems3k",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
@@ -517,6 +326,7 @@
       "__set__": true,
       "elements": [
         "gems3k",
+        "numpy",
         "python",
         "thermofun"
       ]
@@ -529,15 +339,18 @@
   "osx_arm64_meta_yaml": {
     "about": {
       "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
+      "doc_url": "https://xgems.readthedocs.io",
       "home": "https://github.com/gemshub/xgems",
       "license": "LGPL-3.0-or-later",
       "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
+      "license_file": [
+        "COPYING",
+        "COPYING.LESSER"
+      ],
+      "summary": "C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -549,7 +362,7 @@
     },
     "package": {
       "name": "xgems",
-      "version": "2.1.2"
+      "version": "2.2.2"
     },
     "requirements": {
       "build": [
@@ -557,7 +370,7 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make",
+        "ninja",
         "python",
         "pip",
         "setuptools",
@@ -569,29 +382,33 @@
         "setuptools",
         "wheel",
         "pybind11",
+        "numpy",
         "eigen >=3.4.0",
         "spdlog",
-        "gems3k",
-        "thermofun"
+        "nlohmann_json",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ],
       "run": [
         "python",
-        "gems3k",
-        "thermofun"
+        "numpy",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
+      "sha256": "13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130",
+      "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz"
     },
     "test": {
       "commands": [
-        "cat ${SRC_DIR}/conda_test_runner.sh",
-        "test -d ${PREFIX}/include/xGEMS",
-        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp"
+        "test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp",
+        "python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\""
       ],
-      "imports": null
+      "imports": [
+        "xgems"
+      ]
     }
   },
   "osx_arm64_requirements": {
@@ -602,7 +419,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make",
+        "ninja",
         "pip",
         "python",
         "setuptools",
@@ -614,6 +431,8 @@
       "elements": [
         "eigen",
         "gems3k",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
@@ -627,6 +446,7 @@
       "__set__": true,
       "elements": [
         "gems3k",
+        "numpy",
         "python",
         "thermofun"
       ]
@@ -645,8 +465,6 @@
   "parsing_error": false,
   "platforms": [
     "linux_64",
-    "linux_aarch64",
-    "linux_ppc64le",
     "osx_64",
     "osx_arm64",
     "win_64"
@@ -654,7 +472,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/xgems.json"
   },
-  "raw_meta_yaml": "{% set version = \"2.1.2\" %}\n\npackage:\n  name: xgems\n  version: {{ version }}\n\nsource:\n  url: https://github.com/gemshub/xgems/archive/v{{ version }}.tar.gz\n  sha256: 6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e\n\nbuild:\n  number: 1\n  skip: true  # [win and vc<14]\n\nrequirements:\n  build:\n    - {{ compiler('cxx') }}\n    - {{ compiler('c') }}\n    - {{ stdlib('c') }}\n    - cmake\n    - ninja  # [win]\n    - make   # [unix]\n    - python  # [win or osx]\n    - pip  # [win or osx]\n    - setuptools  # [win or osx]\n    - wheel  # [win or osx]\n\n  host:\n    - python\n    - pip\n    - setuptools\n    - wheel\n    - pybind11\n    - eigen >=3.4.0\n    - spdlog\n    - gems3k\n    - thermofun\n\n  run:\n    - python\n    - gems3k\n    - thermofun\n\ntest:\n  commands:\n    - cat ${SRC_DIR}/conda_test_runner.sh  # [unix]\n    - test -d ${PREFIX}/include/xGEMS  # [unix]\n    - test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp  # [unix]\n    - if exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp (exit 0) else (exit 1)  # [win]\n  imports:\n    - xgems  # [win]\n    - xgems  # [linux]\n\nabout:\n  home: https://github.com/gemshub/xgems\n  license: LGPL-3.0-or-later\n  license_family: LGPL\n  license_file: LICENSE\n  summary: The next-generation of C++ and Python API for GEMS geochemical modeling tool.\n  doc_url: https://github.com/gemshub/xgems\n  dev_url: https://github.com/gemshub/xgems\n\nextra:\n  recipe-maintainers:\n    - gdmiron\n    - dimitrikulik\n    - sdmytrievs\n    - allanleal\n",
+  "raw_meta_yaml": "{% set version = \"2.2.2\" %}\n\npackage:\n  name: xgems\n  version: {{ version }}\n\nsource:\n  url: https://github.com/gemshub/xgems/archive/v{{ version }}.tar.gz\n  sha256: 13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130\n\nbuild:\n  number: 0\n  skip: true  # [linux_aarch64 or linux_ppc64le or py==315]  # no gems3k 5 for these\n\nrequirements:\n  build:\n    - {{ compiler('cxx') }}\n    - {{ compiler('c') }}\n    - {{ stdlib('c') }}\n    - cmake\n    - ninja\n    - python  # [win or osx]\n    - pip  # [win or osx]\n    - setuptools  # [win or osx]\n    - wheel  # [win or osx]\n  host:\n    - python\n    - pip\n    - setuptools\n    - wheel\n    - pybind11\n    - numpy\n    - eigen >=3.4.0\n    - spdlog\n    - nlohmann_json\n    - gems3k >=5.2.3  # with the Optima solver built in\n    - thermofun >=0.7.1,<1\n  run:\n    - python\n    - numpy\n    - gems3k >=5.2.3\n    - thermofun >=0.7.1,<1\n\ntest:\n  commands:\n    - test -f ${PREFIX}/include/xGEMS/ChemicalEngine.hpp  # [unix]\n    - if not exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp exit /b 1  # [win]\n    - python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\"\n  imports:\n    - xgems\n\nabout:\n  home: https://github.com/gemshub/xgems\n  license: LGPL-3.0-or-later\n  license_family: LGPL\n  license_file:\n    - COPYING\n    - COPYING.LESSER\n  summary: C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes.\n  doc_url: https://xgems.readthedocs.io\n  dev_url: https://github.com/gemshub/xgems\n\nextra:\n  recipe-maintainers:\n    - gdmiron\n    - dimitrikulik\n    - sdmytrievs\n    - allanleal\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -664,8 +482,9 @@
       "cxx_compiler_stub",
       "eigen",
       "gems3k",
-      "make",
       "ninja",
+      "nlohmann_json",
+      "numpy",
       "pip",
       "pybind11",
       "python",
@@ -683,7 +502,6 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make",
         "ninja",
         "pip",
         "python",
@@ -699,6 +517,8 @@
         "cxx_compiler_stub",
         "eigen",
         "gems3k",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
@@ -715,6 +535,7 @@
         "c_stdlib_stub",
         "cxx_compiler_stub",
         "gems3k",
+        "numpy",
         "python",
         "thermofun"
       ]
@@ -733,7 +554,6 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make",
         "ninja",
         "pip",
         "python",
@@ -745,22 +565,25 @@
       "__set__": true,
       "elements": [
         "eigen >=3.4.0",
-        "gems3k",
+        "gems3k >=5.2.3",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
         "setuptools",
         "spdlog",
-        "thermofun",
+        "thermofun >=0.7.1,<1",
         "wheel"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "gems3k",
+        "gems3k >=5.2.3",
+        "numpy",
         "python",
-        "thermofun"
+        "thermofun >=0.7.1,<1"
       ]
     },
     "test": {
@@ -768,23 +591,26 @@
       "elements": []
     }
   },
-  "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz",
-  "version": "2.1.2",
+  "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz",
+  "version": "2.2.2",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/xgems.json"
   },
   "win_64_meta_yaml": {
     "about": {
       "dev_url": "https://github.com/gemshub/xgems",
-      "doc_url": "https://github.com/gemshub/xgems",
+      "doc_url": "https://xgems.readthedocs.io",
       "home": "https://github.com/gemshub/xgems",
       "license": "LGPL-3.0-or-later",
       "license_family": "LGPL",
-      "license_file": "LICENSE",
-      "summary": "The next-generation of C++ and Python API for GEMS geochemical modeling tool."
+      "license_file": [
+        "COPYING",
+        "COPYING.LESSER"
+      ],
+      "summary": "C++ and Python interface to the GEMS3K chemical equilibrium solver, with the Optima solver modes."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -796,7 +622,7 @@
     },
     "package": {
       "name": "xgems",
-      "version": "2.1.2"
+      "version": "2.2.2"
     },
     "requirements": {
       "build": [
@@ -816,25 +642,29 @@
         "setuptools",
         "wheel",
         "pybind11",
+        "numpy",
         "eigen >=3.4.0",
         "spdlog",
-        "gems3k",
-        "thermofun"
+        "nlohmann_json",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ],
       "run": [
         "python",
-        "gems3k",
-        "thermofun"
+        "numpy",
+        "gems3k >=5.2.3",
+        "thermofun >=0.7.1,<1"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "6206533e1f3462e0cff377bdb628213a4e6f0f864af98431904058781075b32e",
-      "url": "https://github.com/gemshub/xgems/archive/v2.1.2.tar.gz"
+      "sha256": "13160354385b37b0bbf79e1642e8602cc888b4189b19bf3ee06186fe6faf1130",
+      "url": "https://github.com/gemshub/xgems/archive/v2.2.2.tar.gz"
     },
     "test": {
       "commands": [
-        "if exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp (exit 0) else (exit 1)"
+        "if not exist %LIBRARY_PREFIX%\\include\\xGEMS\\ChemicalEngine.hpp exit /b 1",
+        "python -c \"import xgems, sys; sys.exit(0 if xgems.ChemicalEngineDicts.builtWithOptima() else 1)\""
       ],
       "imports": [
         "xgems"
@@ -861,6 +691,8 @@
       "elements": [
         "eigen",
         "gems3k",
+        "nlohmann_json",
+        "numpy",
         "pip",
         "pybind11",
         "python",
@@ -874,6 +706,7 @@
       "__set__": true,
       "elements": [
         "gems3k",
+        "numpy",
         "python",
         "thermofun"
       ]
