@@ -13,8 +13,8 @@
       "tooling_branch_name": "main"
     }
   },
-  "feedstock_hash": "913ed6eb204e2ec56781526d13e5a124f3c1a024",
-  "feedstock_hash_ts": 1795661490,
+  "feedstock_hash": "d0488c6ad5d1ae5e9de0637bac53fd26c94b6e19",
+  "feedstock_hash_ts": 1795910965,
   "feedstock_name": "tsnecuda",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -39,7 +39,7 @@
     },
     "package": {
       "name": "tsnecuda",
-      "version": "4.1.1"
+      "version": "4.2.0"
     },
     "requirements": {
       "build": [
@@ -59,7 +59,6 @@
         "cuda-version 12.9",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "cuda-version 13.4"
       ],
@@ -71,8 +70,8 @@
     },
     "schema_version": 0,
     "source": {
-      "sha256": "b4171f7a37fb1b349e1337e8f4567152f72d268a5af231af452b7b3177c5cfc0",
-      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.1.1.tar.gz"
+      "sha256": "bbe187ad5e1ed46685def811f79e9ae7f02de496a23ce5258e7cc8d490086a8c",
+      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.2.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -102,7 +101,6 @@
         "libblas",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "libfaiss",
         "pip",
@@ -145,7 +143,7 @@
     },
     "package": {
       "name": "tsnecuda",
-      "version": "4.1.1"
+      "version": "4.2.0"
     },
     "requirements": {
       "build": [
@@ -166,7 +164,6 @@
         "cuda-version 12.9",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "cuda-version 13.4"
       ],
@@ -178,8 +175,8 @@
     },
     "schema_version": 0,
     "source": {
-      "sha256": "b4171f7a37fb1b349e1337e8f4567152f72d268a5af231af452b7b3177c5cfc0",
-      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.1.1.tar.gz"
+      "sha256": "bbe187ad5e1ed46685def811f79e9ae7f02de496a23ce5258e7cc8d490086a8c",
+      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.2.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -205,7 +202,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/tsnecuda.json"
   },
-  "raw_meta_yaml": "{% set version = \"4.1.1\" %}\n\npackage:\n  name: tsnecuda\n  version: {{ version }}\n\nsource:\n  url: https://github.com/CannyLab/tsne-cuda/archive/refs/tags/{{ version }}.tar.gz\n  sha256: b4171f7a37fb1b349e1337e8f4567152f72d268a5af231af452b7b3177c5cfc0\n\nbuild:\n  number: 0\n  # Linux and Windows; needs a CUDA compiler\n  skip: true  # [osx or cuda_compiler_version == \"None\"]\n  string: cuda{{ cuda_compiler_version | replace('.', '') }}py{{ CONDA_PY }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}\n\nrequirements:\n  build:\n    - {{ stdlib('c') }}\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('cuda') }}\n    - cmake\n    - make   # [unix]\n    - ninja  # [win]\n  host:\n    - python\n    - pip\n    - setuptools\n    # tsnecuda links no CPU BLAS/LAPACK itself (its only GEMM is GPU cuBLAS);\n    # FAISS carries its own BLAS transitively. Floor FAISS at 1.10 (the newest\n    # on conda-forge) so we don't regress to the netlib-era 1.9.0.\n    - libfaiss >=1.10\n    # Steer FAISS to its self-contained openblas variant. The default *mkl\n    # variant is broken against current conda-forge MKL (faiss expects\n    # libmkl_intel_lp64.so.2, which oneMKL 2026.x no longer ships), and openblas\n    # is lighter and portable. tsnecuda itself does not link this.\n    - libblas * *openblas\n    # The build skips when there's no CUDA compiler (see build.skip above), so\n    # these are always present in a real build; the selectors keep the recipe\n    # valid for the no-CUDA metadata pass without jinja control flow.\n    - cuda-version {{ cuda_compiler_version }}  # [cuda_compiler_version != \"None\"]\n    - libcublas-dev                             # [cuda_compiler_version != \"None\"]\n    - libcufft-dev                              # [cuda_compiler_version != \"None\"]\n    - libcusolver-dev                           # [cuda_compiler_version != \"None\"]\n    - libcusparse-dev                           # [cuda_compiler_version != \"None\"]\n  run:\n    - python\n    - numpy\n    # keep the FAISS BLAS variant consistent (and self-contained) at install time\n    - libblas * *openblas\n\ntest:\n  imports:\n    - tsnecuda\n  commands:\n    # Constructing TSNE loads libtsnecuda (and with it FAISS and the CUDA\n    # libraries) without touching a GPU, so a missing shared library or DLL\n    # fails here even on the GPU-less CI runners.\n    - python -c \"from tsnecuda import TSNE; TSNE()\"\n\nabout:\n  home: https://github.com/CannyLab/tsne-cuda\n  license: BSD-3-Clause\n  license_file:\n    - LICENSE\n\n  summary: GPU Accelerated t-SNE for CUDA with Python bindings\n  dev_url: https://github.com/CannyLab/tsne-cuda\n\nextra:\n  recipe-maintainers:\n    - h-vetinari\n    - DavidMChan\n",
+  "raw_meta_yaml": "{% set version = \"4.2.0\" %}\n\npackage:\n  name: tsnecuda\n  version: {{ version }}\n\nsource:\n  url: https://github.com/CannyLab/tsne-cuda/archive/refs/tags/{{ version }}.tar.gz\n  sha256: bbe187ad5e1ed46685def811f79e9ae7f02de496a23ce5258e7cc8d490086a8c\n\nbuild:\n  number: 0\n  # Linux and Windows; needs a CUDA compiler\n  skip: true  # [osx or cuda_compiler_version == \"None\"]\n  string: cuda{{ cuda_compiler_version | replace('.', '') }}py{{ CONDA_PY }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}\n\nrequirements:\n  build:\n    - {{ stdlib('c') }}\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('cuda') }}\n    - cmake\n    - make   # [unix]\n    - ninja  # [win]\n  host:\n    - python\n    - pip\n    - setuptools\n    # tsnecuda links no CPU BLAS/LAPACK itself (its only GEMM is GPU cuBLAS);\n    # FAISS carries its own BLAS transitively. Floor FAISS at 1.10 (the newest\n    # on conda-forge) so we don't regress to the netlib-era 1.9.0.\n    - libfaiss >=1.10\n    # Steer FAISS to its self-contained openblas variant. The default *mkl\n    # variant is broken against current conda-forge MKL (faiss expects\n    # libmkl_intel_lp64.so.2, which oneMKL 2026.x no longer ships), and openblas\n    # is lighter and portable. tsnecuda itself does not link this.\n    - libblas * *openblas\n    # The build skips when there's no CUDA compiler (see build.skip above), so\n    # these are always present in a real build; the selectors keep the recipe\n    # valid for the no-CUDA metadata pass without jinja control flow.\n    - cuda-version {{ cuda_compiler_version }}  # [cuda_compiler_version != \"None\"]\n    - libcublas-dev                             # [cuda_compiler_version != \"None\"]\n    - libcufft-dev                              # [cuda_compiler_version != \"None\"]\n    - libcusparse-dev                           # [cuda_compiler_version != \"None\"]\n  run:\n    - python\n    - numpy\n    # keep the FAISS BLAS variant consistent (and self-contained) at install time\n    - libblas * *openblas\n\ntest:\n  imports:\n    - tsnecuda\n  commands:\n    # Constructing TSNE loads libtsnecuda (and with it FAISS and the CUDA\n    # libraries) without touching a GPU, so a missing shared library or DLL\n    # fails here even on the GPU-less CI runners.\n    - python -c \"from tsnecuda import TSNE; TSNE()\"\n\nabout:\n  home: https://github.com/CannyLab/tsne-cuda\n  license: BSD-3-Clause\n  license_file:\n    - LICENSE\n\n  summary: GPU Accelerated t-SNE for CUDA with Python bindings\n  dev_url: https://github.com/CannyLab/tsne-cuda\n\nextra:\n  recipe-maintainers:\n    - h-vetinari\n    - DavidMChan\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -218,7 +215,6 @@
       "libblas",
       "libcublas-dev",
       "libcufft-dev",
-      "libcusolver-dev",
       "libcusparse-dev",
       "libfaiss",
       "make",
@@ -253,7 +249,6 @@
         "libblas",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "libfaiss",
         "pip",
@@ -300,7 +295,6 @@
         "libblas * *openblas",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "libfaiss >=1.10",
         "pip",
@@ -321,8 +315,8 @@
       "elements": []
     }
   },
-  "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.1.1.tar.gz",
-  "version": "4.1.1",
+  "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.2.0.tar.gz",
+  "version": "4.2.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/tsnecuda.json"
   },
@@ -348,7 +342,7 @@
     },
     "package": {
       "name": "tsnecuda",
-      "version": "4.1.1"
+      "version": "4.2.0"
     },
     "requirements": {
       "build": [
@@ -368,7 +362,6 @@
         "cuda-version 12.9",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "cuda-version 13.4"
       ],
@@ -380,8 +373,8 @@
     },
     "schema_version": 0,
     "source": {
-      "sha256": "b4171f7a37fb1b349e1337e8f4567152f72d268a5af231af452b7b3177c5cfc0",
-      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.1.1.tar.gz"
+      "sha256": "bbe187ad5e1ed46685def811f79e9ae7f02de496a23ce5258e7cc8d490086a8c",
+      "url": "https://github.com/CannyLab/tsne-cuda/archive/refs/tags/4.2.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -411,7 +404,6 @@
         "libblas",
         "libcublas-dev",
         "libcufft-dev",
-        "libcusolver-dev",
         "libcusparse-dev",
         "libfaiss",
         "pip",
