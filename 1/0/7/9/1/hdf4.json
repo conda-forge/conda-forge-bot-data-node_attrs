@@ -1,13 +1,8 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '12'\ncdt_name:\n- cos6\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '12'\ndocker_image:\n- quay.io/condaforge/linux-anvil-cos7-x86_64\nlibjpeg_turbo:\n- '3'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzlib:\n- '1.2'\n",
-  "ci_support_migrations": {
-    "libjpeg_turbo3": {
-      "migration_number": 1,
-      "migrator_ts": 1693842343.429878
-    }
-  },
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nhdf4:\n- 4.2.15\nlibjpeg_turbo:\n- '3'\nlibnetcdf:\n- 4.10.1\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - fortran_compiler_version\nzlib:\n- '1'\n",
+  "ci_support_migrations": {},
   "conda-forge.yml": {
     "build_platform": {
       "linux_aarch64": "linux_64",
@@ -27,8 +22,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "4f6a228797ab5051ce1bf5ca9e71869c0496d9c8",
-  "feedstock_hash_ts": 1795875997,
+  "feedstock_hash": "d743a636d178b9dc160bd880e7b4f1d0ae66b4e0",
+  "feedstock_hash_ts": 1795913669,
   "feedstock_name": "hdf4",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -42,7 +37,10 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": [
+        "fortran_compiler_stub"
+      ],
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -62,15 +60,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -81,11 +77,21 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
@@ -95,10 +101,69 @@
         "hdiff -V",
         "h4_ncgen -V",
         "h4_ncdump -V",
+        "h4_ncdump-shared -V",
+        "test ! -e ${PREFIX}/bin/ncdump-shared",
         "test -f ${PREFIX}/lib/libdf.a",
         "test -f ${PREFIX}/lib/libmfhdf.a",
         "test -f ${PREFIX}/lib/libdf${SHLIB_EXT}",
-        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}"
+        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libdf.so.0",
+        "test -f ${PREFIX}/lib/libmfhdf.so.0",
+        "test ! -e ${PREFIX}/include/netcdf.inc",
+        "test ! -e ${PREFIX}/include/error.h",
+        "test ! -e ${PREFIX}/include/types.h",
+        "test ! -e ${PREFIX}/include/xdr.h",
+        "test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}",
+        "test ! -e ${PREFIX}/lib/libxdr.a",
+        "test -f ${PREFIX}/include/hdf.f90",
+        "test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}",
+        "${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt",
+        "./sdrt",
+        "test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}",
+        "test -f ${PREFIX}/bin/h4cc",
+        "test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake",
+        "test -f ${PREFIX}/lib/libhdf4.settings",
+        "test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"",
+        "test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"",
+        "h4cc h4cctest.c -o h4cc-static",
+        "./h4cc-static",
+        "h4cc -shlib h4cctest.c -o h4cc-shared",
+        "./h4cc-shared",
+        "cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}",
+        "cmake --build cmakebuild",
+        "cmakebuild/h4c-shared",
+        "cmakebuild/h4c-static",
+        "cmakebuild/h4f-shared",
+        "ncgen -k classic -b -o nc3test.nc nc3test.cdl",
+        "h4cc -shlib nc3read.c -o nc3read",
+        "./nc3read",
+        "h4_ncdump nc3test.nc > nc3h4.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3h4.cdl",
+        "grep -q 'r = 10, 20' nc3h4.cdl",
+        "cp nc3test.nc nc3w.nc",
+        "h4cc -shlib nc3write.c -o nc3write",
+        "./nc3write nc3w.nc",
+        "ncdump nc3w.nc > nc3w.cdl",
+        "grep -q 'v:a = 7' nc3w.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3w.cdl",
+        "grep -q 'r = 10, 20' nc3w.cdl"
+      ],
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
+        "cmake",
+        "ninja",
+        "libnetcdf"
       ]
     }
   },
@@ -106,15 +171,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -130,7 +193,14 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "fortran_compiler_stub",
+        "libnetcdf",
+        "ninja"
+      ]
     }
   },
   "linux_aarch64_meta_yaml": {
@@ -144,7 +214,10 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": [
+        "fortran_compiler_stub"
+      ],
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -164,15 +237,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -183,11 +254,21 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
@@ -197,10 +278,69 @@
         "hdiff -V",
         "h4_ncgen -V",
         "h4_ncdump -V",
+        "h4_ncdump-shared -V",
+        "test ! -e ${PREFIX}/bin/ncdump-shared",
         "test -f ${PREFIX}/lib/libdf.a",
         "test -f ${PREFIX}/lib/libmfhdf.a",
         "test -f ${PREFIX}/lib/libdf${SHLIB_EXT}",
-        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}"
+        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libdf.so.0",
+        "test -f ${PREFIX}/lib/libmfhdf.so.0",
+        "test ! -e ${PREFIX}/include/netcdf.inc",
+        "test ! -e ${PREFIX}/include/error.h",
+        "test ! -e ${PREFIX}/include/types.h",
+        "test ! -e ${PREFIX}/include/xdr.h",
+        "test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}",
+        "test ! -e ${PREFIX}/lib/libxdr.a",
+        "test -f ${PREFIX}/include/hdf.f90",
+        "test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}",
+        "${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt",
+        "./sdrt",
+        "test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}",
+        "test -f ${PREFIX}/bin/h4cc",
+        "test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake",
+        "test -f ${PREFIX}/lib/libhdf4.settings",
+        "test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"",
+        "test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"",
+        "h4cc h4cctest.c -o h4cc-static",
+        "./h4cc-static",
+        "h4cc -shlib h4cctest.c -o h4cc-shared",
+        "./h4cc-shared",
+        "cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}",
+        "cmake --build cmakebuild",
+        "cmakebuild/h4c-shared",
+        "cmakebuild/h4c-static",
+        "cmakebuild/h4f-shared",
+        "ncgen -k classic -b -o nc3test.nc nc3test.cdl",
+        "h4cc -shlib nc3read.c -o nc3read",
+        "./nc3read",
+        "h4_ncdump nc3test.nc > nc3h4.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3h4.cdl",
+        "grep -q 'r = 10, 20' nc3h4.cdl",
+        "cp nc3test.nc nc3w.nc",
+        "h4cc -shlib nc3write.c -o nc3write",
+        "./nc3write nc3w.nc",
+        "ncdump nc3w.nc > nc3w.cdl",
+        "grep -q 'v:a = 7' nc3w.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3w.cdl",
+        "grep -q 'r = 10, 20' nc3w.cdl"
+      ],
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
+        "cmake",
+        "ninja",
+        "libnetcdf"
       ]
     }
   },
@@ -208,15 +348,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -232,7 +370,14 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "fortran_compiler_stub",
+        "libnetcdf",
+        "ninja"
+      ]
     }
   },
   "linux_ppc64le_meta_yaml": {
@@ -246,7 +391,10 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": [
+        "fortran_compiler_stub"
+      ],
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -266,15 +414,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -285,11 +431,21 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
@@ -299,10 +455,69 @@
         "hdiff -V",
         "h4_ncgen -V",
         "h4_ncdump -V",
+        "h4_ncdump-shared -V",
+        "test ! -e ${PREFIX}/bin/ncdump-shared",
         "test -f ${PREFIX}/lib/libdf.a",
         "test -f ${PREFIX}/lib/libmfhdf.a",
         "test -f ${PREFIX}/lib/libdf${SHLIB_EXT}",
-        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}"
+        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libdf.so.0",
+        "test -f ${PREFIX}/lib/libmfhdf.so.0",
+        "test ! -e ${PREFIX}/include/netcdf.inc",
+        "test ! -e ${PREFIX}/include/error.h",
+        "test ! -e ${PREFIX}/include/types.h",
+        "test ! -e ${PREFIX}/include/xdr.h",
+        "test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}",
+        "test ! -e ${PREFIX}/lib/libxdr.a",
+        "test -f ${PREFIX}/include/hdf.f90",
+        "test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}",
+        "${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt",
+        "./sdrt",
+        "test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}",
+        "test -f ${PREFIX}/bin/h4cc",
+        "test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake",
+        "test -f ${PREFIX}/lib/libhdf4.settings",
+        "test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"",
+        "test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"",
+        "h4cc h4cctest.c -o h4cc-static",
+        "./h4cc-static",
+        "h4cc -shlib h4cctest.c -o h4cc-shared",
+        "./h4cc-shared",
+        "cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}",
+        "cmake --build cmakebuild",
+        "cmakebuild/h4c-shared",
+        "cmakebuild/h4c-static",
+        "cmakebuild/h4f-shared",
+        "ncgen -k classic -b -o nc3test.nc nc3test.cdl",
+        "h4cc -shlib nc3read.c -o nc3read",
+        "./nc3read",
+        "h4_ncdump nc3test.nc > nc3h4.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3h4.cdl",
+        "grep -q 'r = 10, 20' nc3h4.cdl",
+        "cp nc3test.nc nc3w.nc",
+        "h4cc -shlib nc3write.c -o nc3write",
+        "./nc3write nc3w.nc",
+        "ncdump nc3w.nc > nc3w.cdl",
+        "grep -q 'v:a = 7' nc3w.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3w.cdl",
+        "grep -q 'r = 10, 20' nc3w.cdl"
+      ],
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
+        "cmake",
+        "ninja",
+        "libnetcdf"
       ]
     }
   },
@@ -310,15 +525,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -334,7 +547,14 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "fortran_compiler_stub",
+        "libnetcdf",
+        "ninja"
+      ]
     }
   },
   "meta_yaml": {
@@ -348,7 +568,8 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": null,
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -368,16 +589,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig",
-        "cmake"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -388,17 +606,36 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
     },
     "test": {
-      "commands": null
+      "commands": null,
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": null
     }
   },
   "name": "hdf4",
@@ -413,7 +650,10 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": [
+        "fortran_compiler_stub"
+      ],
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -433,15 +673,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -452,11 +690,21 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
@@ -466,10 +714,72 @@
         "hdiff -V",
         "h4_ncgen -V",
         "h4_ncdump -V",
+        "h4_ncdump-shared -V",
+        "test ! -e ${PREFIX}/bin/ncdump-shared",
         "test -f ${PREFIX}/lib/libdf.a",
         "test -f ${PREFIX}/lib/libmfhdf.a",
         "test -f ${PREFIX}/lib/libdf${SHLIB_EXT}",
-        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}"
+        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libdf.0.dylib",
+        "test -f ${PREFIX}/lib/libmfhdf.0.dylib",
+        "test ! -e ${PREFIX}/include/netcdf.inc",
+        "test ! -e ${PREFIX}/include/error.h",
+        "test ! -e ${PREFIX}/include/types.h",
+        "test ! -e ${PREFIX}/include/xdr.h",
+        "test -f ${PREFIX}/include/hdf4_xdr.h",
+        "test -f ${PREFIX}/lib/libhdf4_xdr.0.dylib",
+        "test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}",
+        "test ! -e ${PREFIX}/lib/libxdr.a",
+        "test -f ${PREFIX}/include/hdf.f90",
+        "test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}",
+        "${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt",
+        "./sdrt",
+        "test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}",
+        "test -f ${PREFIX}/bin/h4cc",
+        "test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake",
+        "test -f ${PREFIX}/lib/libhdf4.settings",
+        "test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"",
+        "test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"",
+        "h4cc h4cctest.c -o h4cc-static",
+        "./h4cc-static",
+        "${OTOOL} -L h4cc-static | grep -q '@rpath/libz'",
+        "h4cc -shlib h4cctest.c -o h4cc-shared",
+        "./h4cc-shared",
+        "cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}",
+        "cmake --build cmakebuild",
+        "cmakebuild/h4c-shared",
+        "cmakebuild/h4c-static",
+        "cmakebuild/h4f-shared",
+        "ncgen -k classic -b -o nc3test.nc nc3test.cdl",
+        "h4cc -shlib nc3read.c -o nc3read",
+        "./nc3read",
+        "h4_ncdump nc3test.nc > nc3h4.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3h4.cdl",
+        "grep -q 'r = 10, 20' nc3h4.cdl",
+        "cp nc3test.nc nc3w.nc",
+        "h4cc -shlib nc3write.c -o nc3write",
+        "./nc3write nc3w.nc",
+        "ncdump nc3w.nc > nc3w.cdl",
+        "grep -q 'v:a = 7' nc3w.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3w.cdl",
+        "grep -q 'r = 10, 20' nc3w.cdl"
+      ],
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
+        "cmake",
+        "ninja",
+        "libnetcdf"
       ]
     }
   },
@@ -477,15 +787,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -501,7 +809,14 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "fortran_compiler_stub",
+        "libnetcdf",
+        "ninja"
+      ]
     }
   },
   "osx_arm64_meta_yaml": {
@@ -515,7 +830,10 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": [
+        "fortran_compiler_stub"
+      ],
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -535,15 +853,13 @@
     },
     "requirements": {
       "build": [
+        "cmake",
+        "ninja",
         "bison",
         "flex",
-        "make",
-        "libtool",
-        "automake",
-        "autoconf",
         "c_compiler_stub",
-        "cxx_compiler_stub",
-        "gnuconfig"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ],
       "host": [
         "zlib",
@@ -554,11 +870,21 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
@@ -568,10 +894,72 @@
         "hdiff -V",
         "h4_ncgen -V",
         "h4_ncdump -V",
+        "h4_ncdump-shared -V",
+        "test ! -e ${PREFIX}/bin/ncdump-shared",
         "test -f ${PREFIX}/lib/libdf.a",
         "test -f ${PREFIX}/lib/libmfhdf.a",
         "test -f ${PREFIX}/lib/libdf${SHLIB_EXT}",
-        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}"
+        "test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libdf.0.dylib",
+        "test -f ${PREFIX}/lib/libmfhdf.0.dylib",
+        "test ! -e ${PREFIX}/include/netcdf.inc",
+        "test ! -e ${PREFIX}/include/error.h",
+        "test ! -e ${PREFIX}/include/types.h",
+        "test ! -e ${PREFIX}/include/xdr.h",
+        "test -f ${PREFIX}/include/hdf4_xdr.h",
+        "test -f ${PREFIX}/lib/libhdf4_xdr.0.dylib",
+        "test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}",
+        "test ! -e ${PREFIX}/lib/libxdr.a",
+        "test -f ${PREFIX}/include/hdf.f90",
+        "test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}",
+        "test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}",
+        "${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt",
+        "./sdrt",
+        "test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}",
+        "test -f ${PREFIX}/bin/h4cc",
+        "test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake",
+        "test -f ${PREFIX}/lib/libhdf4.settings",
+        "test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"",
+        "test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"",
+        "h4cc h4cctest.c -o h4cc-static",
+        "./h4cc-static",
+        "${OTOOL} -L h4cc-static | grep -q '@rpath/libz'",
+        "h4cc -shlib h4cctest.c -o h4cc-shared",
+        "./h4cc-shared",
+        "cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}",
+        "cmake --build cmakebuild",
+        "cmakebuild/h4c-shared",
+        "cmakebuild/h4c-static",
+        "cmakebuild/h4f-shared",
+        "ncgen -k classic -b -o nc3test.nc nc3test.cdl",
+        "h4cc -shlib nc3read.c -o nc3read",
+        "./nc3read",
+        "h4_ncdump nc3test.nc > nc3h4.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3h4.cdl",
+        "grep -q 'r = 10, 20' nc3h4.cdl",
+        "cp nc3test.nc nc3w.nc",
+        "h4cc -shlib nc3write.c -o nc3write",
+        "./nc3write nc3w.nc",
+        "ncdump nc3w.nc > nc3w.cdl",
+        "grep -q 'v:a = 7' nc3w.cdl",
+        "grep -q 'v = 1, -2, 2147483647' nc3w.cdl",
+        "grep -q 'r = 10, 20' nc3w.cdl"
+      ],
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
+        "cmake",
+        "ninja",
+        "libnetcdf"
       ]
     }
   },
@@ -579,15 +967,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -603,7 +989,14 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "fortran_compiler_stub",
+        "libnetcdf",
+        "ninja"
+      ]
     }
   },
   "outputs_names": {
@@ -624,21 +1017,18 @@
   "pr_info": {
     "__lazy_json__": "pr_info/hdf4.json"
   },
-  "raw_meta_yaml": "{% set version = \"4.2.15\" %}\n\npackage:\n  name: hdf4\n  version: {{ version }}\n\nsource:\n  url: https://support.hdfgroup.org/ftp/HDF/releases/HDF{{ version }}/src/hdf-{{ version }}.tar.bz2\n  sha256: bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12\n  patches:\n    - patches/max_files.patch\n    - patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch\n    - patches/debian/64bit.patch\n    - patches/debian/hdf-4.2.10-aarch64.patch\n    - patches/debian/hdfi.h.patch\n    - patches/debian/spelling-errors.patch\n\nbuild:\n  number: 7\n  run_exports:\n    # change SONAMEs with bugfix rev.\n    #    https://abi-laboratory.pro/tracker/timeline/hdf5/\n    - {{ pin_subpackage('hdf4', max_pin='x.x.x') }}\n\nrequirements:\n  build:\n    - cmake       # [win]\n    - bison       # [not win]\n    - flex        # [not win]\n    - make        # [not win]\n    # To build this on ppc64le we need to run autoreconf so:\n    - libtool     # [not win]\n    - automake    # [not win]\n    - autoconf    # [not win]\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - gnuconfig   # [unix]\n  host:\n    - zlib\n    - libjpeg-turbo\n\ntest:\n  commands:\n    - hdiff -V  # [not win]\n    - h4_ncgen -V  # [not win]\n    - h4_ncdump -V  # [not win]\n    - test -f ${PREFIX}/lib/libdf.a  # [not win]\n    - test -f ${PREFIX}/lib/libmfhdf.a  # [not win]\n    - test -f ${PREFIX}/lib/libdf${SHLIB_EXT}  # [not win]\n    - test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}  # [not win]\n\nabout:\n  home: http://www.hdfgroup.org/HDF4/\n  license: BSD-3-Clause\n  summary: 'Library and multi-object file format for storing and managing data between machines'\n  license_family: BSD\n  license_file: COPYING\n  doc_url: https://support.hdfgroup.org/release4/doc/index.html\n  dev_url: https://github.com/HDFGroup/hdf4\n\nextra:\n  recipe-maintainers:\n    - pera-noaa\n    - groutr\n    - msarahan\n    - ocefpaf\n    - matthiasdiener\n",
+  "raw_meta_yaml": "{% set version = \"4.2.15\" %}\n\npackage:\n  name: hdf4\n  version: {{ version }}\n\nsource:\n  url: https://support.hdfgroup.org/ftp/HDF/releases/HDF{{ version }}/src/hdf-{{ version }}.tar.bz2\n  sha256: bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12\n  patches:\n    - patches/max_files.patch\n    - patches/debian/64bit.patch\n    - patches/debian/hdf-4.2.10-aarch64.patch\n    - patches/debian/hdfi.h.patch\n    - patches/debian/spelling-errors.patch\n    - patches/file-c-unistd.patch  # access() undeclared: error under GCC 14+/clang 16+\n    - patches/lp64-aarch64-ppc64.patch  # nclong size: aarch64/ppc64 missing from 64-bit #if lists\n    - patches/ppc64le-xdr-long.patch  # XDR get/putlong used the big-endian offset on ppc64le\n    - patches/cmake-keep-autotools-abi.patch  # libdf.so.0 / libmfhdf.so.0, as autotools built them\n    - patches/cmake-config-fortran-targets.patch  # COMPONENTS Fortran named non-existent hdf4:: targets\n    - patches/cmake-xdr-lib-name.patch  # bundled XDR (macOS) as libhdf4_xdr, not the generic libxdr\n    - patches/cmake-c-only.patch  # bare project() also enabled CXX; HDF4 has no C++ sources\n    - patches/ncdump-nclong-format.patch  # h4_ncdump printed negative longs as large positives\n    - patches/netcdf-header-encode.patch  # rewriting a netCDF header wrote zero counts and a garbage magic\n    - patches/close-on-header-error.patch  # a failed header write left the file open and its id unusable\n    - patches/netcdf-single-recvar-read.patch  # a netCDF file's only 1-D record variable could not be read\n\nbuild:\n  number: 8\n  run_exports:\n    # change SONAMEs with bugfix rev.\n    #    https://abi-laboratory.pro/tracker/timeline/hdf5/\n    - {{ pin_subpackage('hdf4', max_pin='x.x.x') }}\n  ignore_run_exports_from:\n    # The Fortran libraries need no gfortran runtime; don't make every hdf4 user pull it in.\n    - {{ compiler('fortran') }}  # [not win]\n\nrequirements:\n  build:\n    - cmake\n    - ninja\n    - bison       # [not win]\n    - flex        # [not win]\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - {{ compiler('fortran') }}  # [not win]\n  host:\n    - zlib\n    - libjpeg-turbo\n\ntest:\n  files:\n    - sdrt.f90\n    - h4cctest.c\n    - cmaketest/CMakeLists.txt\n    - nc3test.cdl\n    - nc3read.c\n    - nc3write.c\n  requires:\n    - {{ compiler('c') }}  # [not win]\n    - {{ stdlib('c') }}  # [not win]\n    - {{ compiler('fortran') }}  # [not win]\n    - cmake  # [not win]\n    - ninja  # [not win]\n    - libnetcdf  # [not win]\n  commands:\n    - hdiff -V  # [not win]\n    - h4_ncgen -V  # [not win]\n    - h4_ncdump -V  # [not win]\n    - h4_ncdump-shared -V  # [not win]\n    - test ! -e ${PREFIX}/bin/ncdump-shared  # [not win]\n    - test -f ${PREFIX}/lib/libdf.a  # [not win]\n    - test -f ${PREFIX}/lib/libmfhdf.a  # [not win]\n    - test -f ${PREFIX}/lib/libdf${SHLIB_EXT}  # [not win]\n    - test -f ${PREFIX}/lib/libmfhdf${SHLIB_EXT}  # [not win]\n    # Same sonames as the autotools builds, so existing downstream binaries load.\n    - test -f ${PREFIX}/lib/libdf.so.0  # [linux]\n    - test -f ${PREFIX}/lib/libmfhdf.so.0  # [linux]\n    - test -f ${PREFIX}/lib/libdf.0.dylib  # [osx]\n    - test -f ${PREFIX}/lib/libmfhdf.0.dylib  # [osx]\n    # Must not clobber netcdf-fortran's netcdf.inc or shadow glibc's <error.h>.\n    - test ! -e ${PREFIX}/include/netcdf.inc  # [not win]\n    - test ! -e ${PREFIX}/include/error.h  # [not win]\n    # macOS's bundled-XDR headers carry the hdf4_ prefix (h4cc and CMake tests compile mfhdf.h).\n    - test ! -e ${PREFIX}/include/types.h  # [not win]\n    - test ! -e ${PREFIX}/include/xdr.h  # [not win]\n    - test -f ${PREFIX}/include/hdf4_xdr.h  # [osx]\n    - test -f ${PREFIX}/lib/libhdf4_xdr.0.dylib  # [osx]\n    - test ! -e ${PREFIX}/lib/libxdr${SHLIB_EXT}  # [not win]\n    - test ! -e ${PREFIX}/lib/libxdr.a  # [not win]\n    # Fortran interface (the point of this build): free-form include + libraries.\n    - test -f ${PREFIX}/include/hdf.f90  # [not win]\n    - test -f ${PREFIX}/lib/libhdf_fortran${SHLIB_EXT}  # [not win]\n    - test -f ${PREFIX}/lib/libmfhdf_fortran${SHLIB_EXT}  # [not win]\n    # Write and read back an SDS and attribute through the Fortran SD API.\n    - ${FC} -I${PREFIX}/include sdrt.f90 -L${PREFIX}/lib -Wl,-rpath,${PREFIX}/lib -lmfhdf_fortran -lhdf_fortran -lmfhdf_fcstub -lhdf_fcstub -lmfhdf -ldf -o sdrt  # [not win]\n    - ./sdrt  # [not win]\n    # h4cc and CMake must work without the zlib dev package (only libzlib is a dependency).\n    - test ! -e ${PREFIX}/lib/libz${SHLIB_EXT}  # [not win]\n    - test -f ${PREFIX}/bin/h4cc  # [not win]\n    - test -f ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake  # [not win]\n    - test -f ${PREFIX}/lib/libhdf4.settings  # [not win]\n    - test -z \"$(grep -lE 'lib/libz[.](so|dylib)[;\\\"]' ${PREFIX}/bin/h4cc ${PREFIX}/share/cmake/hdf4/hdf4-targets.cmake)\"  # [not win]\n    # h4cc must work from the installed package, static (its default) and shared.\n    - test -z \"$(grep -l _build_env ${PREFIX}/bin/h4cc ${PREFIX}/lib/libhdf4.settings)\"  # [not win]\n    # (One command per line: under set -e a failure left of && does not stop the test.)\n    # Static links on linux need a sysroot with SunRPC (glibc < 2.26), as the build uses: libmfhdf.a needs xdr_*.\n    - h4cc h4cctest.c -o h4cc-static  # [not win]\n    - ./h4cc-static  # [not win]\n    # conda's zlib, not the SDK's.\n    - ${OTOOL} -L h4cc-static | grep -q '@rpath/libz'  # [osx]\n    - h4cc -shlib h4cctest.c -o h4cc-shared  # [not win]\n    - ./h4cc-shared  # [not win]\n    # hdf4-config.cmake must give working C (shared, static) and Fortran targets.\n    - cmake -G Ninja -S cmaketest -B cmakebuild -D CMAKE_PREFIX_PATH=${PREFIX}  # [not win]\n    - cmake --build cmakebuild  # [not win]\n    - cmakebuild/h4c-shared  # [not win]\n    - cmakebuild/h4c-static  # [not win]\n    - cmakebuild/h4f-shared  # [not win]\n    # Read a netCDF-classic file (HDF4's own XDR code path) written by netcdf-c.\n    - ncgen -k classic -b -o nc3test.nc nc3test.cdl  # [not win]\n    - h4cc -shlib nc3read.c -o nc3read  # [not win]\n    - ./nc3read  # [not win]\n    - h4_ncdump nc3test.nc > nc3h4.cdl  # [not win]\n    - grep -q 'v = 1, -2, 2147483647' nc3h4.cdl  # [not win]\n    - grep -q 'r = 10, 20' nc3h4.cdl  # [not win]\n    # Header rewrites through the SD API (see nc3write.c); netcdf-c must still read the file.\n    - cp nc3test.nc nc3w.nc  # [not win]\n    - h4cc -shlib nc3write.c -o nc3write  # [not win]\n    - ./nc3write nc3w.nc  # [not win]\n    - ncdump nc3w.nc > nc3w.cdl  # [not win]\n    - grep -q 'v:a = 7' nc3w.cdl  # [not win]\n    - grep -q 'v = 1, -2, 2147483647' nc3w.cdl  # [not win]\n    - grep -q 'r = 10, 20' nc3w.cdl  # [not win]\n\nabout:\n  home: http://www.hdfgroup.org/HDF4/\n  license: BSD-3-Clause\n  summary: 'Library and multi-object file format for storing and managing data between machines'\n  license_family: BSD\n  license_file: COPYING\n  doc_url: https://support.hdfgroup.org/release4/doc/index.html\n  dev_url: https://github.com/HDFGroup/hdf4\n\nextra:\n  recipe-maintainers:\n    - pera-noaa\n    - groutr\n    - msarahan\n    - ocefpaf\n    - matthiasdiener\n",
   "req": {
     "__set__": true,
     "elements": [
-      "autoconf",
-      "automake",
       "bison",
       "c_compiler_stub",
+      "c_stdlib_stub",
       "cmake",
-      "cxx_compiler_stub",
       "flex",
-      "gnuconfig",
+      "fortran_compiler_stub",
       "libjpeg-turbo",
-      "libtool",
-      "make",
+      "ninja",
       "zlib"
     ]
   },
@@ -646,23 +1036,21 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cmake",
-        "cxx_compiler_stub",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
         "c_compiler_stub",
-        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "fortran_compiler_stub",
         "libjpeg-turbo",
         "zlib"
       ]
@@ -671,7 +1059,8 @@
       "__set__": true,
       "elements": [
         "c_compiler_stub",
-        "cxx_compiler_stub"
+        "c_stdlib_stub",
+        "fortran_compiler_stub"
       ]
     },
     "test": {
@@ -684,16 +1073,13 @@
     "build": {
       "__set__": true,
       "elements": [
-        "autoconf",
-        "automake",
         "bison",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cmake",
-        "cxx_compiler_stub",
         "flex",
-        "gnuconfig",
-        "libtool",
-        "make"
+        "fortran_compiler_stub",
+        "ninja"
       ]
     },
     "host": {
@@ -728,7 +1114,8 @@
       "summary": "Library and multi-object file format for storing and managing data between machines"
     },
     "build": {
-      "number": "7",
+      "ignore_run_exports_from": null,
+      "number": "8",
       "run_exports": [
         "hdf4"
       ]
@@ -749,8 +1136,9 @@
     "requirements": {
       "build": [
         "cmake",
+        "ninja",
         "c_compiler_stub",
-        "cxx_compiler_stub"
+        "c_stdlib_stub"
       ],
       "host": [
         "zlib",
@@ -761,17 +1149,36 @@
     "source": {
       "patches": [
         "patches/max_files.patch",
-        "patches/0001-Don-t-build-ctest0-and-run-ncgen-when-not-testing.patch",
         "patches/debian/64bit.patch",
         "patches/debian/hdf-4.2.10-aarch64.patch",
         "patches/debian/hdfi.h.patch",
-        "patches/debian/spelling-errors.patch"
+        "patches/debian/spelling-errors.patch",
+        "patches/file-c-unistd.patch",
+        "patches/lp64-aarch64-ppc64.patch",
+        "patches/ppc64le-xdr-long.patch",
+        "patches/cmake-keep-autotools-abi.patch",
+        "patches/cmake-config-fortran-targets.patch",
+        "patches/cmake-xdr-lib-name.patch",
+        "patches/cmake-c-only.patch",
+        "patches/ncdump-nclong-format.patch",
+        "patches/netcdf-header-encode.patch",
+        "patches/close-on-header-error.patch",
+        "patches/netcdf-single-recvar-read.patch"
       ],
       "sha256": "bde035ef5a1cd5fdbd0a7f1fa5c17e98bbd599300189ac4d234f16e9bb7bcb12",
       "url": "https://support.hdfgroup.org/ftp/HDF/releases/HDF4.2.15/src/hdf-4.2.15.tar.bz2"
     },
     "test": {
-      "commands": null
+      "commands": null,
+      "files": [
+        "sdrt.f90",
+        "h4cctest.c",
+        "cmaketest/CMakeLists.txt",
+        "nc3test.cdl",
+        "nc3read.c",
+        "nc3write.c"
+      ],
+      "requires": null
     }
   },
   "win_64_requirements": {
@@ -779,8 +1186,9 @@
       "__set__": true,
       "elements": [
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cmake",
-        "cxx_compiler_stub"
+        "ninja"
       ]
     },
     "host": {
