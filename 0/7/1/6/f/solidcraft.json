@@ -12,10 +12,14 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "linux_aarch64": "default",
+      "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "eb4dc73b1b5bf53ccc7b20844072f9bf6d639c54",
-  "feedstock_hash_ts": 1796087401,
+  "feedstock_hash": "dad367294ccb8f7aa113d03076aed73773e6df3a",
+  "feedstock_hash_ts": 1796104960,
   "feedstock_name": "solidcraft",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -261,6 +265,249 @@
       ]
     }
   },
+  "linux_aarch64_meta_yaml": {
+    "about": {
+      "description": "SolidCraft is an open-source parametric 3D CAD application built in pure Rust: sketch,\nconstrain and build solids with a parametric feature timeline, change a dimension and\nwatch the model rebuild, in an assembly with joints and mass properties, sheet metal or\nplastic-enclosure features, with STEP, IGES, 3MF, STL, OBJ and glTF import and export.\n\nThis package installs the desktop app (`solidcraft`) and the headless CLI next to it\n(`solidcraft-cli`), the same two programs upstream's desktop packages ship. The CLI runs\ncommand scripts, measures and exports designs, renders snapshots and serves the Model\nContext Protocol (MCP) server that agents and the Python client drive.",
+      "dev_url": "https://github.com/tangency-labs/solidcraft",
+      "doc_url": "https://docs.solidcraft.io/",
+      "home": "https://solidcraft.io/",
+      "license": "MIT OR Apache-2.0",
+      "license_family": "MIT OR Apache-2.0",
+      "license_file": "LICENSE-MIT",
+      "summary": "SolidCraft - an open-source parametric 3D CAD application, with its headless CLI"
+    },
+    "build": {
+      "number": "0",
+      "script": {
+        "content": [
+          "cargo install --locked --no-track --path apps/solidcraft --root \"${PREFIX}\"",
+          "cargo install --locked --no-track --path apps/solidcraft-cli --root \"${PREFIX}\" --features bundled-render-library",
+          "install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.desktop \"${PREFIX}/share/applications/io.tangencylabs.solidcraft.desktop\"",
+          "install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.workshop-links.desktop \"${PREFIX}/share/applications/io.tangencylabs.solidcraft.workshop-links.desktop\"",
+          "install -Dm644 assets/platforms/linux/io.tangencylabs.solidcraft.mime.xml \"${PREFIX}/share/mime/packages/io.tangencylabs.solidcraft.mime.xml\"",
+          "for size in 16 24 32 48 64 128 256 512; do install -Dm644 \"assets/icons/app/linux/exports/hicolor/${size}x${size}/apps/io.tangencylabs.solidcraft.png\" \"${PREFIX}/share/icons/hicolor/${size}x${size}/apps/io.tangencylabs.solidcraft.png\"; done",
+          "mkdir -p \"${PREFIX}/Menu\"",
+          "cp \"${RECIPE_DIR}/menu.json\" \"${PREFIX}/Menu/io.tangencylabs.solidcraft.json\"",
+          "cp assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png \"${PREFIX}/Menu/solidcraft.png\"",
+          "cp assets/icons/app/windows/exports/solidcraft.ico \"${PREFIX}/Menu/solidcraft.ico\"",
+          "cp assets/icons/app/macos/exports/icon.icns \"${PREFIX}/Menu/solidcraft.icns\"",
+          "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+        ],
+        "env": {
+          "CARGO_PROFILE_RELEASE_DEBUG": "0"
+        }
+      }
+    },
+    "extra": {
+      "feedstock-name": "solidcraft",
+      "recipe-maintainers": [
+        "oursland"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "solidcraft",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [],
+          "run": [
+            "libgcc",
+            "libxkbcommon",
+            "libglvnd",
+            "libvulkan-loader",
+            "wayland",
+            "xorg-libx11",
+            "xorg-libxcursor",
+            "xorg-libxi"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "solidcraft",
+                "solidcraft-cli"
+              ],
+              "files": [
+                "Menu/io.tangencylabs.solidcraft.json",
+                "Menu/solidcraft.png",
+                "Menu/solidcraft.ico",
+                "Menu/solidcraft.icns"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "share/applications/io.tangencylabs.solidcraft.desktop",
+                "share/applications/io.tangencylabs.solidcraft.workshop-links.desktop",
+                "share/mime/packages/io.tangencylabs.solidcraft.mime.xml",
+                "share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "run-box.json"
+              ]
+            },
+            "script": {
+              "content": [
+                "solidcraft --version",
+                "solidcraft --help > /dev/null",
+                "solidcraft-cli --version",
+                "solidcraft-cli commands > /dev/null",
+                "solidcraft-cli run run-box.json --out box.step",
+                "test -s box.step"
+              ]
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": {
+          "noarch": "python",
+          "python": {
+            "entry_points": [
+              "solidcraft-session = solidcraft.__main__:main"
+            ]
+          }
+        },
+        "name": "solidcraft-python",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "solidcraft ==0.53.0"
+          ],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling"
+          ],
+          "run": [
+            "python >=3.11",
+            "solidcraft ==0.53.0"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [],
+                "not_exists": [
+                  "python-scripts/**"
+                ]
+              }
+            }
+          },
+          {
+            "python": {
+              "imports": [
+                "solidcraft",
+                "solidcraft._generated.commands"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_session.py"
+              ]
+            },
+            "script": {
+              "content": "python test_session.py",
+              "env": {
+                "SOLIDCRAFT_NO_DOWNLOAD": "1"
+              }
+            }
+          }
+        ],
+        "version": "0.53.0"
+      }
+    ],
+    "package": {
+      "name": "solidcraft",
+      "version": "0.53.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses"
+      ],
+      "run": [
+        "libgcc",
+        "libxkbcommon",
+        "libglvnd",
+        "libvulkan-loader",
+        "wayland",
+        "xorg-libx11",
+        "xorg-libxcursor",
+        "xorg-libxi"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "715ee0eb72e871be55b0649899a17109ba782a4f4ff9d2ee716f199e7b0e44e3",
+      "url": "https://github.com/tangency-labs/solidcraft/archive/refs/tags/v0.53.0.tar.gz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub",
+        "solidcraft"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "hatchling",
+        "pip",
+        "python"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "libgcc",
+        "libglvnd",
+        "libvulkan-loader",
+        "libxkbcommon",
+        "python",
+        "solidcraft",
+        "wayland",
+        "xorg-libx11",
+        "xorg-libxcursor",
+        "xorg-libxi"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "pip"
+      ]
+    }
+  },
   "meta_yaml": {
     "about": {
       "description": "SolidCraft is an open-source parametric 3D CAD application built in pure Rust: sketch,\nconstrain and build solids with a parametric feature timeline, change a dimension and\nwatch the model rebuild, in an assembly with joints and mass properties, sheet metal or\nplastic-enclosure features, with STEP, IGES, 3MF, STL, OBJ and glTF import and export.\n\nThis package installs the desktop app (`solidcraft`) and the headless CLI next to it\n(`solidcraft-cli`), the same two programs upstream's desktop packages ship. The CLI runs\ncommand scripts, measures and exports designs, renders snapshots and serves the Model\nContext Protocol (MCP) server that agents and the Python client drive.",
@@ -352,6 +599,253 @@
                 "share/applications/io.tangencylabs.solidcraft.workshop-links.desktop",
                 "share/mime/packages/io.tangencylabs.solidcraft.mime.xml",
                 "share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "run-box.json"
+              ]
+            },
+            "script": {
+              "content": [
+                "solidcraft --version",
+                "solidcraft --help > /dev/null",
+                "solidcraft-cli --version",
+                "solidcraft-cli commands > /dev/null",
+                "solidcraft-cli run run-box.json --out box.step",
+                "test -s box.step"
+              ]
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": {
+          "noarch": "python",
+          "python": {
+            "entry_points": [
+              "solidcraft-session = solidcraft.__main__:main"
+            ]
+          }
+        },
+        "name": "solidcraft-python",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "solidcraft ==0.53.0"
+          ],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling"
+          ],
+          "run": [
+            "python >=3.11",
+            "solidcraft ==0.53.0"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [],
+                "not_exists": [
+                  "python-scripts/**"
+                ]
+              }
+            }
+          },
+          {
+            "python": {
+              "imports": [
+                "solidcraft",
+                "solidcraft._generated.commands"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_session.py"
+              ]
+            },
+            "script": {
+              "content": "python test_session.py",
+              "env": {
+                "SOLIDCRAFT_NO_DOWNLOAD": "1"
+              }
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": null,
+        "name": "solidcraft",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [],
+          "run": [
+            "libgcc",
+            "libxkbcommon",
+            "libglvnd",
+            "libvulkan-loader",
+            "wayland",
+            "xorg-libx11",
+            "xorg-libxcursor",
+            "xorg-libxi"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "solidcraft",
+                "solidcraft-cli"
+              ],
+              "files": [
+                "Menu/io.tangencylabs.solidcraft.json",
+                "Menu/solidcraft.png",
+                "Menu/solidcraft.ico",
+                "Menu/solidcraft.icns"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "share/applications/io.tangencylabs.solidcraft.desktop",
+                "share/applications/io.tangencylabs.solidcraft.workshop-links.desktop",
+                "share/mime/packages/io.tangencylabs.solidcraft.mime.xml",
+                "share/icons/hicolor/256x256/apps/io.tangencylabs.solidcraft.png"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "run-box.json"
+              ]
+            },
+            "script": {
+              "content": [
+                "solidcraft --version",
+                "solidcraft --help > /dev/null",
+                "solidcraft-cli --version",
+                "solidcraft-cli commands > /dev/null",
+                "solidcraft-cli run run-box.json --out box.step",
+                "test -s box.step"
+              ]
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": {
+          "noarch": "python",
+          "python": {
+            "entry_points": [
+              "solidcraft-session = solidcraft.__main__:main"
+            ]
+          }
+        },
+        "name": "solidcraft-python",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "solidcraft ==0.53.0"
+          ],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling"
+          ],
+          "run": [
+            "python >=3.11",
+            "solidcraft ==0.53.0"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [],
+                "not_exists": [
+                  "python-scripts/**"
+                ]
+              }
+            }
+          },
+          {
+            "python": {
+              "imports": [
+                "solidcraft",
+                "solidcraft._generated.commands"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_session.py"
+              ]
+            },
+            "script": {
+              "content": "python test_session.py",
+              "env": {
+                "SOLIDCRAFT_NO_DOWNLOAD": "1"
+              }
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": null,
+        "name": "solidcraft",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "solidcraft",
+                "solidcraft-cli"
+              ],
+              "files": [
+                "Menu/io.tangencylabs.solidcraft.json",
+                "Menu/solidcraft.png",
+                "Menu/solidcraft.ico",
+                "Menu/solidcraft.icns"
               ]
             }
           },
@@ -901,6 +1395,208 @@
       ]
     }
   },
+  "osx_arm64_meta_yaml": {
+    "about": {
+      "description": "SolidCraft is an open-source parametric 3D CAD application built in pure Rust: sketch,\nconstrain and build solids with a parametric feature timeline, change a dimension and\nwatch the model rebuild, in an assembly with joints and mass properties, sheet metal or\nplastic-enclosure features, with STEP, IGES, 3MF, STL, OBJ and glTF import and export.\n\nThis package installs the desktop app (`solidcraft`) and the headless CLI next to it\n(`solidcraft-cli`), the same two programs upstream's desktop packages ship. The CLI runs\ncommand scripts, measures and exports designs, renders snapshots and serves the Model\nContext Protocol (MCP) server that agents and the Python client drive.",
+      "dev_url": "https://github.com/tangency-labs/solidcraft",
+      "doc_url": "https://docs.solidcraft.io/",
+      "home": "https://solidcraft.io/",
+      "license": "MIT OR Apache-2.0",
+      "license_family": "MIT OR Apache-2.0",
+      "license_file": "LICENSE-MIT",
+      "summary": "SolidCraft - an open-source parametric 3D CAD application, with its headless CLI"
+    },
+    "build": {
+      "number": "0",
+      "script": {
+        "content": [
+          "cargo install --locked --no-track --path apps/solidcraft --root \"${PREFIX}\"",
+          "cargo install --locked --no-track --path apps/solidcraft-cli --root \"${PREFIX}\" --features bundled-render-library",
+          "mkdir -p \"${PREFIX}/Menu\"",
+          "cp \"${RECIPE_DIR}/menu.json\" \"${PREFIX}/Menu/io.tangencylabs.solidcraft.json\"",
+          "cp assets/icons/app/linux/exports/hicolor/256x256/apps/io.tangencylabs.solidcraft.png \"${PREFIX}/Menu/solidcraft.png\"",
+          "cp assets/icons/app/windows/exports/solidcraft.ico \"${PREFIX}/Menu/solidcraft.ico\"",
+          "cp assets/icons/app/macos/exports/icon.icns \"${PREFIX}/Menu/solidcraft.icns\"",
+          "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+        ],
+        "env": {
+          "CARGO_PROFILE_RELEASE_DEBUG": "0"
+        }
+      }
+    },
+    "extra": {
+      "feedstock-name": "solidcraft",
+      "recipe-maintainers": [
+        "oursland"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "solidcraft",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "solidcraft",
+                "solidcraft-cli"
+              ],
+              "files": [
+                "Menu/io.tangencylabs.solidcraft.json",
+                "Menu/solidcraft.png",
+                "Menu/solidcraft.ico",
+                "Menu/solidcraft.icns"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "run-box.json"
+              ]
+            },
+            "script": {
+              "content": [
+                "solidcraft --version",
+                "solidcraft --help > /dev/null",
+                "solidcraft-cli --version",
+                "solidcraft-cli commands > /dev/null",
+                "solidcraft-cli run run-box.json --out box.step",
+                "test -s box.step"
+              ]
+            }
+          }
+        ],
+        "version": "0.53.0"
+      },
+      {
+        "build": {
+          "noarch": "python",
+          "python": {
+            "entry_points": [
+              "solidcraft-session = solidcraft.__main__:main"
+            ]
+          }
+        },
+        "name": "solidcraft-python",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "solidcraft ==0.53.0"
+          ],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling"
+          ],
+          "run": [
+            "python >=3.11",
+            "solidcraft ==0.53.0"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [],
+                "not_exists": [
+                  "python-scripts/**"
+                ]
+              }
+            }
+          },
+          {
+            "python": {
+              "imports": [
+                "solidcraft",
+                "solidcraft._generated.commands"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_session.py"
+              ]
+            },
+            "script": {
+              "content": "python test_session.py",
+              "env": {
+                "SOLIDCRAFT_NO_DOWNLOAD": "1"
+              }
+            }
+          }
+        ],
+        "version": "0.53.0"
+      }
+    ],
+    "package": {
+      "name": "solidcraft",
+      "version": "0.53.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "715ee0eb72e871be55b0649899a17109ba782a4f4ff9d2ee716f199e7b0e44e3",
+      "url": "https://github.com/tangency-labs/solidcraft/archive/refs/tags/v0.53.0.tar.gz"
+    }
+  },
+  "osx_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub",
+        "solidcraft"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "hatchling",
+        "pip",
+        "python"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "python",
+        "solidcraft"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "pip"
+      ]
+    }
+  },
   "outputs_names": {
     "__set__": true,
     "elements": [
@@ -911,7 +1607,9 @@
   "parsing_error": false,
   "platforms": [
     "linux_64",
+    "linux_aarch64",
     "osx_64",
+    "osx_arm64",
     "win_64"
   ],
   "pr_info": {
