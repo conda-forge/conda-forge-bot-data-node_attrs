@@ -6,6 +6,7 @@
   "conda-forge.yml": {
     "build_platform": {
       "linux_aarch64": "linux_64",
+      "linux_riscv64": "linux_64",
       "osx_arm64": "osx_64",
       "win_arm64": "win_64"
     },
@@ -21,8 +22,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "f54c78279ff14f1d483b26543e5dcd4edff93c53",
-  "feedstock_hash_ts": 1796116679,
+  "feedstock_hash": "78e4bbeb2bd5ecc99080603dd99c36f3f465a791",
+  "feedstock_hash_ts": 1796292539,
   "feedstock_name": "pixi-build-ros",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -37,7 +38,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "export OPENSSL_DIR=\"$PREFIX\"",
@@ -58,6 +59,40 @@
       ]
     },
     "outputs": [
+      {
+        "build": null,
+        "name": "pixi-build-ros",
+        "requirements": {
+          "build": [
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "cargo-bundle-licenses",
+            "cargo-auditable"
+          ],
+          "host": [
+            "pkg-config",
+            "openssl"
+          ],
+          "run": [
+            "pixi-build-api-version >=7,<8"
+          ]
+        },
+        "tests": [
+          {
+            "script": "${{ name }} --help"
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "pixi-build-ros"
+              ]
+            }
+          }
+        ],
+        "version": "0.7.7"
+      },
       {
         "build": null,
         "name": "pixi-build-ros",
@@ -162,7 +197,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "export OPENSSL_DIR=\"$PREFIX\"",
@@ -287,7 +322,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "export OPENSSL_DIR=\"$PREFIX\"",
@@ -311,6 +346,40 @@
       ]
     },
     "outputs": [
+      {
+        "build": null,
+        "name": "pixi-build-ros",
+        "requirements": {
+          "build": [
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "cargo-bundle-licenses",
+            "cargo-auditable"
+          ],
+          "host": [
+            "pkg-config",
+            "openssl"
+          ],
+          "run": [
+            "pixi-build-api-version >=7,<8"
+          ]
+        },
+        "tests": [
+          {
+            "script": "${{ name }} --help"
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "pixi-build-ros"
+              ]
+            }
+          }
+        ],
+        "version": "0.7.7"
+      },
       {
         "build": null,
         "name": "pixi-build-ros",
@@ -551,7 +620,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "unset CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER",
@@ -676,7 +745,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "export OPENSSL_DIR=\"$PREFIX\"",
@@ -806,7 +875,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/pixi-build-ros.json"
   },
-  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\nschema_version: 1\n\ncontext:\n  name: pixi-build-ros\n  crate_name: pixi_build_ros\n  version: \"0.7.7\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/prefix-dev/pixi/archive/refs/tags/${{ name }}-v${{ \n    version }}.tar.gz\n  sha256: 868154a89954e0e3cd1f943cb04629ece7a877e763c6267e37e14938af754346\n\nbuild:\n  number: 0\n  script:\n    env:\n      # Use cmake to build aws-lc-sys, because conda's CFLAGS inject -O2 which\n      # overrides the -O0 required by jitterentropy-base.c, causing a build failure.\n      AWS_LC_SYS_CMAKE_BUILDER: \"1\"\n      CARGO_PROFILE_RELEASE_STRIP: symbols\n      CARGO_PROFILE_RELEASE_LTO: fat\n    content:\n    - if: osx and x86_64\n      then:\n          # use the default linker for osx-64 as we are hitting a bug with the conda-forge linker\n          # https://github.com/rust-lang/rust/issues/140686\n      - unset CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER\n\n    - if: unix\n      then:\n      - export OPENSSL_DIR=\"$PREFIX\"\n    - if: linux\n      then:\n        # aws-lc-sys' cmake builder defaults to the \"Unix Makefiles\" generator, but the\n        # Linux build environment has no make; use the ninja generator instead.\n      - export CMAKE_GENERATOR=Ninja\n    - if: win\n      then:\n      - set CARGO_HOME=C:\\.cargo\n      - md %CARGO_HOME%\n    - cargo auditable install --locked --no-track --bins --root ${{ PREFIX }} \n      --path crates/${{ crate_name }} --no-default-features --features \n      native-tls\n    - cargo-bundle-licenses --format yaml --output ./THIRDPARTY.yml\n  files:\n  - bin/${{ name }}\n  - bin/${{ name }}.exe\n\nrequirements:\n  build:\n  - ${{ compiler(\"rust\") }}\n  - ${{ stdlib(\"c\") }}\n  # for building aws-lc-sys\n  - cmake\n  - ninja\n  - cargo-bundle-licenses\n  - cargo-auditable\n  host:\n  - if: target_platform != 'win-arm64'\n    then: pkg-config\n  - if: unix\n    then: openssl\n  run:\n  - pixi-build-api-version >=7,<8\n\ntests:\n- script:\n  - if: build_platform == target_platform\n    then: ${{ name }} --help\n- package_contents:\n    bin:\n    - ${{ name }}\n\n\nabout:\n  homepage: https://github.com/prefix-dev/pixi\n  summary: ROS build backend for Pixi\n  description: |\n    This package provides a ROS build backend for Pixi, allowing the integration of ROS packages into the Pixi build system.\n  license: BSD-3-Clause\n  license_file:\n  - LICENSE\n  - THIRDPARTY.yml\n  documentation: https://pixi.prefix.dev/latest/build/backends/pixi-build-ros/\n  repository: https://github.com/prefix-dev/pixi\n\nextra:\n  recipe-maintainers:\n  - conda-forge/pixi\n",
+  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\nschema_version: 1\n\ncontext:\n  name: pixi-build-ros\n  crate_name: pixi_build_ros\n  version: \"0.7.7\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/prefix-dev/pixi/archive/refs/tags/${{ name }}-v${{ \n    version }}.tar.gz\n  sha256: 868154a89954e0e3cd1f943cb04629ece7a877e763c6267e37e14938af754346\n\nbuild:\n  number: 1\n  script:\n    env:\n      # Use cmake to build aws-lc-sys, because conda's CFLAGS inject -O2 which\n      # overrides the -O0 required by jitterentropy-base.c, causing a build failure.\n      AWS_LC_SYS_CMAKE_BUILDER: \"1\"\n      CARGO_PROFILE_RELEASE_STRIP: symbols\n      CARGO_PROFILE_RELEASE_LTO: fat\n    content:\n    - if: osx and x86_64\n      then:\n          # use the default linker for osx-64 as we are hitting a bug with the conda-forge linker\n          # https://github.com/rust-lang/rust/issues/140686\n      - unset CARGO_TARGET_X86_64_APPLE_DARWIN_LINKER\n\n    - if: unix\n      then:\n      - export OPENSSL_DIR=\"$PREFIX\"\n    - if: linux\n      then:\n        # aws-lc-sys' cmake builder defaults to the \"Unix Makefiles\" generator, but the\n        # Linux build environment has no make; use the ninja generator instead.\n      - export CMAKE_GENERATOR=Ninja\n    - if: win\n      then:\n      - set CARGO_HOME=C:\\.cargo\n      - md %CARGO_HOME%\n    - cargo auditable install --locked --no-track --bins --root ${{ PREFIX }} \n      --path crates/${{ crate_name }} --no-default-features --features \n      native-tls\n    - cargo-bundle-licenses --format yaml --output ./THIRDPARTY.yml\n  files:\n  - bin/${{ name }}\n  - bin/${{ name }}.exe\n\nrequirements:\n  build:\n  - ${{ compiler(\"rust\") }}\n  - ${{ stdlib(\"c\") }}\n  # for building aws-lc-sys\n  - cmake\n  - ninja\n  - cargo-bundle-licenses\n  - cargo-auditable\n  host:\n  - if: target_platform != 'win-arm64'\n    then: pkg-config\n  - if: unix\n    then: openssl\n  run:\n  - pixi-build-api-version >=7,<8\n\ntests:\n- script:\n  - if: build_platform == target_platform\n    then: ${{ name }} --help\n- package_contents:\n    bin:\n    - ${{ name }}\n\n\nabout:\n  homepage: https://github.com/prefix-dev/pixi\n  summary: ROS build backend for Pixi\n  description: |\n    This package provides a ROS build backend for Pixi, allowing the integration of ROS packages into the Pixi build system.\n  license: BSD-3-Clause\n  license_file:\n  - LICENSE\n  - THIRDPARTY.yml\n  documentation: https://pixi.prefix.dev/latest/build/backends/pixi-build-ros/\n  repository: https://github.com/prefix-dev/pixi\n\nextra:\n  recipe-maintainers:\n  - conda-forge/pixi\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -901,7 +970,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "set CARGO_HOME=C:\\.cargo",
@@ -1023,7 +1092,7 @@
       "summary": "ROS build backend for Pixi"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": {
         "content": [
           "set CARGO_HOME=C:\\.cargo",
