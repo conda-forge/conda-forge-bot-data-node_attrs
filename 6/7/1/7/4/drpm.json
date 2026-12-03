@@ -1,8 +1,12 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nbzip2:\n- '1'\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncmocka:\n- 2.0.1\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nliblzma_devel:\n- '5'\nopenssl:\n- '3.5'\ntarget_platform:\n- linux-64\nzlib:\n- '1'\nzstd:\n- '1.6'\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nbzip2:\n- '1'\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncmocka:\n- 2.0.4\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nliblzma_devel:\n- '5'\nopenssl:\n- '3.5'\ntarget_platform:\n- linux-64\nzlib:\n- '1'\nzstd:\n- '1.6'\n",
   "ci_support_migrations": {
+    "cmocka204": {
+      "migration_number": 1,
+      "migrator_ts": 1796269470.4658582
+    },
     "zstd16": {
       "migration_number": 1,
       "migrator_ts": 1795498666.105089
@@ -20,8 +24,8 @@
       "tooling_branch_name": "main"
     }
   },
-  "feedstock_hash": "0bc36af54b26490065cc98c325e98a6b0aae9d10",
-  "feedstock_hash_ts": 1796152175,
+  "feedstock_hash": "0eca56dae1e28acdcedd7b7f2342c2e93ec7b482",
+  "feedstock_hash_ts": 1796310835,
   "feedstock_name": "drpm",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -34,7 +38,7 @@
       "summary": "A small library for fetching information from deltarpm packages"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "drpm"
@@ -189,7 +193,7 @@
       "summary": "A small library for fetching information from deltarpm packages"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "drpm"
@@ -311,7 +315,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/drpm.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.5.3\"\n\npackage:\n  name: drpm\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/rpm-software-management/drpm/archive/${{ version }}/drpm-${{ version }}.tar.gz\n  sha256: 33b6337a07af2874835321d802c62cca0e6bd8ae18c4534ce1fe68f7bcf762bc\n\nbuild:\n  number: 1\n  skip: win or osx\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib(\"c\") }}\n    - make\n    - cmake\n    - pkg-config\n  host:\n    - bzip2\n    - openssl\n    - rpm-tools\n    - liblzma-devel\n    - zlib\n    - zstd\n    - cmocka\n  run:\n    # https://abi-laboratory.pro/index.php?view=timeline&l=rpm\n    - ${{ pin_compatible('rpm-tools', upper_bound=\"x.x\") }}\n  run_exports:\n    - ${{ pin_subpackage('drpm', upper_bound='x') }}\n  ignore_run_exports:\n    by_name:\n      # Only linked by the unit tests, which are not installed.\n      - cmocka\n\ntests:\n  # drpm installs no executable, so the only way to exercise it is to compile\n  # and run a caller against the installed headers, pkg-config file and library.\n  # The source is inlined rather than pulled in with `files:` so that it is not\n  # staged into etc/conda/test-files and shipped to everyone installing drpm.\n  - script:\n      - |\n        cat > test_drpm.c <<'CSRC'\n        #include <stddef.h>\n\n        #include <drpm.h>\n\n        int main(void)\n        {\n            drpm_make_options *opts = NULL;\n\n            if (drpm_make_options_init(&opts) != DRPM_ERR_OK)\n                return 1;\n            if (drpm_make_options_defaults(opts) != DRPM_ERR_OK)\n                return 1;\n            if (drpm_make_options_destroy(&opts) != DRPM_ERR_OK)\n                return 1;\n\n            return 0;\n        }\n        CSRC\n      # -rpath because the test environment does not put $PREFIX/lib on the\n      # loader path, so the binary would build but not run.\n      - $CC $(pkg-config --cflags drpm) test_drpm.c $(pkg-config --libs drpm) -Wl,-rpath,\"$PREFIX/lib\" -o test_drpm\n      - ./test_drpm\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - pkg-config\n  - package_contents:\n      strict: true\n      lib:\n        - drpm\n      include:\n        - drpm.h\n      files:\n        - include/drpm.h\n        - lib/libdrpm.*\n        - lib/pkgconfig/drpm.pc\n\nabout:\n  license: BSD-3-Clause AND LGPL-2.0-or-later\n  license_file:\n    - LICENSE.BSD\n    - COPYING\n  summary: A small library for fetching information from deltarpm packages\n  homepage: https://github.com/rpm-software-management/drpm/\n  repository: https://github.com/rpm-software-management/drpm/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.5.3\"\n\npackage:\n  name: drpm\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/rpm-software-management/drpm/archive/${{ version }}/drpm-${{ version }}.tar.gz\n  sha256: 33b6337a07af2874835321d802c62cca0e6bd8ae18c4534ce1fe68f7bcf762bc\n\nbuild:\n  number: 2\n  skip: win or osx\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib(\"c\") }}\n    - make\n    - cmake\n    - pkg-config\n  host:\n    - bzip2\n    - openssl\n    - rpm-tools\n    - liblzma-devel\n    - zlib\n    - zstd\n    - cmocka\n  run:\n    # https://abi-laboratory.pro/index.php?view=timeline&l=rpm\n    - ${{ pin_compatible('rpm-tools', upper_bound=\"x.x\") }}\n  run_exports:\n    - ${{ pin_subpackage('drpm', upper_bound='x') }}\n  ignore_run_exports:\n    by_name:\n      # Only linked by the unit tests, which are not installed.\n      - cmocka\n\ntests:\n  # drpm installs no executable, so the only way to exercise it is to compile\n  # and run a caller against the installed headers, pkg-config file and library.\n  # The source is inlined rather than pulled in with `files:` so that it is not\n  # staged into etc/conda/test-files and shipped to everyone installing drpm.\n  - script:\n      - |\n        cat > test_drpm.c <<'CSRC'\n        #include <stddef.h>\n\n        #include <drpm.h>\n\n        int main(void)\n        {\n            drpm_make_options *opts = NULL;\n\n            if (drpm_make_options_init(&opts) != DRPM_ERR_OK)\n                return 1;\n            if (drpm_make_options_defaults(opts) != DRPM_ERR_OK)\n                return 1;\n            if (drpm_make_options_destroy(&opts) != DRPM_ERR_OK)\n                return 1;\n\n            return 0;\n        }\n        CSRC\n      # -rpath because the test environment does not put $PREFIX/lib on the\n      # loader path, so the binary would build but not run.\n      - $CC $(pkg-config --cflags drpm) test_drpm.c $(pkg-config --libs drpm) -Wl,-rpath,\"$PREFIX/lib\" -o test_drpm\n      - ./test_drpm\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - pkg-config\n  - package_contents:\n      strict: true\n      lib:\n        - drpm\n      include:\n        - drpm.h\n      files:\n        - include/drpm.h\n        - lib/libdrpm.*\n        - lib/pkgconfig/drpm.pc\n\nabout:\n  license: BSD-3-Clause AND LGPL-2.0-or-later\n  license_file:\n    - LICENSE.BSD\n    - COPYING\n  summary: A small library for fetching information from deltarpm packages\n  homepage: https://github.com/rpm-software-management/drpm/\n  repository: https://github.com/rpm-software-management/drpm/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
   "req": {
     "__set__": true,
     "elements": [
