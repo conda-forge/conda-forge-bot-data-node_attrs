@@ -2,12 +2,15 @@
   "archived": false,
   "branch": "main",
   "ci_support_linux_64_c_compiler_version14c_stdlib_version2.17cuda_compiler_version12.9cxx_compiler_version14dep_license_familygpl.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '14'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncuda_compiler:\n- cuda-nvcc\ncuda_compiler_version:\n- '12.9'\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '14'\ndep_license_family:\n- gpl\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\neigen_abi_devel:\n- 5.0.1\nglog:\n- '0.7'\nlibblas:\n- 3.9.* *netlib\nliblapack:\n- 3.9.* *netlib\nmetis:\n- 5.1.0\nsuitesparse:\n- '7'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - c_stdlib_version\n  - cuda_compiler_version\n",
-  "ci_support_migrations": {},
+  "ci_support_migrations": {
+    "suitesparse7": {
+      "migration_number": 2,
+      "migrator_ts": 1794893263.341256
+    }
+  },
   "conda-forge.yml": {
     "build_platform": {
-      "linux_aarch64": "linux_64",
-      "linux_ppc64le": "linux_64",
-      "osx_arm64": "osx_64"
+      "linux_ppc64le": "linux_64"
     },
     "conda_build": {
       "pkg_format": "2"
@@ -21,12 +24,13 @@
     "provider": {
       "linux_aarch64": "default",
       "linux_ppc64le": "default",
+      "osx_arm64": "default",
       "win": "azure"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "bb64bf9437712d9c15323bbfec0367c72fc5b417",
-  "feedstock_hash_ts": 1796319885,
+  "feedstock_hash": "c8834956cfec402eb75bc0ac153e1a506f686efa",
+  "feedstock_hash_ts": 1796364633,
   "feedstock_name": "ceres-solver",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -38,7 +42,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -562,7 +566,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -1086,7 +1090,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -1312,7 +1316,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -2973,7 +2977,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -3199,7 +3203,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
@@ -3434,7 +3438,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/ceres-solver.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"2.2.0\"\n  build: 14\n\npackage:\n  name: ceres-solver\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/ceres-solver/ceres-solver/archive/refs/tags/${{ version }}.tar.gz\n  sha256: 12efacfadbfdc1bbfa203c236e96f4d3c210bed96994288b3ff0c8e7c6f350d4\n  patches:\n    - fix-eigen5.patch\n    - 0001-Set-CMAKE_CUDA_ARCHITECTURES-depending-on-CUDAToolki.patch\n    - 0002-Update-CMakeLists.txt-to-support-CUDA-13.patch\n\nbuild:\n  variant:\n    use_keys:\n      - dep_license_family\n    # Prefer GPU builds when CUDA is available\n    down_prioritize_variant: ${{ 0 if cuda_compiler_version != \"None\" else 1 }}\n  number: ${{ build if dep_license_family == \"lgpl\" else build + 200 }}\n  string: ${{ \"gpu\" if cuda_compiler_version != \"None\" else \"cpu\" }}${{ dep_license_family }}h${{ hash }}_${{ build_number }}\n  skip:\n    - if: cuda_compiler_version == \"11.8\"\n      then: true\n\nrequirements:\n  build:\n    - cmake\n    - ninja\n    - ${{ compiler(\"c\") }}\n    - ${{ stdlib(\"c\") }}\n    - ${{ compiler(\"cxx\") }}\n    - if: cuda_compiler_version != \"None\"\n      then: ${{ compiler(\"cuda\") }}\n  host:\n    - glog\n    - libblas\n    - liblapack\n    - metis\n    - eigen\n    - eigen-abi-devel\n    - if: dep_license_family == \"gpl\"\n      then: suitesparse\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - libcublas-dev\n        - libcusolver-dev\n        - libcusparse-dev\n        - cuda-cudart-dev\n  run:\n    - ${{ pin_compatible(\"eigen\", upper_bound=\"x.x.x\") }}\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - __cuda\n  run_exports:\n    - ${{ pin_subpackage('ceres-solver', upper_bound='x.x') }}\n  ignore_run_exports:\n    from_package:\n      - libblas\n\ntests:\n  - script:\n      - if: unix\n        then:\n          - test -f ${PREFIX}/lib/cmake/Ceres/CeresConfig.cmake\n    requirements:\n      build:\n        - cmake\n        - ${{ compiler(\"c\") }}\n        - ${{ compiler(\"cxx\") }}\n        - if: cuda_compiler_version != \"None\"\n          then: ${{ compiler(\"cuda\") }}\n        - if: unix\n          then:\n            - make\n    files:\n      recipe:\n        - tests/\n      source:\n        - examples/helloworld.cc\n  - package_contents:\n      include:\n        - ceres/ceres.h\n      lib:\n        - ceres\n\nabout:\n  homepage: http://ceres-solver.org\n  license: BSD-3-Clause\n  license_file: LICENSE\n  summary: A large scale non-linear optimization library\n\nextra:\n  recipe-maintainers:\n    - Tobias-Fischer\n    - jschueller\n    - seanyen\n    - hobu\n",
+  "raw_meta_yaml": "context:\n  version: \"2.2.0\"\n  build: 15\n\npackage:\n  name: ceres-solver\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/ceres-solver/ceres-solver/archive/refs/tags/${{ version }}.tar.gz\n  sha256: 12efacfadbfdc1bbfa203c236e96f4d3c210bed96994288b3ff0c8e7c6f350d4\n  patches:\n    - fix-eigen5.patch\n    - 0001-Set-CMAKE_CUDA_ARCHITECTURES-depending-on-CUDAToolki.patch\n    - 0002-Update-CMakeLists.txt-to-support-CUDA-13.patch\n\nbuild:\n  variant:\n    use_keys:\n      - dep_license_family\n    # Prefer GPU builds when CUDA is available\n    down_prioritize_variant: ${{ 0 if cuda_compiler_version != \"None\" else 1 }}\n  number: ${{ build if dep_license_family == \"lgpl\" else build + 200 }}\n  string: ${{ \"gpu\" if cuda_compiler_version != \"None\" else \"cpu\" }}${{ dep_license_family }}h${{ hash }}_${{ build_number }}\n  skip:\n    - if: cuda_compiler_version == \"11.8\"\n      then: true\n\nrequirements:\n  build:\n    - cmake\n    - ninja\n    - ${{ compiler(\"c\") }}\n    - ${{ stdlib(\"c\") }}\n    - ${{ compiler(\"cxx\") }}\n    - if: cuda_compiler_version != \"None\"\n      then: ${{ compiler(\"cuda\") }}\n  host:\n    - glog\n    - libblas\n    - liblapack\n    - metis\n    - eigen\n    - eigen-abi-devel\n    - if: dep_license_family == \"gpl\"\n      then: suitesparse\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - libcublas-dev\n        - libcusolver-dev\n        - libcusparse-dev\n        - cuda-cudart-dev\n  run:\n    - ${{ pin_compatible(\"eigen\", upper_bound=\"x.x.x\") }}\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - __cuda\n  run_exports:\n    - ${{ pin_subpackage('ceres-solver', upper_bound='x.x') }}\n  ignore_run_exports:\n    from_package:\n      - libblas\n\ntests:\n  - script:\n      - if: unix\n        then:\n          - test -f ${PREFIX}/lib/cmake/Ceres/CeresConfig.cmake\n    requirements:\n      build:\n        - cmake\n        - ${{ compiler(\"c\") }}\n        - ${{ compiler(\"cxx\") }}\n        - if: cuda_compiler_version != \"None\"\n          then: ${{ compiler(\"cuda\") }}\n        - if: unix\n          then:\n            - make\n    files:\n      recipe:\n        - tests/\n      source:\n        - examples/helloworld.cc\n  - package_contents:\n      include:\n        - ceres/ceres.h\n      lib:\n        - ceres\n\nabout:\n  homepage: http://ceres-solver.org\n  license: BSD-3-Clause\n  license_file: LICENSE\n  summary: A large scale non-linear optimization library\n\nextra:\n  recipe-maintainers:\n    - Tobias-Fischer\n    - jschueller\n    - seanyen\n    - hobu\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -3577,7 +3581,7 @@
       "summary": "A large scale non-linear optimization library"
     },
     "build": {
-      "number": "14",
+      "number": "15",
       "run_exports": {
         "weak": [
           "ceres-solver"
