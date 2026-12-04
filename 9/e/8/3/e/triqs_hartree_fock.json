@@ -2,7 +2,12 @@
   "archived": false,
   "branch": "main",
   "ci_support_linux_64_mpimpichpython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhdf5:\n- 1.14.6\nlibblas:\n- 3.9.* *netlib\nlibboost_devel:\n- '1.88'\nliblapack:\n- 3.9.* *netlib\nmpi:\n- mpich\nmpich:\n- '5'\nnumpy:\n- '2'\nopenmpi:\n- '5'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
-  "ci_support_migrations": {},
+  "ci_support_migrations": {
+    "mpich5": {
+      "migration_number": 1,
+      "migrator_ts": 1771653339.3913436
+    }
+  },
   "conda-forge.yml": {
     "conda_build": {
       "error_overlinking": true
@@ -17,8 +22,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "75ecf6fddcd4c6abc6d952632116ab4f020113bc",
-  "feedstock_hash_ts": 1796419167,
+  "feedstock_hash": "fc643531d798a422781ee3290d8ae10943d4e657",
+  "feedstock_hash_ts": 1796422946,
   "feedstock_name": "triqs_hartree_fock",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -33,7 +38,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -137,7 +142,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -203,7 +208,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -231,7 +236,8 @@
         "liblapack",
         "numpy",
         "scipy",
-        "python"
+        "python",
+        "openmpi"
       ],
       "run": [
         "numpy",
@@ -275,6 +281,7 @@
         "liblapack",
         "mpich",
         "numpy",
+        "openmpi",
         "python",
         "scipy",
         "triqs"
@@ -305,7 +312,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -333,7 +340,8 @@
         "liblapack",
         "numpy",
         "scipy",
-        "python"
+        "python",
+        "openmpi"
       ],
       "run": [
         "numpy",
@@ -377,6 +385,7 @@
         "liblapack",
         "mpich",
         "numpy",
+        "openmpi",
         "python",
         "scipy",
         "triqs"
@@ -410,7 +419,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/triqs_hartree_fock.json"
   },
-  "raw_meta_yaml": "{% set version = \"4.0.0\" %}\n\npackage:\n  name: triqs_hartree_fock\n  version: {{ version }}\n\nsource:\n  url: https://github.com/TRIQS/hartree_fock/releases/download/{{ version }}/hartree_fock-{{ version }}.tar.gz\n  sha256: 27c9ed1f2ee745058d8ed05626ef0994a35c5f45d9319f0cf2c93ce226c719e2\n\nbuild:\n  number: 0\n  skip: true  # [win]\n  # triqs_hartree_fock is pure Python, but it is built through the app4triqs\n  # CMake flow (find_package(TRIQS), project(... CXX)), so a C++ compiler and the\n  # TRIQS CMake dependencies are still needed at configure time.\n  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for\n  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.\n  ignore_run_exports:\n    - libboost\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - numpy                                  # [build_platform != target_platform]\n    - cmake\n    - make\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ stdlib(\"c\") }}\n    - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]\n  host:\n    - triqs {{ '.'.join(version.split('.')[:2]) }}\n    - libboost-devel\n    - hdf5\n    - {{ mpi }}\n    - libblas\n    - liblapack\n    - numpy\n    - scipy\n    - python\n  run:\n    - numpy\n    - scipy\n    - python\n\ntest:\n  commands:\n    - export OMPI_MCA_btl=self,tcp\n    - export OMPI_MCA_plm=isolated\n    - export OMPI_MCA_rmaps_base_oversubscribe=yes\n    - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n    - export mpiexec=\"mpiexec --allow-run-as-root\"\n    - python -c \"import triqs_hartree_fock\"\n\nabout:\n  home: https://triqs.github.io/hartree_fock\n  license: GPL-3.0-or-later\n  license_family: GPL\n  license_file: LICENSE.txt\n  summary: Hartree-Fock lattice and impurity solvers based on the TRIQS library\n\nextra:\n  recipe-maintainers:\n    - wentzell\n",
+  "raw_meta_yaml": "{% set version = \"4.0.0\" %}\n\npackage:\n  name: triqs_hartree_fock\n  version: {{ version }}\n\nsource:\n  url: https://github.com/TRIQS/hartree_fock/releases/download/{{ version }}/hartree_fock-{{ version }}.tar.gz\n  sha256: 27c9ed1f2ee745058d8ed05626ef0994a35c5f45d9319f0cf2c93ce226c719e2\n\nbuild:\n  number: 1\n  skip: true  # [win]\n  # triqs_hartree_fock is pure Python, but it is built through the app4triqs\n  # CMake flow (find_package(TRIQS), project(... CXX)), so a C++ compiler and the\n  # TRIQS CMake dependencies are still needed at configure time.\n  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for\n  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.\n  ignore_run_exports:\n    - libboost\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - numpy                                  # [build_platform != target_platform]\n    - cmake\n    - make\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ stdlib(\"c\") }}\n    - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]\n  host:\n    - triqs {{ '.'.join(version.split('.')[:2]) }}\n    - libboost-devel\n    - hdf5\n    - {{ mpi }}\n    - libblas\n    - liblapack\n    - numpy\n    - scipy\n    - python\n  run:\n    - numpy\n    - scipy\n    - python\n\ntest:\n  commands:\n    - export OMPI_MCA_btl=self,tcp\n    - export OMPI_MCA_plm=isolated\n    - export OMPI_MCA_rmaps_base_oversubscribe=yes\n    - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n    - export mpiexec=\"mpiexec --allow-run-as-root\"\n    - python -c \"import triqs_hartree_fock\"\n\nabout:\n  home: https://triqs.github.io/hartree_fock\n  license: GPL-3.0-or-later\n  license_family: GPL\n  license_file: LICENSE.txt\n  summary: Hartree-Fock lattice and impurity solvers based on the TRIQS library\n\nextra:\n  recipe-maintainers:\n    - wentzell\n",
   "req": {
     "__set__": true,
     "elements": [
