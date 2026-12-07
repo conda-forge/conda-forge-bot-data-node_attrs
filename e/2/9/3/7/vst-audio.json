@@ -1,0 +1,846 @@
+{
+  "archived": false,
+  "branch": "main",
+  "ci_support_linux_64_is_python_mintrue.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.28'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nis_abi3:\n- true\nis_python_min:\n- true\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\n",
+  "ci_support_migrations": {},
+  "conda-forge.yml": {
+    "conda_build": {
+      "error_overlinking": true
+    },
+    "conda_build_tool": "rattler-build",
+    "conda_forge_output_validation": true,
+    "github": {
+      "branch_name": "main",
+      "tooling_branch_name": "main"
+    }
+  },
+  "feedstock_hash": "d1e3bf3b856c7a89a85704142eb39f5e59ed3cb8",
+  "feedstock_hash_ts": 1796647704,
+  "feedstock_name": "vst-audio",
+  "hash_type": "sha256",
+  "linux_64_meta_yaml": {
+    "about": {
+      "description": "vst-audio hosts VST2 and VST3 plugins in isolated native worker processes.\nThe Python package provides scanning, control, and deterministic offline\nrendering and carries a matching worker executable for the target platform.",
+      "dev_url": "https://github.com/115dkk/vst-audio",
+      "home": "https://github.com/115dkk/vst-audio",
+      "license": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_family": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_file": "LICENSE-MIT",
+      "summary": "Isolated-process VST2/VST3 hosting and offline rendering for Python"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "file": "build.py",
+        "interpreter": "python"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "115dkk"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      }
+    ],
+    "package": {
+      "name": "vst-audio",
+      "version": "0.1.2"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python >=3.11"
+      ],
+      "host": [
+        "python 3.11.*",
+        "python-abi3",
+        "maturin >=1.16,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.11",
+        "numpy >=1.21"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "7f6977404cb0a68a73ace108a0d78623739695b7cecb1032fd31af242528c59d",
+      "url": "https://github.com/115dkk/vst-audio/archive/refs/tags/python-v0.1.2.tar.gz"
+    }
+  },
+  "linux_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "description": "vst-audio hosts VST2 and VST3 plugins in isolated native worker processes.\nThe Python package provides scanning, control, and deterministic offline\nrendering and carries a matching worker executable for the target platform.",
+      "dev_url": "https://github.com/115dkk/vst-audio",
+      "home": "https://github.com/115dkk/vst-audio",
+      "license": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_family": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_file": "LICENSE-MIT",
+      "summary": "Isolated-process VST2/VST3 hosting and offline rendering for Python"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "file": "build.py",
+        "interpreter": "python"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "115dkk"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64",
+            "maturin >=1.16,<2",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64",
+            "maturin >=1.16,<2",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      }
+    ],
+    "package": {
+      "name": "vst-audio",
+      "version": "0.1.2"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python >=3.11",
+        "python",
+        "cross-python_osx-64",
+        "maturin >=1.16,<2",
+        "cross-python_win-64"
+      ],
+      "host": [
+        "python 3.11.*",
+        "python-abi3",
+        "maturin >=1.16,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.11",
+        "numpy >=1.21"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "7f6977404cb0a68a73ace108a0d78623739695b7cecb1032fd31af242528c59d",
+      "url": "https://github.com/115dkk/vst-audio/archive/refs/tags/python-v0.1.2.tar.gz"
+    }
+  },
+  "name": "vst-audio",
+  "osx_64_meta_yaml": {
+    "about": {
+      "description": "vst-audio hosts VST2 and VST3 plugins in isolated native worker processes.\nThe Python package provides scanning, control, and deterministic offline\nrendering and carries a matching worker executable for the target platform.",
+      "dev_url": "https://github.com/115dkk/vst-audio",
+      "home": "https://github.com/115dkk/vst-audio",
+      "license": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_family": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_file": "LICENSE-MIT",
+      "summary": "Isolated-process VST2/VST3 hosting and offline rendering for Python"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "file": "build.py",
+        "interpreter": "python"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "115dkk"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64",
+            "maturin >=1.16,<2",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      }
+    ],
+    "package": {
+      "name": "vst-audio",
+      "version": "0.1.2"
+    },
+    "requirements": {
+      "build": [
+        "python",
+        "cross-python_osx-64",
+        "maturin >=1.16,<2",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python >=3.11"
+      ],
+      "host": [
+        "python 3.11.*",
+        "python-abi3",
+        "maturin >=1.16,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.11",
+        "numpy >=1.21"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "7f6977404cb0a68a73ace108a0d78623739695b7cecb1032fd31af242528c59d",
+      "url": "https://github.com/115dkk/vst-audio/archive/refs/tags/python-v0.1.2.tar.gz"
+    }
+  },
+  "osx_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_osx-64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "outputs_names": {
+    "__set__": true,
+    "elements": [
+      "vst-audio"
+    ]
+  },
+  "parsing_error": false,
+  "platforms": [
+    "linux_64",
+    "osx_64",
+    "win_64"
+  ],
+  "pr_info": {
+    "__lazy_json__": "pr_info/vst-audio.json"
+  },
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  # Keep this in sync with bindings/python/pyproject.toml.\n  version: \"0.1.2\"\n\npackage:\n  name: vst-audio\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/115dkk/vst-audio/archive/refs/tags/python-v${{ version }}.tar.gz\n  sha256: 7f6977404cb0a68a73ace108a0d78623739695b7cecb1032fd31af242528c59d\n\nbuild:\n  number: 0\n  skip:\n    # The worker exists for these four targets only.\n    - host_platform not in [\"linux-64\", \"osx-64\", \"osx-arm64\", \"win-64\"]\n    - is_abi3 and not is_python_min\n  python:\n    version_independent: ${{ is_abi3 }}\n  script:\n    interpreter: python\n    file: build.py\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - maturin >=1.16,<2\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n    - python >=3.11\n  host:\n    - if: is_abi3\n      then: python ${{ python_min }}.*\n      else: python\n    - if: is_abi3\n      then: python-abi3\n    - maturin >=1.16,<2\n    - pip\n  run:\n    - python >=${{ python_min }}\n    - numpy >=1.21\n\ntests:\n  - python:\n      imports:\n        - vst_audio\n      pip_check: true\n      # One abi3 build serves every Python from python_min up: test both ends.\n      python_version:\n        - ${{ python_min }}.*\n        - \"*\"\n  - script:\n      interpreter: python\n      content: |\n        import os\n        from pathlib import Path\n        import subprocess\n        import sys\n        import vst_audio\n\n        # Test the shipped worker, not one supplied by the surrounding shell.\n        os.environ.pop(\"VST_AUDIO_WORKER\", None)\n        worker = vst_audio.Host().worker.resolve()\n        site_packages = Path(os.environ[\"SP_DIR\"]).resolve()\n        assert worker.is_file(), worker\n        assert worker.is_relative_to(site_packages), (worker, site_packages)\n        assert os.access(worker, os.X_OK), worker\n        subprocess.run([worker, \"--help\"], check=True, timeout=30)\n        if sys.platform == \"darwin\":\n            # The helper bundle keeps the ad-hoc signature upstream gave it.\n            subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                           check=True, timeout=30)\n\n        # Start the worker for real: it must reach plugin loading and report\n        # the missing file, not die while initialising (exit 101 shows up as\n        # kind \"disconnected\").\n        import tempfile\n        with tempfile.TemporaryDirectory() as folder:\n            try:\n                vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n            except vst_audio.StartError as error:\n                assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n            else:\n                raise AssertionError(\"loading a missing plugin succeeded\")\n  - if: is_abi3\n    then:\n      script:\n        interpreter: python\n        content: |\n          import os\n          from pathlib import Path\n          import subprocess\n\n          package = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\n          candidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\n          assert len(candidates) == 1, candidates\n          subprocess.run([\n              \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n              \"--assume-minimum-abi3\", \"${{ python_min }}\",\n          ], check=True)\n      requirements:\n        run:\n          - abi3audit\n\nabout:\n  homepage: https://github.com/115dkk/vst-audio\n  repository: https://github.com/115dkk/vst-audio\n  license: (MIT OR Apache-2.0) AND BSD-3-Clause AND ISC\n  license_file:\n    - LICENSE-MIT\n    - LICENSE-APACHE\n    - LICENSE-ISC-DPF\n    - bindings/python/python/vst_audio/_worker/LICENSE-BSD-3-Clause-VST2.txt\n    - THIRDPARTY-worker.yml\n    - bindings/python/THIRDPARTY-extension.yml\n  summary: Isolated-process VST2/VST3 hosting and offline rendering for Python\n  description: |\n    vst-audio hosts VST2 and VST3 plugins in isolated native worker processes.\n    The Python package provides scanning, control, and deterministic offline\n    rendering and carries a matching worker executable for the target platform.\n\nextra:\n  recipe-maintainers:\n    - 115dkk\n",
+  "req": {
+    "__set__": true,
+    "elements": [
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cargo-bundle-licenses",
+      "cross-python_osx-64",
+      "cross-python_win-64",
+      "maturin",
+      "numpy",
+      "pip",
+      "python",
+      "python-abi3",
+      "rust_compiler_stub"
+    ]
+  },
+  "requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_osx-64",
+        "cross-python_win-64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cross-python",
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cross-python",
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "strong_exports": false,
+  "total_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_osx-64",
+        "cross-python_win-64",
+        "maturin >=1.16,<2",
+        "python",
+        "python >=3.11",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin >=1.16,<2",
+        "pip",
+        "python 3.11.*",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy >=1.21",
+        "python >=3.11"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "url": "https://github.com/115dkk/vst-audio/archive/refs/tags/python-v0.1.2.tar.gz",
+  "version": "0.1.2",
+  "version_pr_info": {
+    "__lazy_json__": "version_pr_info/vst-audio.json"
+  },
+  "win_64_meta_yaml": {
+    "about": {
+      "description": "vst-audio hosts VST2 and VST3 plugins in isolated native worker processes.\nThe Python package provides scanning, control, and deterministic offline\nrendering and carries a matching worker executable for the target platform.",
+      "dev_url": "https://github.com/115dkk/vst-audio",
+      "home": "https://github.com/115dkk/vst-audio",
+      "license": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_family": "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC",
+      "license_file": "LICENSE-MIT",
+      "summary": "Isolated-process VST2/VST3 hosting and offline rendering for Python"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "file": "build.py",
+        "interpreter": "python"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "115dkk"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "vst-audio",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64",
+            "maturin >=1.16,<2",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python >=3.11"
+          ],
+          "host": [
+            "python 3.11.*",
+            "python-abi3",
+            "maturin >=1.16,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.11",
+            "numpy >=1.21"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "vst_audio"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\nimport sys\nimport vst_audio\n\n# Test the shipped worker, not one supplied by the surrounding shell.\nos.environ.pop(\"VST_AUDIO_WORKER\", None)\nworker = vst_audio.Host().worker.resolve()\nsite_packages = Path(os.environ[\"SP_DIR\"]).resolve()\nassert worker.is_file(), worker\nassert worker.is_relative_to(site_packages), (worker, site_packages)\nassert os.access(worker, os.X_OK), worker\nsubprocess.run([worker, \"--help\"], check=True, timeout=30)\nif sys.platform == \"darwin\":\n    # The helper bundle keeps the ad-hoc signature upstream gave it.\n    subprocess.run([\"codesign\", \"--verify\", \"--strict\", str(worker.parents[2])],\n                   check=True, timeout=30)\n\n# Start the worker for real: it must reach plugin loading and report\n# the missing file, not die while initialising (exit 101 shows up as\n# kind \"disconnected\").\nimport tempfile\nwith tempfile.TemporaryDirectory() as folder:\n    try:\n        vst_audio.Host().load(Path(folder) / \"missing.vst3\")\n    except vst_audio.StartError as error:\n        assert error.kind in {\"start\", \"io\"}, (error.kind, error)\n    else:\n        raise AssertionError(\"loading a missing plugin succeeded\")\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import os\nfrom pathlib import Path\nimport subprocess\n\npackage = Path(os.environ[\"SP_DIR\"]) / \"vst_audio\"\ncandidates = list(package.glob(\"_native*.so\")) + list(package.glob(\"_native*.pyd\"))\nassert len(candidates) == 1, candidates\nsubprocess.run([\n    \"abi3audit\", str(candidates[0]), \"-s\", \"-v\",\n    \"--assume-minimum-abi3\", \"${{ python_min }}\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.1.2"
+      }
+    ],
+    "package": {
+      "name": "vst-audio",
+      "version": "0.1.2"
+    },
+    "requirements": {
+      "build": [
+        "python",
+        "cross-python_win-64",
+        "maturin >=1.16,<2",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python >=3.11"
+      ],
+      "host": [
+        "python 3.11.*",
+        "python-abi3",
+        "maturin >=1.16,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.11",
+        "numpy >=1.21"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "7f6977404cb0a68a73ace108a0d78623739695b7cecb1032fd31af242528c59d",
+      "url": "https://github.com/115dkk/vst-audio/archive/refs/tags/python-v0.1.2.tar.gz"
+    }
+  },
+  "win_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_win-64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  }
+}
