@@ -1,15 +1,23 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_hdf51.14.6mpimpichpython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nhdf5:\n- 1.14.6\nlibblas:\n- 3.9.* *netlib\nlibboost_devel:\n- '1.88'\nliblapack:\n- 3.9.* *netlib\nmpi:\n- mpich\nmpich:\n- '5'\nnumpy:\n- '2'\nopenmpi:\n- '5'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - fortran_compiler_version\n",
+  "ci_support_linux_64_hdf51.14.6mpimpichpython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nhdf5:\n- 1.14.6\nlibblas:\n- 3.9.* *netlib\nlibboost_devel:\n- '1.90'\nliblapack:\n- 3.9.* *netlib\nmpi:\n- mpich\nmpich:\n- '5'\nnumpy:\n- '2'\nopenmpi:\n- '5'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - fortran_compiler_version\n",
   "ci_support_migrations": {
     "hdf52": {
       "migration_number": 1,
       "migrator_ts": 1774274234.55363
     },
+    "libboost190": {
+      "migration_number": 1,
+      "migrator_ts": 1776998221.848913
+    },
     "mpich5": {
       "migration_number": 1,
       "migrator_ts": 1771653339.3913436
+    },
+    "python315": {
+      "migration_number": 1,
+      "migrator_ts": 1755739490
     }
   },
   "conda-forge.yml": {
@@ -26,8 +34,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "5a0256a04af80fe860ec46a474d8b5bfbeae183f",
-  "feedstock_hash_ts": 1796485902,
+  "feedstock_hash": "746e12a116a172d3b4bd2eacc7685ae32deaca7f",
+  "feedstock_hash_ts": 1796651330,
   "feedstock_name": "triqs_dftkit",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -42,7 +50,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "2"
+      "number": "3"
     },
     "extra": {
       "recipe-maintainers": [
@@ -145,7 +153,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "2"
+      "number": "3"
     },
     "extra": {
       "recipe-maintainers": [
@@ -211,7 +219,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "2"
+      "number": "3"
     },
     "extra": {
       "recipe-maintainers": [
@@ -314,7 +322,7 @@
       "ignore_run_exports": [
         "libboost"
       ],
-      "number": "2"
+      "number": "3"
     },
     "extra": {
       "recipe-maintainers": [
@@ -420,7 +428,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/triqs_dftkit.json"
   },
-  "raw_meta_yaml": "{% set version = \"4.0.0\" %}\n\npackage:\n  name: triqs_dftkit\n  version: {{ version }}\n\nsource:\n  url: https://github.com/TRIQS/dftkit/releases/download/{{ version }}/dftkit-{{ version }}.tar.gz\n  sha256: 97b01d61af8132dde0e280ae4a872eec29908d7eb4b03fb649f848af83ae6bf7\n\nbuild:\n  number: 2\n  skip: true  # [win]\n  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for\n  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.\n  ignore_run_exports:\n    - libboost\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - numpy                                  # [build_platform != target_platform]\n    - cmake\n    - make\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('fortran') }}\n    - {{ stdlib(\"c\") }}\n    - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]\n  host:\n    - triqs {{ '.'.join(version.split('.')[:2]) }}\n    - libboost-devel\n    - hdf5\n    - {{ mpi }}\n    - libblas\n    - liblapack\n    - numpy\n    - python\n  run:\n    - python\n    - libgcc  # [osx]   # dmftproj (Fortran) links libgcc_s.1.1.dylib; osx run-export omits it\n\ntest:\n  commands:\n    - export OMPI_MCA_btl=self,tcp\n    - export OMPI_MCA_plm=isolated\n    - export OMPI_MCA_rmaps_base_oversubscribe=yes\n    - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n    - export mpiexec=\"mpiexec --allow-run-as-root\"\n    - test -x \"$PREFIX/bin/dmftproj\"\n    - python -c \"import triqs_dftkit\"\n\nabout:\n  home: https://triqs.github.io/dftkit\n  license: GPL-3.0-or-later\n  license_family: GPL\n  license_file: LICENSE.txt\n  summary: DFT converters for TRIQS-based DFT+DMFT calculations\n\nextra:\n  recipe-maintainers:\n    - wentzell\n",
+  "raw_meta_yaml": "{% set version = \"4.0.0\" %}\n\npackage:\n  name: triqs_dftkit\n  version: {{ version }}\n\nsource:\n  url: https://github.com/TRIQS/dftkit/releases/download/{{ version }}/dftkit-{{ version }}.tar.gz\n  sha256: 97b01d61af8132dde0e280ae4a872eec29908d7eb4b03fb649f848af83ae6bf7\n\nbuild:\n  number: 3\n  skip: true  # [win]\n  # Boost is header-only here; libboost-devel provides BoostConfig.cmake for\n  # find_package(Boost) under CMP0167, but its compiled-lib run_export is not needed.\n  ignore_run_exports:\n    - libboost\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - numpy                                  # [build_platform != target_platform]\n    - cmake\n    - make\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('fortran') }}\n    - {{ stdlib(\"c\") }}\n    - {{ mpi }}                              # [mpi == 'openmpi' and build_platform != target_platform]\n  host:\n    - triqs {{ '.'.join(version.split('.')[:2]) }}\n    - libboost-devel\n    - hdf5\n    - {{ mpi }}\n    - libblas\n    - liblapack\n    - numpy\n    - python\n  run:\n    - python\n    - libgcc  # [osx]   # dmftproj (Fortran) links libgcc_s.1.1.dylib; osx run-export omits it\n\ntest:\n  commands:\n    - export OMPI_MCA_btl=self,tcp\n    - export OMPI_MCA_plm=isolated\n    - export OMPI_MCA_rmaps_base_oversubscribe=yes\n    - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n    - export mpiexec=\"mpiexec --allow-run-as-root\"\n    - test -x \"$PREFIX/bin/dmftproj\"\n    - python -c \"import triqs_dftkit\"\n\nabout:\n  home: https://triqs.github.io/dftkit\n  license: GPL-3.0-or-later\n  license_family: GPL\n  license_file: LICENSE.txt\n  summary: DFT converters for TRIQS-based DFT+DMFT calculations\n\nextra:\n  recipe-maintainers:\n    - wentzell\n",
   "req": {
     "__set__": true,
     "elements": [
