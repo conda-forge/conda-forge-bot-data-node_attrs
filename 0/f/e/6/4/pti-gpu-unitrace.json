@@ -1,8 +1,13 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.28'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-alma-x86_64:8\nfmt:\n- '12.1'\nimpi_devel:\n- 2021.16.0\ntarget_platform:\n- linux-64\n",
-  "ci_support_migrations": {},
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.28'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-alma-x86_64:8\nfmt:\n- '12.1'\nimpi_devel:\n- 2021.19.0\ntarget_platform:\n- linux-64\n",
+  "ci_support_migrations": {
+    "impi_devel2021_19": {
+      "migration_number": 1,
+      "migrator_ts": 1794602324
+    }
+  },
   "conda-forge.yml": {
     "conda_build": {
       "error_overlinking": false
@@ -13,8 +18,8 @@
       "tooling_branch_name": "main"
     }
   },
-  "feedstock_hash": "a56d1d768c1ccf18e70db692914370debc11c503",
-  "feedstock_hash_ts": 1792713536,
+  "feedstock_hash": "ac3f45b18e8b38023b8aeccc7a94b9d9ac419ba4",
+  "feedstock_hash_ts": 1796664362,
   "feedstock_name": "pti-gpu-unitrace",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -33,7 +38,7 @@
         "dpcpp-cpp-rt",
         "spdlog >=1.14.1"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -107,7 +112,7 @@
           "ignore_run_exports_from": [
             "level-zero-devel"
           ],
-          "number": "2"
+          "number": "3"
         },
         "name": "pti-gpu-unitrace",
         "requirements": {
@@ -226,7 +231,7 @@
         "dpcpp-cpp-rt",
         "spdlog >=1.14.1"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -300,7 +305,7 @@
           "ignore_run_exports_from": [
             "level-zero-devel"
           ],
-          "number": "2"
+          "number": "3"
         },
         "name": "pti-gpu-unitrace",
         "requirements": {
@@ -400,7 +405,7 @@
           "ignore_run_exports_from": [
             "level-zero-devel"
           ],
-          "number": "2"
+          "number": "3"
         },
         "name": "pti-gpu-unitrace",
         "requirements": {
@@ -483,7 +488,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/pti-gpu-unitrace.json"
   },
-  "raw_meta_yaml": "{% set name = \"intel-pti\" %}\n{% set version = \"1.2.0\" %}\n{% set version_pkg = version | replace(\"-\", \".\") %}\n{% set so_version = version.split('.')[0] %}\n{% set so_version_major = version.split('.')[0] %}\n\n{% set unitrace_version_match = load_file_regex(load_file=\"tools/unitrace/src/version.h\", regex_pattern='#define\\s+UNITRACE_VERSION\\s+\"(.+)\"') %}\n{% set unitrace_version = unitrace_version_match[1] %}\n\npackage:\n  name: {{ name|lower }}-split\n  version: {{ version_pkg }}\n\nsource:\n  url: https://github.com/intel/pti-gpu/archive/refs/tags/pti-{{ version }}.tar.gz\n  sha256: b2fe5853d2f68efbc2da9a402a72e2d3ae53dd350e4604f0e4e904ff60b68394\n\nbuild:\n  number: 0\n  skip: true  # [osx]\n  ignore_run_exports:\n    - dpcpp-cpp-rt\n    - spdlog >=1.14.1\n\nrequirements:\n  build:\n    - cmake\n    - ninja >=1.11.1\n    - {{ compiler('cxx') }} # that is lilbstc++ for both rt and build\n    - {{ stdlib('c') }} # glibc for build/rt\n  host:\n    - level-zero-devel 1.34.*\n    - ocl-icd  # [linux]\n    - khronos-opencl-icd-loader  # [not linux]\n    # cpu runtime\n    - intel-opencl-rt\n    - spdlog >=1.14.1\n    # TODO: https://github.com/conda-forge/spdlog-feedstock/issues/52\n    #   remove once fmt is in run_export of spdlog.\n    - fmt\n    - dpcpp_impl_linux-64 >=2025.0.0  # [linux]\n    - dpcpp_impl_win-64 >=2025.0.0  # [win]\n    - intel-cmplr-lib-rt >=2025.0.0\n\noutputs:\n  - name: {{ name }}\n    script: {{ \"install.bat\" if win else \"install.sh\" }}\n    version: {{ version_pkg }}\n    build:\n      ignore_run_exports_from:\n        - level-zero-devel\n    run_exports:\n      - {{ pin_subpackage(name, max_pin='x.x') }}\n    requirements:\n      build:\n        - cmake\n        - ninja >=1.11.1\n        - {{ compiler('cxx') }}\n        - {{ stdlib('c') }}\n      host:\n        - level-zero-devel 1.34.*\n        - ocl-icd  # [linux]\n        - khronos-opencl-icd-loader  # [not linux]\n        # cpu runtime\n        - intel-opencl-rt\n        - spdlog >=1.14.1\n        # TODO: https://github.com/conda-forge/spdlog-feedstock/issues/52\n        #   remove once fmt is in run_export of spdlog.\n        - fmt\n      run_constrained:\n        - dpcpp-cpp-rt >=2025.3.2\n        - level-zero >=1.21.9\n    test:\n      commands:\n        - test -f $PREFIX/lib/libpti_view.so  # [unix]\n        - test -f $PREFIX/lib/pti/libpti.so  # [unix]\n        - test -f $PREFIX/lib/libpti_view.so.{{ so_version }}  # [unix]\n        - test -f %LIBRARY_BIN%\\pti\\pti.dll  # [win]\n        - test -f %LIBRARY_BIN%\\pti_view-{{ so_version|replace(\".\", \"-\") }}.dll  # [win]\n    about:\n      home: https://github.com/intel/pti-gpu\n      summary: 'Profiling Tools Interfaces for GPU'\n      description: |\n        A PTI library for Intel(R) oneAPI applications. \n      license: MIT\n      license_family: MIT\n      license_file: LICENSE\n      doc_url: https://github.com/intel/pti-gpu\n      dev_url: https://github.com/intel/pti-gpu\n\n  - name: pti-gpu-unitrace\n    script: {{ \"bld.bat\" if win else \"build.sh\" }}\n    version: {{ unitrace_version }}\n    build:\n      number: 2\n      ignore_run_exports_from:\n        - level-zero-devel\n      # TODO: does unitrace work on windows?\n      skip: true  # [osx]\n    requirements:\n      build:\n        - cmake\n        - ninja >=1.11.1\n        # For ITT?\n        - make\n        - {{ compiler('cxx') }}\n        - {{ compiler('dpcpp') }} >=2025.0.0\n        - {{ stdlib('c') }}\n      host:\n        - level-zero-devel 1.34.*\n        - ocl-icd  # [linux]\n        - khronos-opencl-icd-loader  # [not linux]\n        - llvm-openmp\n        # cpu runtime\n        - intel-opencl-rt\n        - impi-devel\n        - ittapi-static\n        # These packages are not required during build, but we want proper version\n        # export for runtime:\n        - intel-cmplr-lib-rt >=2025.0.0\n      run_constrained:\n        - dpcpp-cpp-rt >=2025.3.2\n        - level-zero >=1.21.9\n    test:\n      requires:\n        - level-zero\n      commands:\n        # TODO: remove `|| true` once upstream unitrace returns 0 for --help\n        - unitrace --help || true\n    about:\n      home: https://github.com/intel/pti-gpu\n      summary: 'Unified Tracing and Profiling Tool'\n      description: |\n        A performance tool for Intel(R) oneAPI applications. It traces and\n        profiles host/device activities, interactions and hardware utilizations\n        for Intel(R) GPU applications.\n      license: MIT\n      license_family: MIT\n      license_file: LICENSE\n      doc_url: https://github.com/intel/pti-gpu\n      dev_url: https://github.com/intel/pti-gpu\n\nabout:\n  home: https://github.com/intel/pti-gpu\n  summary: 'Profiling Tools Interfaces for GPU'\n  description: |\n    This a PTI library for Intel(R) oneAPI applications. \n  license: MIT\n  license_family: MIT\n  license_file: LICENSE\n  doc_url: https://github.com/intel/pti-gpu\n  dev_url: https://github.com/intel/pti-gpu\n\nextra:\n  recipe-maintainers:\n    - ZzEeKkAa\n    - oleksandr-pavlyk\n    - mschilling0\n",
+  "raw_meta_yaml": "{% set name = \"intel-pti\" %}\n{% set version = \"1.2.0\" %}\n{% set version_pkg = version | replace(\"-\", \".\") %}\n{% set so_version = version.split('.')[0] %}\n{% set so_version_major = version.split('.')[0] %}\n\n{% set unitrace_version_match = load_file_regex(load_file=\"tools/unitrace/src/version.h\", regex_pattern='#define\\s+UNITRACE_VERSION\\s+\"(.+)\"') %}\n{% set unitrace_version = unitrace_version_match[1] %}\n\npackage:\n  name: {{ name|lower }}-split\n  version: {{ version_pkg }}\n\nsource:\n  url: https://github.com/intel/pti-gpu/archive/refs/tags/pti-{{ version }}.tar.gz\n  sha256: b2fe5853d2f68efbc2da9a402a72e2d3ae53dd350e4604f0e4e904ff60b68394\n\nbuild:\n  number: 1\n  skip: true  # [osx]\n  ignore_run_exports:\n    - dpcpp-cpp-rt\n    - spdlog >=1.14.1\n\nrequirements:\n  build:\n    - cmake\n    - ninja >=1.11.1\n    - {{ compiler('cxx') }} # that is lilbstc++ for both rt and build\n    - {{ stdlib('c') }} # glibc for build/rt\n  host:\n    - level-zero-devel 1.34.*\n    - ocl-icd  # [linux]\n    - khronos-opencl-icd-loader  # [not linux]\n    # cpu runtime\n    - intel-opencl-rt\n    - spdlog >=1.14.1\n    # TODO: https://github.com/conda-forge/spdlog-feedstock/issues/52\n    #   remove once fmt is in run_export of spdlog.\n    - fmt\n    - dpcpp_impl_linux-64 >=2025.0.0  # [linux]\n    - dpcpp_impl_win-64 >=2025.0.0  # [win]\n    - intel-cmplr-lib-rt >=2025.0.0\n\noutputs:\n  - name: {{ name }}\n    script: {{ \"install.bat\" if win else \"install.sh\" }}\n    version: {{ version_pkg }}\n    build:\n      ignore_run_exports_from:\n        - level-zero-devel\n    run_exports:\n      - {{ pin_subpackage(name, max_pin='x.x') }}\n    requirements:\n      build:\n        - cmake\n        - ninja >=1.11.1\n        - {{ compiler('cxx') }}\n        - {{ stdlib('c') }}\n      host:\n        - level-zero-devel 1.34.*\n        - ocl-icd  # [linux]\n        - khronos-opencl-icd-loader  # [not linux]\n        # cpu runtime\n        - intel-opencl-rt\n        - spdlog >=1.14.1\n        # TODO: https://github.com/conda-forge/spdlog-feedstock/issues/52\n        #   remove once fmt is in run_export of spdlog.\n        - fmt\n      run_constrained:\n        - dpcpp-cpp-rt >=2025.3.2\n        - level-zero >=1.21.9\n    test:\n      commands:\n        - test -f $PREFIX/lib/libpti_view.so  # [unix]\n        - test -f $PREFIX/lib/pti/libpti.so  # [unix]\n        - test -f $PREFIX/lib/libpti_view.so.{{ so_version }}  # [unix]\n        - test -f %LIBRARY_BIN%\\pti\\pti.dll  # [win]\n        - test -f %LIBRARY_BIN%\\pti_view-{{ so_version|replace(\".\", \"-\") }}.dll  # [win]\n    about:\n      home: https://github.com/intel/pti-gpu\n      summary: 'Profiling Tools Interfaces for GPU'\n      description: |\n        A PTI library for Intel(R) oneAPI applications. \n      license: MIT\n      license_family: MIT\n      license_file: LICENSE\n      doc_url: https://github.com/intel/pti-gpu\n      dev_url: https://github.com/intel/pti-gpu\n\n  - name: pti-gpu-unitrace\n    script: {{ \"bld.bat\" if win else \"build.sh\" }}\n    version: {{ unitrace_version }}\n    build:\n      number: 3\n      ignore_run_exports_from:\n        - level-zero-devel\n      # TODO: does unitrace work on windows?\n      skip: true  # [osx]\n    requirements:\n      build:\n        - cmake\n        - ninja >=1.11.1\n        # For ITT?\n        - make\n        - {{ compiler('cxx') }}\n        - {{ compiler('dpcpp') }} >=2025.0.0\n        - {{ stdlib('c') }}\n      host:\n        - level-zero-devel 1.34.*\n        - ocl-icd  # [linux]\n        - khronos-opencl-icd-loader  # [not linux]\n        - llvm-openmp\n        # cpu runtime\n        - intel-opencl-rt\n        - impi-devel\n        - ittapi-static\n        # These packages are not required during build, but we want proper version\n        # export for runtime:\n        - intel-cmplr-lib-rt >=2025.0.0\n      run_constrained:\n        - dpcpp-cpp-rt >=2025.3.2\n        - level-zero >=1.21.9\n    test:\n      requires:\n        - level-zero\n      commands:\n        # TODO: remove `|| true` once upstream unitrace returns 0 for --help\n        - unitrace --help || true\n    about:\n      home: https://github.com/intel/pti-gpu\n      summary: 'Unified Tracing and Profiling Tool'\n      description: |\n        A performance tool for Intel(R) oneAPI applications. It traces and\n        profiles host/device activities, interactions and hardware utilizations\n        for Intel(R) GPU applications.\n      license: MIT\n      license_family: MIT\n      license_file: LICENSE\n      doc_url: https://github.com/intel/pti-gpu\n      dev_url: https://github.com/intel/pti-gpu\n\nabout:\n  home: https://github.com/intel/pti-gpu\n  summary: 'Profiling Tools Interfaces for GPU'\n  description: |\n    This a PTI library for Intel(R) oneAPI applications. \n  license: MIT\n  license_family: MIT\n  license_file: LICENSE\n  doc_url: https://github.com/intel/pti-gpu\n  dev_url: https://github.com/intel/pti-gpu\n\nextra:\n  recipe-maintainers:\n    - ZzEeKkAa\n    - oleksandr-pavlyk\n    - mschilling0\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -618,7 +623,7 @@
         "dpcpp-cpp-rt",
         "spdlog >=1.14.1"
       ],
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
@@ -691,7 +696,7 @@
           "ignore_run_exports_from": [
             "level-zero-devel"
           ],
-          "number": "2"
+          "number": "3"
         },
         "name": "pti-gpu-unitrace",
         "requirements": {
