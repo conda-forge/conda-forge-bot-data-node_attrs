@@ -4,18 +4,30 @@
   "ci_support_linux_64_is_python_mintruepython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nis_abi3:\n- true\nis_python_min:\n- true\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\nzip_keys:\n- - python\n  - is_python_min\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
+    "bot": {
+      "automerge": true
+    },
+    "build_platform": {
+      "linux_ppc64le": "linux_64"
+    },
     "conda_build": {
       "error_overlinking": true
     },
     "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
-    }
+    },
+    "provider": {
+      "linux_aarch64": "default",
+      "osx_arm64": "default"
+    },
+    "test": "native_and_emulated"
   },
-  "feedstock_hash": "c832ca326a1f5eee361b1a9e4d9420faca172aff",
-  "feedstock_hash_ts": 1796648196,
+  "feedstock_hash": "dfd0a0cab45f587e1985d9f1730c27ed7c35d487",
+  "feedstock_hash_ts": 1796678794,
   "feedstock_name": "firecrawl-anydoc",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -166,6 +178,302 @@
       ]
     }
   },
+  "linux_aarch64_meta_yaml": {
+    "about": {
+      "description": "Fast Rust library that converts documents (Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF) into clean GitHub-Flavored Markdown. Includes bindings for [Node.js](node/README.md), [Python](python/README.md), and the [browser](wasm/README.md) (WebAssembly).\n\nBuilt by [Firecrawl](https://firecrawl.dev) to turn any office document into LLM-ready Markdown in single-digit milliseconds, with one consistent output no matter which format goes in. It powers [Firecrawl Parse](https://firecrawl.dev/parse), so if you'd rather not run it yourself, the hosted API gives you the same conversion plus our OCR models for the scanned pages anydoc can't read on its own.\n\n**[Try it in your browser](https://firecrawl.github.io/anydoc/)**: the demo page runs the library as WebAssembly, so files are converted locally and never leave your machine.",
+      "dev_url": "https://github.com/firecrawl/anydoc",
+      "doc_url": "https://github.com/firecrawl/anydoc/blob/v0.2.4/README.md",
+      "home": "https://firecrawl.github.io/anydoc",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Convert Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF to clean Markdown. Built in Rust, with Node.js and Python bindings."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "content": "export CARGO_HOME=\"${SRC_DIR}/.cargo\"\ncargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\"${PYTHON}\" -m pip install . --no-deps --no-build-isolation -vv\n",
+        "interpreter": "brush"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "eunos-1128"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      }
+    ],
+    "package": {
+      "name": "firecrawl-anydoc",
+      "version": "0.2.4"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "brush",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1.9,<2"
+      ],
+      "run": [
+        "python"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "3e29460272fea81cde08fd5af11f6b0f1ff05919214ddc939867f72362c83032",
+      "url": "https://files.pythonhosted.org/packages/source/f/firecrawl-anydoc/firecrawl_anydoc-0.2.4.tar.gz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "brush",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "linux_ppc64le_meta_yaml": {
+    "about": {
+      "description": "Fast Rust library that converts documents (Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF) into clean GitHub-Flavored Markdown. Includes bindings for [Node.js](node/README.md), [Python](python/README.md), and the [browser](wasm/README.md) (WebAssembly).\n\nBuilt by [Firecrawl](https://firecrawl.dev) to turn any office document into LLM-ready Markdown in single-digit milliseconds, with one consistent output no matter which format goes in. It powers [Firecrawl Parse](https://firecrawl.dev/parse), so if you'd rather not run it yourself, the hosted API gives you the same conversion plus our OCR models for the scanned pages anydoc can't read on its own.\n\n**[Try it in your browser](https://firecrawl.github.io/anydoc/)**: the demo page runs the library as WebAssembly, so files are converted locally and never leave your machine.",
+      "dev_url": "https://github.com/firecrawl/anydoc",
+      "doc_url": "https://github.com/firecrawl/anydoc/blob/v0.2.4/README.md",
+      "home": "https://firecrawl.github.io/anydoc",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Convert Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF to clean Markdown. Built in Rust, with Node.js and Python bindings."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "content": "export CARGO_HOME=\"${SRC_DIR}/.cargo\"\ncargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\"${PYTHON}\" -m pip install . --no-deps --no-build-isolation -vv\n",
+        "interpreter": "brush"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "eunos-1128"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      }
+    ],
+    "package": {
+      "name": "firecrawl-anydoc",
+      "version": "0.2.4"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "brush",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1.9,<2"
+      ],
+      "run": [
+        "python"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "3e29460272fea81cde08fd5af11f6b0f1ff05919214ddc939867f72362c83032",
+      "url": "https://files.pythonhosted.org/packages/source/f/firecrawl-anydoc/firecrawl_anydoc-0.2.4.tar.gz"
+    }
+  },
+  "linux_ppc64le_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "brush",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
   "meta_yaml": {
     "about": {
       "description": "Fast Rust library that converts documents (Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF) into clean GitHub-Flavored Markdown. Includes bindings for [Node.js](node/README.md), [Python](python/README.md), and the [browser](wasm/README.md) (WebAssembly).\n\nBuilt by [Firecrawl](https://firecrawl.dev) to turn any office document into LLM-ready Markdown in single-digit milliseconds, with one consistent output no matter which format goes in. It powers [Firecrawl Parse](https://firecrawl.dev/parse), so if you'd rather not run it yourself, the hosted API gives you the same conversion plus our OCR models for the scanned pages anydoc can't read on its own.\n\n**[Try it in your browser](https://firecrawl.github.io/anydoc/)**: the demo page runs the library as WebAssembly, so files are converted locally and never leave your machine.",
@@ -193,6 +501,180 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      },
       {
         "build": {
           "python": {
@@ -545,6 +1027,154 @@
       ]
     }
   },
+  "osx_arm64_meta_yaml": {
+    "about": {
+      "description": "Fast Rust library that converts documents (Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF) into clean GitHub-Flavored Markdown. Includes bindings for [Node.js](node/README.md), [Python](python/README.md), and the [browser](wasm/README.md) (WebAssembly).\n\nBuilt by [Firecrawl](https://firecrawl.dev) to turn any office document into LLM-ready Markdown in single-digit milliseconds, with one consistent output no matter which format goes in. It powers [Firecrawl Parse](https://firecrawl.dev/parse), so if you'd rather not run it yourself, the hosted API gives you the same conversion plus our OCR models for the scanned pages anydoc can't read on its own.\n\n**[Try it in your browser](https://firecrawl.github.io/anydoc/)**: the demo page runs the library as WebAssembly, so files are converted locally and never leave your machine.",
+      "dev_url": "https://github.com/firecrawl/anydoc",
+      "doc_url": "https://github.com/firecrawl/anydoc/blob/v0.2.4/README.md",
+      "home": "https://firecrawl.github.io/anydoc",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Convert Word, PowerPoint, Excel, OpenDocument, RTF, EPUB, CSV, and PDF to clean Markdown. Built in Rust, with Node.js and Python bindings."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": {
+        "content": "export CARGO_HOME=\"${SRC_DIR}/.cargo\"\ncargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\"${PYTHON}\" -m pip install . --no-deps --no-build-isolation -vv\n",
+        "interpreter": "brush"
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "eunos-1128"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "firecrawl-anydoc",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "brush",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1.9,<2"
+          ],
+          "run": [
+            "python"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "anydoc",
+                "anydoc._anydoc"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nimport anydoc\n\ncsv = b\"name,value\\nalpha,42\\n\"\nmarkdown = anydoc.to_markdown_bytes(csv, format=\"csv\")\nassert \"alpha\" in markdown and \"42\" in markdown, markdown\nwith TemporaryDirectory() as directory:\n    path = Path(directory) / \"sample.csv\"\n    path.write_bytes(csv)\n    assert anydoc.to_markdown(path) == markdown\nrtf = br\"{\\rtf1\\ansi Hello from conda-forge.}\"\nassert \"Hello from conda-forge.\" in anydoc.to_markdown_bytes(rtf)\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": {
+              "content": "import subprocess\nimport anydoc._anydoc as extension\n\n# Upstream's PyO3 feature is abi3-py310.\nsubprocess.run([\n    \"abi3audit\", extension.__file__, \"--strict\", \"--verbose\",\n    \"--assume-minimum-abi3\", \"3.10\",\n], check=True)\n",
+              "interpreter": "python"
+            }
+          }
+        ],
+        "version": "0.2.4"
+      }
+    ],
+    "package": {
+      "name": "firecrawl-anydoc",
+      "version": "0.2.4"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "brush",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1.9,<2"
+      ],
+      "run": [
+        "python"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "3e29460272fea81cde08fd5af11f6b0f1ff05919214ddc939867f72362c83032",
+      "url": "https://files.pythonhosted.org/packages/source/f/firecrawl-anydoc/firecrawl_anydoc-0.2.4.tar.gz"
+    }
+  },
+  "osx_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "brush",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
   "outputs_names": {
     "__set__": true,
     "elements": [
@@ -554,7 +1184,10 @@
   "parsing_error": false,
   "platforms": [
     "linux_64",
+    "linux_aarch64",
+    "linux_ppc64le",
     "osx_64",
+    "osx_arm64",
     "win_64"
   ],
   "pr_info": {
