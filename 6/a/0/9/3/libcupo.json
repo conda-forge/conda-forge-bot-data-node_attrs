@@ -1,0 +1,567 @@
+{
+  "archived": false,
+  "branch": "main",
+  "ci_support_linux_64_c_compiler_version15c_stdlib_version2.28cuda_compiler_version13.4cxx_compiler_version15.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.28'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncuda_compiler:\n- cuda-nvcc\ncuda_compiler_version:\n- '13.4'\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - c_stdlib_version\n  - cuda_compiler_version\n",
+  "ci_support_migrations": {},
+  "conda-forge.yml": {
+    "conda_build": {
+      "error_overlinking": true
+    },
+    "conda_build_tool": "rattler-build",
+    "conda_forge_output_validation": true,
+    "github": {
+      "branch_name": "main",
+      "tooling_branch_name": "main"
+    }
+  },
+  "feedstock_hash": "8f50cf7a058818c76a4bf958d3bade03329b734f",
+  "feedstock_hash_ts": 1796754277,
+  "feedstock_name": "libcupo",
+  "hash_type": "sha256",
+  "linux_64_meta_yaml": {
+    "about": {
+      "description": "The cupo runtime of cuPotential: CUDA kernels for the nonbonded (direct and\nreciprocal space, with custom pair expressions) and bonded potentials of\nmolecular dynamics, behind a C API. NVIDIA's binary build. This package has\nthe shared library; libcupo-devel has the headers and CMake packages.",
+      "dev_url": "https://github.com/NVIDIA/cuPotential",
+      "doc_url": "https://docs.nvidia.com/cuda/cupotential",
+      "home": "https://github.com/NVIDIA/cuPotential",
+      "license": "LicenseRef-cuPotential-Software-License-Agreement AND MIT",
+      "license_family": "LicenseRef-cuPotential-Software-License-Agreement AND MIT",
+      "license_file": "build/third_party/LICENSE-cupo.txt",
+      "summary": "cuPotential runtime - GPU-accelerated nonbonded and bonded potentials for molecular dynamics"
+    },
+    "build": {
+      "number": "0",
+      "script": []
+    },
+    "extra": {
+      "feedstock-name": "libcupo",
+      "recipe-maintainers": [
+        "antonvnv",
+        "abde-ali-kagalwalla"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "libcupo",
+        "requirements": {
+          "build": [
+            "cf-nvidia-tools 1.*",
+            "binutils",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cuda_compiler_stub"
+          ],
+          "host": [
+            "cuda-version 13.4.*",
+            "cuda-cudart-dev",
+            "cuda-nvrtc-dev",
+            "libcufft-dev",
+            "libnvjitlink-dev"
+          ],
+          "run": [
+            "cuda-cudart",
+            "cuda-nvrtc 13.4.*",
+            "libcufft",
+            "libnvjitlink",
+            "cuda-version"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/libcupo.so.0.3.5",
+                  "lib/libcupo.so.0.3"
+                ],
+                "not_exists": [
+                  "lib/libcupo.so",
+                  "include/cupo/"
+                ]
+              }
+            }
+          },
+          {
+            "script": "test -L $PREFIX/lib/libcupo.so.${{ abi }}"
+          }
+        ],
+        "version": "0.3.5"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libcupo"
+            ]
+          }
+        },
+        "name": "libcupo-devel",
+        "requirements": {
+          "build": [
+            "cf-nvidia-tools 1.*",
+            "binutils"
+          ],
+          "host": [
+            "cuda-version 13.4.*",
+            "libcupo"
+          ],
+          "run": [
+            "libcupo",
+            "cuda-cudart-dev",
+            "cuda-driver-dev",
+            "libcufft-dev",
+            "libcurand-dev",
+            "libnvjitlink-dev"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/libcupo.so",
+                "include/cupo/version.h",
+                "include/cupo/package_version.h",
+                "lib/cmake/CupoRuntime/CupoRuntimeConfig.cmake",
+                "lib/cupo/ltoir/standard/cupo_math.cu.o",
+                "lib/cupo/ltoir/fast_math/cupo_math.cu.o",
+                "share/cupo/runtime_build.json"
+              ]
+            }
+          },
+          {
+            "script": [
+              "test -L $PREFIX/lib/libcupo.so",
+              "grep -q '/lib/libcupo.so' $PREFIX/lib/cmake/CupoRuntime/CupoRuntimeTargets-*.cmake",
+              "test -z \"$(grep -rl /build/ $PREFIX/lib/cmake/CupoRuntime $PREFIX/share/cmake/CupoConvolution)\""
+            ]
+          },
+          {
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "c_stdlib_stub",
+                "cuda_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "mkdir cmake-test\ncat > cmake-test/CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.24)\nproject(cupo_cmake_test LANGUAGES C)\nfind_package(CupoRuntime CONFIG REQUIRED)\nadd_executable(cupo_cmake_test main.c)\ntarget_link_libraries(cupo_cmake_test PRIVATE Cupo::Runtime)\nEOF\ncat > cmake-test/main.c <<'EOF'\n#include <stdio.h>\n#include <cupo/version.h>\nint main(void) {\n    printf(\"%s ABI %d\\n\", cupo_version_string(), cupo_abi_version());\n    return cupo_abi_version() == CUPO_ABI_VERSION ? 0 : 1;\n}\nEOF\ncmake -S cmake-test -B cmake-test/build -G Ninja ${CMAKE_ARGS}\ncmake --build cmake-test/build\n"
+          }
+        ],
+        "version": "0.3.5"
+      }
+    ],
+    "package": {
+      "name": "libcupo",
+      "version": "0.3.5"
+    },
+    "requirements": {
+      "build": [
+        "cf-nvidia-tools 1.*",
+        "binutils",
+        "c_compiler_stub",
+        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cuda_compiler_stub"
+      ],
+      "host": [
+        "cuda-version 13.4.*",
+        "cuda-cudart-dev",
+        "cuda-nvrtc-dev",
+        "libcufft-dev",
+        "libnvjitlink-dev"
+      ],
+      "run": [
+        "cuda-cudart",
+        "cuda-nvrtc 13.4.*",
+        "libcufft",
+        "libnvjitlink",
+        "cuda-version"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "b4606c30c0714b965353d601a8643b18591cf4508cea5ce53321520dfdb153e9",
+      "url": "https://github.com/NVIDIA/cuPotential/releases/download/v0.3.5/cupo-0.3.5+cuda_13.4.sm_75_80_86_89_90_100_103_120.ge7cfd685.tar.gz"
+    }
+  },
+  "linux_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "binutils",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cf-nvidia-tools",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "cuda-cudart-dev",
+        "cuda-nvrtc-dev",
+        "cuda-version",
+        "libcufft-dev",
+        "libcupo",
+        "libnvjitlink-dev"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "cuda-cudart",
+        "cuda-cudart-dev",
+        "cuda-driver-dev",
+        "cuda-nvrtc",
+        "cuda-version",
+        "libcufft",
+        "libcufft-dev",
+        "libcupo",
+        "libcurand-dev",
+        "libnvjitlink",
+        "libnvjitlink-dev"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "description": "The cupo runtime of cuPotential: CUDA kernels for the nonbonded (direct and\nreciprocal space, with custom pair expressions) and bonded potentials of\nmolecular dynamics, behind a C API. NVIDIA's binary build. This package has\nthe shared library; libcupo-devel has the headers and CMake packages.",
+      "dev_url": "https://github.com/NVIDIA/cuPotential",
+      "doc_url": "https://docs.nvidia.com/cuda/cupotential",
+      "home": "https://github.com/NVIDIA/cuPotential",
+      "license": "LicenseRef-cuPotential-Software-License-Agreement AND MIT",
+      "license_family": "LicenseRef-cuPotential-Software-License-Agreement AND MIT",
+      "license_file": "build/third_party/LICENSE-cupo.txt",
+      "summary": "cuPotential runtime - GPU-accelerated nonbonded and bonded potentials for molecular dynamics"
+    },
+    "build": {
+      "number": "0",
+      "script": []
+    },
+    "extra": {
+      "feedstock-name": "libcupo",
+      "recipe-maintainers": [
+        "antonvnv",
+        "abde-ali-kagalwalla"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "libcupo",
+        "requirements": {
+          "build": [
+            "cf-nvidia-tools 1.*",
+            "binutils",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cuda_compiler_stub"
+          ],
+          "host": [
+            "cuda-version 13.4.*",
+            "cuda-cudart-dev",
+            "cuda-nvrtc-dev",
+            "libcufft-dev",
+            "libnvjitlink-dev"
+          ],
+          "run": [
+            "cuda-cudart",
+            "cuda-nvrtc 13.4.*",
+            "libcufft",
+            "libnvjitlink",
+            "cuda-version"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/libcupo.so.0.3.5",
+                  "lib/libcupo.so.0.3"
+                ],
+                "not_exists": [
+                  "lib/libcupo.so",
+                  "include/cupo/"
+                ]
+              }
+            }
+          },
+          {
+            "script": "test -L $PREFIX/lib/libcupo.so.${{ abi }}"
+          }
+        ],
+        "version": "0.3.5"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libcupo"
+            ]
+          }
+        },
+        "name": "libcupo-devel",
+        "requirements": {
+          "build": [
+            "cf-nvidia-tools 1.*",
+            "binutils"
+          ],
+          "host": [
+            "cuda-version 13.4.*",
+            "libcupo"
+          ],
+          "run": [
+            "libcupo",
+            "cuda-cudart-dev",
+            "cuda-driver-dev",
+            "libcufft-dev",
+            "libcurand-dev",
+            "libnvjitlink-dev"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/libcupo.so",
+                "include/cupo/version.h",
+                "include/cupo/package_version.h",
+                "lib/cmake/CupoRuntime/CupoRuntimeConfig.cmake",
+                "lib/cupo/ltoir/standard/cupo_math.cu.o",
+                "lib/cupo/ltoir/fast_math/cupo_math.cu.o",
+                "share/cupo/runtime_build.json"
+              ]
+            }
+          },
+          {
+            "script": [
+              "test -L $PREFIX/lib/libcupo.so",
+              "grep -q '/lib/libcupo.so' $PREFIX/lib/cmake/CupoRuntime/CupoRuntimeTargets-*.cmake",
+              "test -z \"$(grep -rl /build/ $PREFIX/lib/cmake/CupoRuntime $PREFIX/share/cmake/CupoConvolution)\""
+            ]
+          },
+          {
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "c_stdlib_stub",
+                "cuda_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "mkdir cmake-test\ncat > cmake-test/CMakeLists.txt <<'EOF'\ncmake_minimum_required(VERSION 3.24)\nproject(cupo_cmake_test LANGUAGES C)\nfind_package(CupoRuntime CONFIG REQUIRED)\nadd_executable(cupo_cmake_test main.c)\ntarget_link_libraries(cupo_cmake_test PRIVATE Cupo::Runtime)\nEOF\ncat > cmake-test/main.c <<'EOF'\n#include <stdio.h>\n#include <cupo/version.h>\nint main(void) {\n    printf(\"%s ABI %d\\n\", cupo_version_string(), cupo_abi_version());\n    return cupo_abi_version() == CUPO_ABI_VERSION ? 0 : 1;\n}\nEOF\ncmake -S cmake-test -B cmake-test/build -G Ninja ${CMAKE_ARGS}\ncmake --build cmake-test/build\n"
+          }
+        ],
+        "version": "0.3.5"
+      }
+    ],
+    "package": {
+      "name": "libcupo",
+      "version": "0.3.5"
+    },
+    "requirements": {
+      "build": [
+        "cf-nvidia-tools 1.*",
+        "binutils",
+        "c_compiler_stub",
+        "cxx_compiler_stub",
+        "c_stdlib_stub",
+        "cuda_compiler_stub"
+      ],
+      "host": [
+        "cuda-version 13.4.*",
+        "cuda-cudart-dev",
+        "cuda-nvrtc-dev",
+        "libcufft-dev",
+        "libnvjitlink-dev"
+      ],
+      "run": [
+        "cuda-cudart",
+        "cuda-nvrtc 13.4.*",
+        "libcufft",
+        "libnvjitlink",
+        "cuda-version"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "b4606c30c0714b965353d601a8643b18591cf4508cea5ce53321520dfdb153e9",
+      "url": "https://github.com/NVIDIA/cuPotential/releases/download/v0.3.5/cupo-0.3.5+cuda_13.4.sm_75_80_86_89_90_100_103_120.ge7cfd685.tar.gz"
+    }
+  },
+  "name": "libcupo",
+  "outputs_names": {
+    "__set__": true,
+    "elements": [
+      "libcupo",
+      "libcupo-devel"
+    ]
+  },
+  "parsing_error": false,
+  "platforms": [
+    "linux_64"
+  ],
+  "pr_info": {
+    "__lazy_json__": "pr_info/libcupo.json"
+  },
+  "raw_meta_yaml": "# SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n# SPDX-License-Identifier: BSD-3-Clause\n#\n# libcupo is NVIDIA's binary build of the cupo runtime, repackaged: the cupo\n# tarball of a GitHub release of NVIDIA/cuPotential, built with CUDA 13.4. The\n# runtime is not open source, so there is no source to build it from. The recipe\n# follows conda-forge's libcuest-feedstock.\n\nschema_version: 1\n\ncontext:\n  version: \"0.3.5\"\n  # The ABI version, the one in the library's SONAME: major.minor before 1.0,\n  # then the major version.\n  abi: ${{ (version | split(\".\") | list)[:2] | join(\".\") if (version | split(\".\") | list)[0] == \"0\" else (version | split(\".\") | list)[0] }}\n  # The CUDA the tarball is built with, the oldest libcupo runs with.\n  cuda_compiler_version_min: \"13.4\"\n\nrecipe:\n  name: libcupo-split\n  version: ${{ version }}\n\nsource:\n  # The tarball's name also has the GPU architectures and the commit it is built\n  # from, which a version bump has to update by hand.\n  url: https://github.com/NVIDIA/cuPotential/releases/download/v${{ version }}/cupo-${{ version }}+cuda_13.4.sm_75_80_86_89_90_100_103_120.ge7cfd685.tar.gz\n  sha256: b4606c30c0714b965353d601a8643b18591cf4508cea5ce53321520dfdb153e9\n\nbuild:\n  number: 0\n  # One tarball per release, built for x86_64 with CUDA 13.4. The package is the\n  # same binary in every variant of CUDA 13.4 or a newer CUDA 13.\n  skip:\n    - not (linux and x86_64)\n    # The variants without CUDA have no version for match(), so they are skipped first.\n    - cuda_compiler_version is undefined or cuda_compiler_version == \"None\" or not match(cuda_compiler_version, \">=13.4,<14\")\n\noutputs:\n  # build.sh installs the whole tarball once; each package below takes its files.\n  - staging:\n      name: libcupo-install\n    requirements:\n      build:\n        # check-glibc\n        - cf-nvidia-tools 1.*\n        # readelf, which check-glibc runs.\n        - binutils\n    build:\n      script:\n        file: build.sh\n        # A staging step's script has no variant variables of its own, and\n        # check-glibc reads c_stdlib_version. The variants without it, such as\n        # Windows, are skipped, but rendering the recipe still evaluates this.\n        env:\n          c_stdlib_version: ${{ c_stdlib_version if c_stdlib_version is defined else \"\" }}\n\n  - package:\n      name: libcupo\n    inherit: libcupo-install\n    build:\n      files:\n        - lib/libcupo.so.*\n      dynamic_linking:\n        # libcupo.so is NVIDIA's binary, packaged as it is, byte for byte: the\n        # library that share/cupo/runtime_build.json describes by its sha256. Its\n        # RUNPATH starts with $ORIGIN, which finds the CUDA libraries in lib/, so\n        # it needs no relocation.\n        binary_relocation: false\n        missing_dso_allowlist:\n          - \"**/libcuda.so*\"          # the driver, which no conda package provides\n        overlinking_behavior: error\n        overdepending_behavior: error\n    requirements:\n      build:\n        - ${{ compiler(\"c\") }}\n        - ${{ compiler(\"cxx\") }}\n        - ${{ stdlib(\"c\") }}\n        - ${{ compiler(\"cuda\") }}\n      host:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        # The CUDA libraries libcupo.so links: cudart, NVRTC (for expressions),\n        # nvJitLink and cuFFT. cuFFT also loads NVRTC and nvJitLink, to link the\n        # LTO callbacks libcupo registers.\n        - cuda-cudart-dev\n        - cuda-nvrtc-dev\n        - libcufft-dev\n        - libnvjitlink-dev\n      run:\n        - cuda-cudart\n        # NVRTC of the CUDA libcupo is built with: libcupo compiles expressions\n        # with NVRTC to PTX and loads them through the driver, and a driver takes\n        # PTX of its own CUDA or an older one only. NVRTC of that CUDA works with\n        # every driver libcupo supports.\n        - cuda-nvrtc ${{ cuda_compiler_version_min }}.*\n        - libcufft\n        - libnvjitlink\n        # libcupo.so carries LTO-IR and PTX of the CUDA it is built with, which\n        # an older nvJitLink or NVRTC cannot read, and registers cuFFT LTO\n        # callbacks, which need that CUDA's cuFFT or newer. A new major version\n        # of CUDA breaks the ABI. cuda-version chooses the CUDA libraries above.\n        - ${{ pin_compatible(\"cuda-version\", lower_bound=cuda_compiler_version_min, upper_bound=\"x\") }}\n      # The CUDA libraries' run_exports ask for the variant's CUDA or newer;\n      # libcupo runs with CUDA 13.4 or newer (see run: above).\n      ignore_run_exports:\n        by_name:\n          - cuda-version\n        from_package:\n          - cuda-cudart-dev\n          - cuda-nvrtc-dev\n          - libcufft-dev\n          - libnvjitlink-dev\n    tests:\n      - package_contents:\n          files:\n            exists:\n              - lib/libcupo.so.${{ version }}\n              - lib/libcupo.so.${{ abi }}\n            not_exists:\n              - lib/libcupo.so\n              - include/cupo/\n      - script:\n          # The ABI link, which is the library's SONAME.\n          - test -L $PREFIX/lib/libcupo.so.${{ abi }}\n    about:\n      summary: cuPotential runtime - GPU-accelerated nonbonded and bonded potentials for molecular dynamics\n      description: |\n        The cupo runtime of cuPotential: CUDA kernels for the nonbonded (direct and\n        reciprocal space, with custom pair expressions) and bonded potentials of\n        molecular dynamics, behind a C API. NVIDIA's binary build. This package has\n        the shared library; libcupo-devel has the headers and CMake packages.\n\n  - package:\n      name: libcupo-devel\n    inherit: libcupo-install\n    build:\n      files:\n        - lib/libcupo.so\n        - include/cupo/\n        - lib/cmake/CupoRuntime/\n        - share/cmake/CupoConvolution/\n        - lib/cupo/\n        - share/cupo/\n    requirements:\n      host:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - ${{ pin_subpackage(\"libcupo\", exact=True) }}\n      run:\n        - ${{ pin_subpackage(\"libcupo\", exact=True) }}\n        # The CMake package's Cupo::Runtime names these (CUDA::cudart,\n        # CUDA::cuda_driver, CUDA::nvJitLink, CUDA::cufft, CUDA::curand), and\n        # CMake needs each to exist. libcupo.so itself does not link cuRAND.\n        - cuda-cudart-dev\n        - cuda-driver-dev\n        - libcufft-dev\n        - libcurand-dev\n        - libnvjitlink-dev\n      # A package that builds against libcupo-devel runs with libcupo. Before 1.0,\n      # a new minor version of libcupo may break its interface.\n      run_exports:\n        - ${{ pin_subpackage(\"libcupo\", upper_bound=\"x.x\") }}\n    tests:\n      - package_contents:\n          files:\n            exists:\n              - lib/libcupo.so\n              - include/cupo/version.h\n              - include/cupo/package_version.h\n              - lib/cmake/CupoRuntime/CupoRuntimeConfig.cmake\n              - lib/cupo/ltoir/standard/cupo_math.cu.o\n              - lib/cupo/ltoir/fast_math/cupo_math.cu.o\n              - share/cupo/runtime_build.json\n      - script:\n          - test -L $PREFIX/lib/libcupo.so\n          # The CMake package names the library where this package has it.\n          - grep -q '/lib/libcupo.so' $PREFIX/lib/cmake/CupoRuntime/CupoRuntimeTargets-*.cmake\n          - test -z \"$(grep -rl /build/ $PREFIX/lib/cmake/CupoRuntime $PREFIX/share/cmake/CupoConvolution)\"\n      # A CMake project finds the package and links a program against\n      # Cupo::Runtime. The build machines have no GPU, so the program is not run.\n      # The CUDA compiler finds the CUDA Toolkit for CMake; its activation needs\n      # the C++ compiler too.\n      - requirements:\n          build:\n            - ${{ compiler(\"c\") }}\n            - ${{ compiler(\"cxx\") }}\n            - ${{ stdlib(\"c\") }}\n            - ${{ compiler(\"cuda\") }}\n            - cmake\n            - ninja\n        script:\n          - |\n            mkdir cmake-test\n            cat > cmake-test/CMakeLists.txt <<'EOF'\n            cmake_minimum_required(VERSION 3.24)\n            project(cupo_cmake_test LANGUAGES C)\n            find_package(CupoRuntime CONFIG REQUIRED)\n            add_executable(cupo_cmake_test main.c)\n            target_link_libraries(cupo_cmake_test PRIVATE Cupo::Runtime)\n            EOF\n            cat > cmake-test/main.c <<'EOF'\n            #include <stdio.h>\n            #include <cupo/version.h>\n            int main(void) {\n                printf(\"%s ABI %d\\n\", cupo_version_string(), cupo_abi_version());\n                return cupo_abi_version() == CUPO_ABI_VERSION ? 0 : 1;\n            }\n            EOF\n            cmake -S cmake-test -B cmake-test/build -G Ninja ${CMAKE_ARGS}\n            cmake --build cmake-test/build\n    about:\n      summary: Headers and CMake packages of the cuPotential runtime (libcupo)\n      description: |\n        The development files of libcupo, the cupo runtime of cuPotential: the\n        link libcupo.so, the C headers, the CMake packages CupoRuntime and\n        CupoConvolution, and the LTO-IR objects of cupo's math functions. A\n        package built against it runs with libcupo of the same minor version.\n\nabout:\n  homepage: https://github.com/NVIDIA/cuPotential\n  repository: https://github.com/NVIDIA/cuPotential\n  documentation: https://docs.nvidia.com/cuda/cupotential\n  # LicenseRef-cuPotential-Software-License-Agreement is LICENSE-cupo.txt, the\n  # NVIDIA Software License Agreement for cuPotential Runtime. MIT is the OpenMM\n  # code in the library.\n  license: LicenseRef-cuPotential-Software-License-Agreement AND MIT\n  license_file:\n    - build/third_party/LICENSE-cupo.txt\n    - build/third_party/LICENSE-apache.txt\n    - build/third_party/THIRD-PARTY.txt\n  # conda-smithy's linter asks for a summary here too; each package above has\n  # its own, which replaces this one.\n  summary: cuPotential runtime (libcupo) - GPU-accelerated potentials for molecular dynamics\n\nextra:\n  feedstock-name: libcupo\n  recipe-maintainers:\n    - antonvnv\n    - abde-ali-kagalwalla\n",
+  "req": {
+    "__set__": true,
+    "elements": [
+      "binutils",
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cf-nvidia-tools",
+      "cuda-cudart",
+      "cuda-cudart-dev",
+      "cuda-driver-dev",
+      "cuda-nvrtc",
+      "cuda-nvrtc-dev",
+      "cuda-version",
+      "cuda_compiler_stub",
+      "cxx_compiler_stub",
+      "libcufft",
+      "libcufft-dev",
+      "libcupo",
+      "libcurand-dev",
+      "libnvjitlink",
+      "libnvjitlink-dev"
+    ]
+  },
+  "requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "binutils",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cf-nvidia-tools",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cuda-cudart-dev",
+        "cuda-nvrtc-dev",
+        "cuda-version",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub",
+        "libcufft-dev",
+        "libcupo",
+        "libnvjitlink-dev"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cuda-cudart",
+        "cuda-cudart-dev",
+        "cuda-driver-dev",
+        "cuda-nvrtc",
+        "cuda-version",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub",
+        "libcufft",
+        "libcufft-dev",
+        "libcupo",
+        "libcurand-dev",
+        "libnvjitlink",
+        "libnvjitlink-dev"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
+    }
+  },
+  "strong_exports": false,
+  "total_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "binutils",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cf-nvidia-tools 1.*",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "cuda-cudart-dev",
+        "cuda-nvrtc-dev",
+        "cuda-version 13.4.*",
+        "libcufft-dev",
+        "libcupo",
+        "libnvjitlink-dev"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "cuda-cudart",
+        "cuda-cudart-dev",
+        "cuda-driver-dev",
+        "cuda-nvrtc 13.4.*",
+        "cuda-version",
+        "libcufft",
+        "libcufft-dev",
+        "libcupo",
+        "libcurand-dev",
+        "libnvjitlink",
+        "libnvjitlink-dev"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "cuda_compiler_stub",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
+    }
+  },
+  "url": "https://github.com/NVIDIA/cuPotential/releases/download/v0.3.5/cupo-0.3.5+cuda_13.4.sm_75_80_86_89_90_100_103_120.ge7cfd685.tar.gz",
+  "version": "0.3.5",
+  "version_pr_info": {
+    "__lazy_json__": "version_pr_info/libcupo.json"
+  }
+}
