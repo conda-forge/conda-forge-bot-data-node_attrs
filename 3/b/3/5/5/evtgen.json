@@ -1,12 +1,14 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '13'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\ncdt_name:\n- conda\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '13'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma9\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
-  "ci_support_migrations": {},
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhepmc3:\n- '3.3'\npythia8:\n- '8.318'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
+  "ci_support_migrations": {
+    "pythia88318": {
+      "migration_number": 1,
+      "migrator_ts": 1795934274.9530466
+    }
+  },
   "conda-forge.yml": {
-    "build_platform": {
-      "osx_arm64": "osx_64"
-    },
     "conda_build": {
       "pkg_format": "2"
     },
@@ -18,17 +20,18 @@
     },
     "provider": {
       "linux_aarch64": "default",
-      "linux_ppc64le": "default"
+      "linux_ppc64le": "default",
+      "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "3ae60182e5dab38e80e440fe27eb0190aad4b468",
-  "feedstock_hash_ts": 1776948874,
+  "feedstock_hash": "29a0d8e9f79ed235482433207ed0b39e79840d85",
+  "feedstock_hash_ts": 1796809890,
   "feedstock_name": "evtgen",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -37,7 +40,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -65,7 +68,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -73,24 +76,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -98,23 +137,23 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -125,7 +164,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -139,19 +178,21 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "linux_aarch64_meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -160,7 +201,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -188,7 +229,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -196,24 +237,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -221,23 +298,23 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -248,7 +325,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -262,19 +339,21 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "linux_ppc64le_meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -283,7 +362,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -311,7 +390,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -319,24 +398,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -344,23 +459,23 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "linux_ppc64le_requirements": {
@@ -371,7 +486,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -385,19 +500,21 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -406,7 +523,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -434,7 +551,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -442,19 +559,55 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -471,7 +624,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -479,19 +632,55 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -508,7 +697,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -516,19 +705,55 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -545,7 +770,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -553,19 +778,55 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -582,7 +843,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -590,24 +851,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -615,30 +912,30 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "name": "evtgen",
   "osx_64_meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -647,7 +944,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -675,7 +972,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -683,24 +980,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -708,23 +1041,23 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -735,7 +1068,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -749,19 +1082,21 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "osx_arm64_meta_yaml": {
     "about": {
       "description": "EvtGen is a Monte Carlo event generator that simulates the decays of heavy\nflavour particles, primarily B and D mesons. It contains a range of decay\nmodels for intermediate and final states containing scalar, vector and\ntensor mesons or resonances, as well as leptons, photons and baryons. Decay\namplitudes are used to generate each branch of a given full decay tree,\ntaking into account angular and time-dependent correlations which allows\nfor the simulation of CP-violating processes.",
-      "dev_url": "https://phab.hepforge.org/source/evtgen/",
+      "dev_url": "https://gitlab.cern.ch/evtgen/evtgen",
       "doc_url": "https://evtgen.hepforge.org/doc/",
       "home": "https://evtgen.hepforge.org/",
       "license": "GPL-3.0-or-later",
@@ -770,7 +1105,7 @@
       "summary": "A Monte Carlo event generator that simulates the decays of heavy flavour particles"
     },
     "build": {
-      "number": "1",
+      "number": "0",
       "run_exports": {
         "weak": [
           "evtgen"
@@ -798,7 +1133,7 @@
             "cxx_compiler_stub",
             "c_stdlib_stub",
             "cmake",
-            "make"
+            "ninja"
           ],
           "host": [
             "pythia8",
@@ -806,24 +1141,60 @@
             "photos",
             "tauloa"
           ],
-          "run": [
-            "hepmc3"
-          ]
+          "run": []
         },
         "tests": [
           {
+            "package_contents": {
+              "files": [
+                "share/EvtGen/DECAY.DEC",
+                "share/EvtGen/evt.pdl",
+                "share/EvtGen/cmake/EvtGenConfig.cmake",
+                "etc/conda/env_vars.d/evtgen.json"
+              ],
+              "include": [
+                "EvtGen/EvtGen.hh",
+                "EvtGenExternal/EvtExternalGenFactory.hh"
+              ],
+              "lib": [
+                "EvtGen",
+                "EvtGenExternal"
+              ]
+            }
+          },
+          {
             "script": [
-              "test -f $PREFIX/lib/libEvtGen$SHLIB_EXT",
-              "test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT"
+              "test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"",
+              "test -f \"${EVTGEN_ROOT}/DECAY.DEC\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": [
+              "cmake -S test -B build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build build",
+              "./build/generate | tee generate.log",
+              "grep -qx \"generated 20 events\" generate.log"
             ]
           }
         ],
-        "version": "2.2.3"
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "evtgen",
-      "version": "2.2.3"
+      "version": "3.1.0"
     },
     "requirements": {
       "build": [
@@ -831,23 +1202,23 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "cmake",
-        "make"
+        "ninja"
       ],
       "host": [
         "pythia8",
         "hepmc3",
         "photos",
         "tauloa"
-      ],
-      "run": [
-        "hepmc3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "fn": "EvtGen-02.02.03.tar.gz",
-      "sha256": "b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0",
-      "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz"
+      "patches": [
+        "patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch",
+        "patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch"
+      ],
+      "sha256": "91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad",
+      "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -858,7 +1229,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -872,13 +1243,15 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "outputs_names": {
@@ -898,7 +1271,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/evtgen.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: evtgen\n  version: 2.02.03\n\npackage:\n  name: ${{ name|lower }}\n  version: ${{ version|replace(\".0\", \".\") }}\n\nsource:\n  url: \"https://evtgen.hepforge.org/downloads?f=EvtGen-0${{ version }}.tar.gz\"\n  file_name: EvtGen-0${{ version }}.tar.gz\n  sha256: b642700b703190e3304edb98ff464622db5d03c1cfc5d275ba4a628227d7d6d0\n\nbuild:\n  number: 1\n  skip: win\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n  host:\n    - pythia8\n    - hepmc3\n    - photos\n    - tauloa\n  run:\n    - ${{ pin_compatible('hepmc3') }}\n  run_exports:\n    - ${{ pin_subpackage('evtgen', upper_bound='x.x') }}\n\ntests:\n  - script:\n      - if: unix\n        then: test -f $PREFIX/lib/libEvtGen$SHLIB_EXT\n      - if: unix\n        then: test -f $PREFIX/lib/libEvtGenExternal$SHLIB_EXT\n\nabout:\n  license: GPL-3.0-or-later\n  license_file: COPYING\n  summary: A Monte Carlo event generator that simulates the decays of heavy flavour particles\n  description: |\n    EvtGen is a Monte Carlo event generator that simulates the decays of heavy\n    flavour particles, primarily B and D mesons. It contains a range of decay\n    models for intermediate and final states containing scalar, vector and\n    tensor mesons or resonances, as well as leptons, photons and baryons. Decay\n    amplitudes are used to generate each branch of a given full decay tree,\n    taking into account angular and time-dependent correlations which allows\n    for the simulation of CP-violating processes.\n  homepage: https://evtgen.hepforge.org/\n  repository: https://phab.hepforge.org/source/evtgen/\n  documentation: https://evtgen.hepforge.org/doc/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"3.1.0\"\n  # Upstream tags are R<MM>-<mm>-<pp>; this zero-padding holds while every component is < 10\n  tag: R0${{ version | replace(\".\", \"-0\") }}\n\npackage:\n  name: evtgen\n  version: ${{ version }}\n\nsource:\n  url: https://gitlab.cern.ch/evtgen/evtgen/-/archive/${{ tag }}/evtgen-${{ tag }}.tar.gz\n  sha256: 91f247397196d71b11ae92b697a51e1bc483ecfdf2d3a4ef6b78a125bfc72aad\n  patches:\n    # HepMC3 builds make ROOT a hard build dependency; conda-forge's hepmc3 has no ROOT I/O.\n    # Not yet sent upstream.\n    - patches/0001-Only-require-ROOT-when-HepMC3-needs-it.patch\n    # FMA contraction (clang on osx-arm64) makes mHmin NaN in BTOXSGAMMA, so reading\n    # DECAY.DEC hangs for hours in EvtItgSimpsonIntegrator. Not yet sent upstream.\n    - patches/0002-Avoid-NaN-mHmin-in-BTOXSGAMMA-from-FMA-contraction.patch\n\nbuild:\n  number: 0\n  skip: win\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - ninja\n  host:\n    - pythia8\n    - hepmc3\n    - photos\n    - tauloa\n  run_exports:\n    - ${{ pin_subpackage('evtgen', upper_bound='x.x') }}\n\ntests:\n  - package_contents:\n      lib:\n        - EvtGen\n        - EvtGenExternal\n      include:\n        - EvtGen/EvtGen.hh\n        - EvtGenExternal/EvtExternalGenFactory.hh\n      files:\n        - share/EvtGen/DECAY.DEC\n        - share/EvtGen/evt.pdl\n        - share/EvtGen/cmake/EvtGenConfig.cmake\n        - etc/conda/env_vars.d/evtgen.json\n      strict: false\n  - script:\n      - test \"${EVTGEN_ROOT}\" = \"${CONDA_PREFIX}/share/EvtGen\"\n      - test -f \"${EVTGEN_ROOT}/DECAY.DEC\"\n  - files:\n      recipe:\n        - test/\n    requirements:\n      run:\n        - ${{ compiler('cxx') }}\n        - cmake\n        - ninja\n    script:\n      - cmake -S test -B build -G Ninja ${CMAKE_ARGS}\n      - cmake --build build\n      - ./build/generate | tee generate.log\n      - grep -qx \"generated 20 events\" generate.log\n\nabout:\n  license: GPL-3.0-or-later\n  license_file: COPYING\n  summary: A Monte Carlo event generator that simulates the decays of heavy flavour particles\n  description: |\n    EvtGen is a Monte Carlo event generator that simulates the decays of heavy\n    flavour particles, primarily B and D mesons. It contains a range of decay\n    models for intermediate and final states containing scalar, vector and\n    tensor mesons or resonances, as well as leptons, photons and baryons. Decay\n    amplitudes are used to generate each branch of a given full decay tree,\n    taking into account angular and time-dependent correlations which allows\n    for the simulation of CP-violating processes.\n  homepage: https://evtgen.hepforge.org/\n  repository: https://gitlab.cern.ch/evtgen/evtgen\n  documentation: https://evtgen.hepforge.org/doc/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -907,7 +1280,7 @@
       "cmake",
       "cxx_compiler_stub",
       "hepmc3",
-      "make",
+      "ninja",
       "photos",
       "pythia8",
       "tauloa"
@@ -921,7 +1294,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -941,13 +1314,16 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "cxx_compiler_stub",
-        "hepmc3"
+        "cxx_compiler_stub"
       ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
   "strong_exports": false,
@@ -959,7 +1335,7 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "ninja"
       ]
     },
     "host": {
@@ -973,17 +1349,19 @@
     },
     "run": {
       "__set__": true,
-      "elements": [
-        "hepmc3"
-      ]
+      "elements": []
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "ninja"
+      ]
     }
   },
-  "url": "https://evtgen.hepforge.org/downloads?f=EvtGen-02.02.03.tar.gz",
-  "version": "2.2.3",
+  "url": "https://gitlab.cern.ch/evtgen/evtgen/-/archive/R03-01-00/evtgen-R03-01-00.tar.gz",
+  "version": "3.1.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/evtgen.json"
   }
