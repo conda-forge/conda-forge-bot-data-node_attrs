@@ -1,0 +1,614 @@
+{
+  "archived": false,
+  "branch": "main",
+  "ci_support_linux_64_hip_compiler_version7.2.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\nclang_compiler:\n- clang\nclang_compiler_version:\n- '22'\nclangxx_compiler:\n- clangxx\nclangxx_compiler_version:\n- '22'\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhip_compiler:\n- hip-rocm-clang\nhip_compiler_version:\n- '7.2'\ntarget_platform:\n- linux-64\n",
+  "ci_support_migrations": {},
+  "conda-forge.yml": {
+    "bot": {
+      "version_updates": {
+        "allowed_tag_globs": "rocm-*"
+      }
+    },
+    "conda_build": {
+      "error_overlinking": true
+    },
+    "conda_build_tool": "rattler-build",
+    "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
+    "github": {
+      "branch_name": "main",
+      "tooling_branch_name": "main"
+    }
+  },
+  "feedstock_hash": "a4a4b8666d9f218c1204c1d878dc1d9bcde34e90",
+  "feedstock_hash_ts": 1796825250,
+  "feedstock_name": "rccl",
+  "hash_type": "sha256",
+  "linux_64_meta_yaml": {
+    "about": {
+      "description": "RCCL implements collective communication routines for AMD GPUs, including\nall-reduce, all-gather, reduce, broadcast, reduce-scatter, gather, scatter,\nand all-to-all, using PCIe, xGMI, InfiniBand Verbs, or TCP/IP sockets.",
+      "dev_url": "https://github.com/ROCm/rccl",
+      "home": "https://rocm.docs.amd.com/projects/rccl/en/latest/",
+      "license": "BSD-3-Clause AND MIT AND (Apache-2.0 WITH LLVM-exception)",
+      "license_family": "BSD-3-Clause AND MIT AND (Apache-2.0 WITH LLVM-exception)",
+      "license_file": "LICENSE.txt",
+      "summary": "ROCm Communication Collectives Library"
+    },
+    "build": {
+      "number": "0",
+      "script": []
+    },
+    "extra": {
+      "feedstock-name": "rccl",
+      "recipe-maintainers": [
+        "traversaro"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "librccl",
+        "requirements": {
+          "build": [
+            "clang_compiler_stub",
+            "clangxx_compiler_stub",
+            "hip_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "python >=3.10",
+            "hipify"
+          ],
+          "host": [
+            "rocm-core 7.2.4.*",
+            "rocm-cmake",
+            "hip-devel",
+            "rocr-runtime",
+            "rocm-smi",
+            "fmt >=10.2.1"
+          ],
+          "run": [
+            "rocr-runtime"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/librccl.so",
+                  "lib/librccl.so.1*",
+                  "share/rccl/msccl-algorithms/**"
+                ],
+                "not_exists": [
+                  "{include/**,lib/cmake/**,lib/pkgconfig/**,share/pkgconfig/**}",
+                  "lib/*.a"
+                ]
+              }
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_runtime.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": "python test_runtime.py"
+          }
+        ],
+        "version": "7.2.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "librccl"
+            ]
+          }
+        },
+        "name": "librccl-devel",
+        "requirements": {
+          "build": [
+            "clang_compiler_stub",
+            "clangxx_compiler_stub",
+            "hip_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "python >=3.10",
+            "hipify"
+          ],
+          "host": [
+            "rocm-core 7.2.4.*",
+            "rocm-cmake",
+            "hip-devel",
+            "rocr-runtime",
+            "rocm-smi",
+            "fmt >=10.2.1"
+          ],
+          "run": [
+            "hip-devel",
+            "librccl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/rccl/rccl-config.cmake"
+                ],
+                "not_exists": [
+                  "lib/librccl.so*",
+                  "lib/*.a",
+                  "share/rccl/**"
+                ]
+              },
+              "include": [
+                "rccl/rccl.h",
+                "rccl/nccl_net.h"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-consumer/",
+                "test-upstream/"
+              ],
+              "source": [
+                "test/BitOpsTests.cpp",
+                "src/include/bitops.h"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cmake-package-check",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja",
+                "gtest"
+              ]
+            },
+            "script": [
+              "cmake-package-check rccl --targets roc::rccl",
+              "cmake -S test-consumer -B consumer-build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build consumer-build",
+              "ctest --test-dir consumer-build --output-on-failure",
+              "cmake -S test-upstream -B upstream-build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build upstream-build",
+              "ctest --test-dir upstream-build --output-on-failure"
+            ]
+          }
+        ],
+        "version": "7.2.4"
+      }
+    ],
+    "package": {
+      "name": "librccl",
+      "version": "7.2.4"
+    },
+    "requirements": {
+      "build": [
+        "clang_compiler_stub",
+        "clangxx_compiler_stub",
+        "hip_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "ninja",
+        "python >=3.10",
+        "hipify"
+      ],
+      "host": [
+        "rocm-core 7.2.4.*",
+        "rocm-cmake",
+        "hip-devel",
+        "rocr-runtime",
+        "rocm-smi",
+        "fmt >=10.2.1"
+      ],
+      "run": [
+        "rocr-runtime"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "patches": [
+        "patches/0001-backport-gfx115x-build-fixes.patch",
+        "patches/0002-fix-bitops-decode-test.patch",
+        "patches/0003-rccl-launchpad-build-fix.patch"
+      ],
+      "sha256": "e8927c61f76e70801e660a3482d383b30159d6f2a9e0580e5cdf168f2503e8c7",
+      "url": "https://github.com/ROCm/rccl/archive/refs/tags/rocm-7.2.4.tar.gz"
+    }
+  },
+  "linux_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_stdlib_stub",
+        "clang_compiler_stub",
+        "clangxx_compiler_stub",
+        "cmake",
+        "hip_compiler_stub",
+        "hipify",
+        "ninja",
+        "python"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "fmt",
+        "hip-devel",
+        "rocm-cmake",
+        "rocm-core",
+        "rocm-smi",
+        "rocr-runtime"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "hip-devel",
+        "librccl",
+        "rocr-runtime"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "cmake",
+        "cmake-package-check",
+        "cxx_compiler_stub",
+        "gtest",
+        "ninja",
+        "python"
+      ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "description": "RCCL implements collective communication routines for AMD GPUs, including\nall-reduce, all-gather, reduce, broadcast, reduce-scatter, gather, scatter,\nand all-to-all, using PCIe, xGMI, InfiniBand Verbs, or TCP/IP sockets.",
+      "dev_url": "https://github.com/ROCm/rccl",
+      "home": "https://rocm.docs.amd.com/projects/rccl/en/latest/",
+      "license": "BSD-3-Clause AND MIT AND (Apache-2.0 WITH LLVM-exception)",
+      "license_family": "BSD-3-Clause AND MIT AND (Apache-2.0 WITH LLVM-exception)",
+      "license_file": "LICENSE.txt",
+      "summary": "ROCm Communication Collectives Library"
+    },
+    "build": {
+      "number": "0",
+      "script": []
+    },
+    "extra": {
+      "feedstock-name": "rccl",
+      "recipe-maintainers": [
+        "traversaro"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "librccl",
+        "requirements": {
+          "build": [
+            "clang_compiler_stub",
+            "clangxx_compiler_stub",
+            "hip_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "python >=3.10",
+            "hipify"
+          ],
+          "host": [
+            "rocm-core 7.2.4.*",
+            "rocm-cmake",
+            "hip-devel",
+            "rocr-runtime",
+            "rocm-smi",
+            "fmt >=10.2.1"
+          ],
+          "run": [
+            "rocr-runtime"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/librccl.so",
+                  "lib/librccl.so.1*",
+                  "share/rccl/msccl-algorithms/**"
+                ],
+                "not_exists": [
+                  "{include/**,lib/cmake/**,lib/pkgconfig/**,share/pkgconfig/**}",
+                  "lib/*.a"
+                ]
+              }
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test_runtime.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": "python test_runtime.py"
+          }
+        ],
+        "version": "7.2.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "librccl"
+            ]
+          }
+        },
+        "name": "librccl-devel",
+        "requirements": {
+          "build": [
+            "clang_compiler_stub",
+            "clangxx_compiler_stub",
+            "hip_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "python >=3.10",
+            "hipify"
+          ],
+          "host": [
+            "rocm-core 7.2.4.*",
+            "rocm-cmake",
+            "hip-devel",
+            "rocr-runtime",
+            "rocm-smi",
+            "fmt >=10.2.1"
+          ],
+          "run": [
+            "hip-devel",
+            "librccl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/rccl/rccl-config.cmake"
+                ],
+                "not_exists": [
+                  "lib/librccl.so*",
+                  "lib/*.a",
+                  "share/rccl/**"
+                ]
+              },
+              "include": [
+                "rccl/rccl.h",
+                "rccl/nccl_net.h"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-consumer/",
+                "test-upstream/"
+              ],
+              "source": [
+                "test/BitOpsTests.cpp",
+                "src/include/bitops.h"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cmake-package-check",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja",
+                "gtest"
+              ]
+            },
+            "script": [
+              "cmake-package-check rccl --targets roc::rccl",
+              "cmake -S test-consumer -B consumer-build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build consumer-build",
+              "ctest --test-dir consumer-build --output-on-failure",
+              "cmake -S test-upstream -B upstream-build -G Ninja ${CMAKE_ARGS}",
+              "cmake --build upstream-build",
+              "ctest --test-dir upstream-build --output-on-failure"
+            ]
+          }
+        ],
+        "version": "7.2.4"
+      }
+    ],
+    "package": {
+      "name": "librccl",
+      "version": "7.2.4"
+    },
+    "requirements": {
+      "build": [
+        "clang_compiler_stub",
+        "clangxx_compiler_stub",
+        "hip_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "ninja",
+        "python >=3.10",
+        "hipify"
+      ],
+      "host": [
+        "rocm-core 7.2.4.*",
+        "rocm-cmake",
+        "hip-devel",
+        "rocr-runtime",
+        "rocm-smi",
+        "fmt >=10.2.1"
+      ],
+      "run": [
+        "rocr-runtime"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "patches": [
+        "patches/0001-backport-gfx115x-build-fixes.patch",
+        "patches/0002-fix-bitops-decode-test.patch",
+        "patches/0003-rccl-launchpad-build-fix.patch"
+      ],
+      "sha256": "e8927c61f76e70801e660a3482d383b30159d6f2a9e0580e5cdf168f2503e8c7",
+      "url": "https://github.com/ROCm/rccl/archive/refs/tags/rocm-7.2.4.tar.gz"
+    }
+  },
+  "name": "librccl",
+  "outputs_names": {
+    "__set__": true,
+    "elements": [
+      "librccl",
+      "librccl-devel"
+    ]
+  },
+  "parsing_error": false,
+  "platforms": [
+    "linux_64"
+  ],
+  "pr_info": {
+    "__lazy_json__": "pr_info/rccl.json"
+  },
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"7.2.4\"\n  # Keep the versionless .so in the runtime package for dlopen users.\n  devel_files: \"{include/**,lib/cmake/**,lib/pkgconfig/**,share/pkgconfig/**}\"\n\nrecipe:\n  name: rccl-split\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/ROCm/rccl/archive/refs/tags/rocm-${{ version }}.tar.gz\n  sha256: e8927c61f76e70801e660a3482d383b30159d6f2a9e0580e5cdf168f2503e8c7\n  patches:\n    - patches/0001-backport-gfx115x-build-fixes.patch\n    - patches/0002-fix-bitops-decode-test.patch\n    - patches/0003-rccl-launchpad-build-fix.patch\n\nbuild:\n  number: 0\n  skip:\n    - not linux\n    - hip_compiler_version in (None, \"None\")\n\noutputs:\n  - staging:\n      name: rccl-build\n    build:\n      script: build.sh\n    requirements:\n      build:\n        - ${{ compiler('clang') }}\n        - ${{ compiler('clangxx') }}\n        - ${{ compiler('hip') }}\n        - ${{ stdlib('c') }}\n        - cmake\n        - ninja\n        - python >=3.10\n        - hipify\n      host:\n        # rocm-core is a host dependency by convention, see\n        # https://github.com/conda-forge/rocm-core-feedstock/issues/21\n        - rocm-core ${{ version }}.*\n        - rocm-cmake\n        - hip-devel\n        - rocr-runtime\n        - rocm-smi\n        - fmt >=10.2.1\n      ignore_run_exports:\n        from_package:\n          - fmt\n\n  - package:\n      name: librccl\n    inherit: rccl-build\n    build:\n      files:\n        include:\n          - \"**\"\n        exclude:\n          - \"${{ devel_files }}\"\n      dynamic_linking:\n        overlinking_behavior: error\n    requirements:\n      build:\n        # Workaround for https://github.com/conda-forge/staged-recipes/pull/35861#issuecomment-7549519104\n        - ${{ stdlib('c') }}\n      run:\n        - rocr-runtime\n    tests:\n      - package_contents:\n          files:\n            exists:\n              - lib/librccl.so\n              - lib/librccl.so.1*\n              - share/rccl/msccl-algorithms/**\n            not_exists:\n              - \"${{ devel_files }}\"\n              - lib/*.a\n      - requirements:\n          run:\n            - python\n        script:\n          - python test_runtime.py\n        files:\n          recipe:\n            - test_runtime.py\n\n  - package:\n      name: librccl-devel\n    inherit:\n      from: rccl-build\n      run_exports: false\n    build:\n      files:\n        - \"${{ devel_files }}\"\n    requirements:\n      run:\n        - hip-devel\n        - ${{ pin_subpackage('librccl', exact=True) }}\n      run_exports:\n        # Conservatively keep downstream consumers within this ROCm minor series.\n        - ${{ pin_subpackage('librccl', upper_bound='x.x') }}\n    tests:\n      - package_contents:\n          include:\n            - rccl/rccl.h\n            - rccl/nccl_net.h\n          files:\n            exists:\n              - lib/cmake/rccl/rccl-config.cmake\n            not_exists:\n              - lib/librccl.so*\n              - lib/*.a\n              - share/rccl/**\n      - requirements:\n          run:\n            - cmake-package-check\n            - ${{ compiler('cxx') }}\n            - cmake\n            - ninja\n            - gtest\n        files:\n          recipe:\n            - test-consumer/\n            - test-upstream/\n          source:\n            - test/BitOpsTests.cpp\n            - src/include/bitops.h\n        script:\n          - cmake-package-check rccl --targets roc::rccl\n          - cmake -S test-consumer -B consumer-build -G Ninja ${CMAKE_ARGS}\n          - cmake --build consumer-build\n          - ctest --test-dir consumer-build --output-on-failure\n          - cmake -S test-upstream -B upstream-build -G Ninja ${CMAKE_ARGS}\n          - cmake --build upstream-build\n          - ctest --test-dir upstream-build --output-on-failure\n\nabout:\n  homepage: https://rocm.docs.amd.com/projects/rccl/en/latest/\n  repository: https://github.com/ROCm/rccl\n  license: BSD-3-Clause AND MIT AND (Apache-2.0 WITH LLVM-exception)\n  license_file:\n    - LICENSE.txt\n    - NOTICES.txt\n    # Preserve the MIT license text and AMD copyright notice embedded in\n    # this header for RCCL's device pointer helpers.\n    - src/device/rccl_ptr.h\n    # Preserve this header's MIT license text and AMD/GigaIO copyright\n    # notices for RCCL's Rome topology model code.\n    - src/graph/rome_models.h\n    # RCCL bundles src/include/nvtx3 headers, but NOTICES.txt only links to\n    # NVTX rather than including its full Apache-2.0 WITH LLVM-exception text.\n    # Supply that text here for the bundled headers used during compilation.\n    # Source: https://github.com/NVIDIA/NVTX/blob/v3.1.0/LICENSE.txt\n    - NVTX-LICENSE.txt\n  summary: ROCm Communication Collectives Library\n  description: |\n    RCCL implements collective communication routines for AMD GPUs, including\n    all-reduce, all-gather, reduce, broadcast, reduce-scatter, gather, scatter,\n    and all-to-all, using PCIe, xGMI, InfiniBand Verbs, or TCP/IP sockets.\n\nextra:\n  feedstock-name: rccl\n  recipe-maintainers:\n    - traversaro\n",
+  "req": {
+    "__set__": true,
+    "elements": [
+      "c_stdlib_stub",
+      "clang_compiler_stub",
+      "clangxx_compiler_stub",
+      "cmake",
+      "fmt",
+      "hip-devel",
+      "hip_compiler_stub",
+      "hipify",
+      "librccl",
+      "ninja",
+      "python",
+      "rocm-cmake",
+      "rocm-core",
+      "rocm-smi",
+      "rocr-runtime"
+    ]
+  },
+  "requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_stdlib_stub",
+        "clang_compiler_stub",
+        "clangxx_compiler_stub",
+        "cmake",
+        "hip_compiler_stub",
+        "hipify",
+        "ninja",
+        "python"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "c_stdlib_stub",
+        "cxx_compiler_stub",
+        "fmt",
+        "hip-devel",
+        "rocm-cmake",
+        "rocm-core",
+        "rocm-smi",
+        "rocr-runtime"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "c_stdlib_stub",
+        "cxx_compiler_stub",
+        "hip-devel",
+        "librccl",
+        "rocr-runtime"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "cmake",
+        "cmake-package-check",
+        "cxx_compiler_stub",
+        "gtest",
+        "ninja",
+        "python"
+      ]
+    }
+  },
+  "strong_exports": false,
+  "total_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_stdlib_stub",
+        "clang_compiler_stub",
+        "clangxx_compiler_stub",
+        "cmake",
+        "hip_compiler_stub",
+        "hipify",
+        "ninja",
+        "python >=3.10"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "fmt >=10.2.1",
+        "hip-devel",
+        "rocm-cmake",
+        "rocm-core 7.2.4.*",
+        "rocm-smi",
+        "rocr-runtime"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "hip-devel",
+        "librccl",
+        "rocr-runtime"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "cmake",
+        "cmake-package-check",
+        "cxx_compiler_stub",
+        "gtest",
+        "ninja",
+        "python"
+      ]
+    }
+  },
+  "url": "https://github.com/ROCm/rccl/archive/refs/tags/rocm-7.2.4.tar.gz",
+  "version": "7.2.4",
+  "version_pr_info": {
+    "__lazy_json__": "version_pr_info/rccl.json"
+  }
+}
