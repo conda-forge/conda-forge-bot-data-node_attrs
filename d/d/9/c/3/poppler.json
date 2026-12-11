@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nbrotli:\n- '1.2'\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\ncairo:\n- '1'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncurl:\n- '8'\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nexpat:\n- '2'\nfontconfig:\n- '2'\nfreetype:\n- '2'\nglib:\n- '2'\nlcms2:\n- '2'\nlibboost_devel:\n- '1.90'\nlibbrotlienc:\n- '1.2'\nlibcurl:\n- '8'\nlibiconv:\n- '1'\nlibjpeg_turbo:\n- '3'\nlibpng:\n- '1.6'\nlibtiff:\n- '4.7'\nnspr:\n- '4'\nnss:\n- '3'\nopenjpeg:\n- '2'\npoppler:\n- '26.12'\nqt_main:\n- '5.15'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzlib:\n- '1'\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nbrotli:\n- '1.2'\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\ncairo:\n- '1'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncurl:\n- '8'\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nexpat:\n- '2'\nfontconfig:\n- '2'\nfreetype:\n- '2'\nglib:\n- '2'\nlcms2:\n- '2'\nlibboost_devel:\n- '1.90'\nlibcurl:\n- '8'\nlibiconv:\n- '1'\nlibjpeg_turbo:\n- '3'\nlibpng:\n- '1.6'\nlibtiff:\n- '4.7'\nnspr:\n- '4'\nnss:\n- '3'\nopenjpeg:\n- '2'\nqt_main:\n- '5.15'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzlib:\n- '1'\n",
   "ci_support_migrations": {
     "libboost190": {
       "migration_number": 1,
@@ -16,39 +16,43 @@
     "conda_build": {
       "pkg_format": "2"
     },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
     },
     "provider": {
-      "linux_aarch64": "azure",
-      "linux_ppc64le": "azure",
+      "linux_aarch64": "default",
+      "linux_ppc64le": "default",
       "osx_arm64": "default",
-      "win": "azure"
+      "win": "default"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "fb79248fd9d4886e3b7ba67cd238a562002ac3b5",
-  "feedstock_hash_ts": 1796646554,
+  "feedstock_hash": "717fe570f420fea64d316ef6a0c118f0c8995c8c",
+  "feedstock_hash_ts": 1796957382,
   "feedstock_name": "poppler",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -62,16 +66,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -84,15 +83,16 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
+            "gobject-introspection 1.*",
+            "gperf"
           ],
           "host": [
             "brotli",
             "cairo",
             "curl",
+            "expat",
             "fontconfig",
             "freetype",
             "glib",
@@ -104,7 +104,6 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
             "nss",
             "openjpeg",
             "qt-main",
@@ -113,30 +112,26 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
@@ -148,40 +143,52 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
+            "gobject-introspection 1.*",
+            "gperf"
           ],
           "host": [
             "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
             "freetype",
+            "glib",
             "harfbuzz",
-            "libboost-devel",
             "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
             "qt-main",
             "xorg-xorgproto",
             "zlib",
-            "poppler",
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "poppler"
           ],
           "run": [
             "poppler"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -194,8 +201,7 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
         "gperf"
@@ -224,12 +230,15 @@
         "xorg-libxscrnsaver",
         "xorg-libxtst",
         "libgl-devel",
-        "libegl-devel"
+        "libegl-devel",
+        "nspr"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "patches": null,
       "sha256": "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024",
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
@@ -248,7 +257,6 @@
         "gperf",
         "make",
         "ninja",
-        "patch",
         "perl",
         "pkgconf"
       ]
@@ -300,18 +308,20 @@
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -325,16 +335,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -347,12 +352,9 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
@@ -367,7 +369,29 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "qt-main",
@@ -376,30 +400,26 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
@@ -411,40 +431,71 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
+            "gobject-introspection 1.*",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
           ],
           "host": [
             "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
             "freetype",
+            "glib",
             "harfbuzz",
-            "libboost-devel",
             "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
             "qt-main",
             "xorg-xorgproto",
             "zlib",
-            "poppler",
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "poppler"
           ],
           "run": [
             "poppler"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -457,11 +508,29 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
-        "gperf"
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "nss",
+        "gperf",
+        "gettext"
       ],
       "host": [
         "brotli",
@@ -487,12 +556,15 @@
         "xorg-libxscrnsaver",
         "xorg-libxtst",
         "libgl-devel",
-        "libegl-devel"
+        "libegl-devel",
+        "nspr"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "patches": null,
       "sha256": "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024",
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
@@ -501,19 +573,37 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection",
         "gperf",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "nss",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -563,18 +653,20 @@
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -588,16 +680,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -610,12 +697,9 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
@@ -630,7 +714,29 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "xorg-xorgproto",
@@ -638,76 +744,27 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ],
-          "skip": true
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler",
-            "xorg-libxscrnsaver",
-            "xorg-libxtst",
-            "libgl-devel",
-            "libegl-devel"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -720,11 +777,29 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
-        "gperf"
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "nss",
+        "gperf",
+        "gettext"
       ],
       "host": [
         "brotli",
@@ -749,12 +824,15 @@
         "xorg-libxscrnsaver",
         "xorg-libxtst",
         "libgl-devel",
-        "libegl-devel"
+        "libegl-devel",
+        "nspr"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "patches": null,
       "sha256": "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024",
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
@@ -763,19 +841,37 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection",
         "gperf",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "nss",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -801,8 +897,6 @@
         "nspr",
         "nss",
         "openjpeg",
-        "poppler",
-        "qt-main",
         "xorg-libxscrnsaver",
         "xorg-libxtst",
         "xorg-xorgproto",
@@ -812,7 +906,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "poppler",
         "poppler-data"
       ]
     },
@@ -825,18 +918,20 @@
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -850,16 +945,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -872,12 +962,131 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
+            "gobject-introspection 1.*",
+            "gperf"
           ],
           "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
+            "qt-main",
+            "xorg-xorgproto",
+            "zlib",
+            "xorg-libxscrnsaver",
+            "xorg-libxtst",
+            "libgl-devel",
+            "libegl-devel",
+            "nspr"
+          ],
+          "run": [
+            "poppler-data"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
+      },
+      {
+        "build": null,
+        "name": "poppler-qt",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "pkgconf",
+            "clang-format",
+            "cmake",
+            "make",
+            "ninja",
+            "perl 5.*",
+            "gettext-tools",
+            "gobject-introspection 1.*",
+            "gperf"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
+            "qt-main",
+            "xorg-xorgproto",
+            "zlib",
+            "xorg-libxscrnsaver",
+            "xorg-libxtst",
+            "libgl-devel",
+            "libegl-devel",
+            "poppler"
+          ],
+          "run": [
+            "poppler"
+          ]
+        },
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
+        },
+        "name": "poppler",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "pkgconf",
+            "clang-format",
+            "cmake",
+            "make",
+            "ninja",
+            "perl 5.*",
+            "gettext-tools",
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
@@ -892,7 +1101,29 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "qt-main",
@@ -901,30 +1132,26 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
@@ -936,67 +1163,9 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler",
-            "xorg-libxscrnsaver",
-            "xorg-libxtst",
-            "libgl-devel",
-            "libegl-devel"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
-        },
-        "name": "poppler",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
@@ -1011,7 +1180,29 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "qt-main",
@@ -1020,84 +1211,27 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
-          ],
-          "run": [
-            "poppler-data"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler",
-            "xorg-libxscrnsaver",
-            "xorg-libxtst",
-            "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "poppler"
           ],
           "run": [
             "poppler"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
       },
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -1110,12 +1244,9 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
@@ -1130,7 +1261,29 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "xorg-xorgproto",
@@ -1138,85 +1291,31 @@
             "xorg-libxscrnsaver",
             "xorg-libxtst",
             "libgl-devel",
-            "libegl-devel"
+            "libegl-devel",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ],
-          "skip": true
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler",
-            "xorg-libxscrnsaver",
-            "xorg-libxtst",
-            "libgl-devel",
-            "libegl-devel"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -1230,18 +1329,14 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
             "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
@@ -1251,8 +1346,268 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
             "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
+            "qt-main",
+            "xorg-xorgproto",
+            "zlib",
+            "nspr"
+          ],
+          "run": [
+            "poppler-data"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
+      },
+      {
+        "build": null,
+        "name": "poppler-qt",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "pkgconf",
+            "clang-format",
+            "clang-scan-deps",
+            "cmake",
+            "make",
+            "ninja",
+            "perl 5.*",
+            "gettext-tools",
+            "gobject-introspection 1.*",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
+            "qt-main",
+            "xorg-xorgproto",
+            "zlib",
+            "poppler"
+          ],
+          "run": [
+            "poppler"
+          ]
+        },
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
+        },
+        "name": "poppler",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "pkgconf",
+            "clang-format",
+            "clang-scan-deps",
+            "cmake",
+            "make",
+            "ninja",
+            "perl 5.*",
+            "gettext-tools",
+            "gobject-introspection 1.*",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "nspr"
+          ],
+          "run": [
+            "poppler-data"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
+        },
+        "name": "poppler",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "pkgconf",
+            "clang-format",
+            "cmake",
+            "make",
+            "ninja",
+            "perl 5.*",
+            "gettext-tools",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "openjpeg",
             "qt-main",
             "xorg-xorgproto",
@@ -1262,24 +1617,19 @@
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
@@ -1288,74 +1638,16 @@
             "cxx_compiler_stub",
             "pkgconf",
             "clang-format",
-            "clang-scan-deps",
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
-        },
-        "name": "poppler",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "clang-scan-deps",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
             "brotli",
             "cairo",
             "curl",
             "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
@@ -1365,167 +1657,30 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
-            "nss",
             "openjpeg",
             "xorg-xorgproto",
-            "zlib"
-          ],
-          "run": [
-            "poppler-data"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ],
-          "skip": true
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "clang-scan-deps",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
             "zlib",
-            "poppler"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
-        },
-        "name": "poppler",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "m2-msys2-runtime",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools"
+            "libintl-devel",
+            "gettext"
           ],
           "host": [
             "brotli",
             "cairo",
             "curl",
+            "expat",
+            "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
             "libboost-devel",
             "libcurl",
             "libiconv",
+            "libintl-devel",
             "libjpeg-turbo",
             "libpng",
             "libtiff",
             "openjpeg",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib"
-          ],
-          "run": [
-            "poppler-data"
-          ]
-        },
-        "script": "install.bat",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "m2-msys2-runtime",
-            "pkgconf",
-            "clang-format",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
             "qt-main",
             "xorg-xorgproto",
             "zlib",
@@ -1535,16 +1690,16 @@
             "poppler"
           ]
         },
-        "script": "install.bat",
-        "test": {
-          "commands": [
-            "if not exist %LIBRARY_BIN%\\\\poppler-qt5.dll exit 1"
-          ]
-        }
+        "tests": [
+          {
+            "script": "if not exist %LIBRARY_BIN%\\poppler-qt5.dll exit 1"
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -1557,13 +1712,31 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
         "gperf",
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "nss",
+        "gettext",
         "clang-scan-deps",
-        "m2-msys2-runtime"
+        "libintl-devel"
       ],
       "host": [
         "brotli",
@@ -1590,10 +1763,14 @@
         "xorg-libxtst",
         "libgl-devel",
         "libegl-devel",
+        "nspr",
         "libintl-devel"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
         "exportsymbols.patch",
@@ -1605,23 +1782,25 @@
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
   },
-  "name": "poppler-split",
+  "name": "poppler",
   "osx_64_meta_yaml": {
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -1635,16 +1814,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -1658,18 +1832,14 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
             "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
@@ -1679,35 +1849,55 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "qt-main",
             "xorg-xorgproto",
-            "zlib"
+            "zlib",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
@@ -1720,17 +1910,50 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
+            "gobject-introspection 1.*",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "nss",
+            "gperf",
+            "gettext"
           ],
           "host": [
             "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
             "freetype",
+            "glib",
             "harfbuzz",
-            "libboost-devel",
             "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "nss",
+            "openjpeg",
             "qt-main",
             "xorg-xorgproto",
             "zlib",
@@ -1740,16 +1963,16 @@
             "poppler"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -1763,11 +1986,30 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
-        "gperf"
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "libintl-devel",
+        "nss",
+        "gperf",
+        "gettext"
       ],
       "host": [
         "brotli",
@@ -1790,12 +2032,15 @@
         "openjpeg",
         "qt-main",
         "xorg-xorgproto",
-        "zlib"
+        "zlib",
+        "nspr"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "patches": null,
       "sha256": "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024",
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
@@ -1804,20 +2049,39 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "clang-scan-deps",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection",
         "gperf",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libintl-devel",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "nss",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -1864,18 +2128,20 @@
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -1889,16 +2155,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -1912,18 +2173,14 @@
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
+            "perl 5.*",
             "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
+            "gobject-introspection 1.*",
             "brotli",
             "cairo",
             "curl",
             "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
@@ -1933,77 +2190,55 @@
             "libjpeg-turbo",
             "libpng",
             "libtiff",
-            "nspr",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "nss",
+            "gperf",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
             "nss",
             "openjpeg",
             "xorg-xorgproto",
-            "zlib"
+            "zlib",
+            "nspr"
           ],
           "run": [
             "poppler-data"
           ]
         },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
-      },
-      {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ],
-          "skip": true
-        },
-        "name": "poppler-qt",
-        "requirements": {
-          "build": [
-            "c_stdlib_stub",
-            "c_compiler_stub",
-            "cxx_compiler_stub",
-            "pkgconf",
-            "clang-format",
-            "clang-scan-deps",
-            "cmake",
-            "make",
-            "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools",
-            "gobject-introspection 1.*"
-          ],
-          "host": [
-            "brotli",
-            "freetype",
-            "harfbuzz",
-            "libboost-devel",
-            "lcms2",
-            "qt-main",
-            "xorg-xorgproto",
-            "zlib",
-            "poppler"
-          ],
-          "run": [
-            "poppler"
-          ]
-        },
-        "script": "install.sh",
-        "test": {
-          "commands": [
-            "test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -2017,11 +2252,30 @@
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
+        "perl 5.*",
         "gettext-tools",
         "gobject-introspection 1.*",
-        "gperf"
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "libintl-devel",
+        "nss",
+        "gperf",
+        "gettext"
       ],
       "host": [
         "brotli",
@@ -2043,12 +2297,15 @@
         "nss",
         "openjpeg",
         "xorg-xorgproto",
-        "zlib"
+        "zlib",
+        "nspr"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "patches": null,
       "sha256": "1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024",
       "url": "https://poppler.freedesktop.org/poppler-26.12.0.tar.xz"
     }
@@ -2057,20 +2314,39 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "clang-scan-deps",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection",
         "gperf",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libintl-devel",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "nss",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -2095,8 +2371,6 @@
         "nspr",
         "nss",
         "openjpeg",
-        "poppler",
-        "qt-main",
         "xorg-xorgproto",
         "zlib"
       ]
@@ -2104,7 +2378,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "poppler",
         "poppler-data"
       ]
     },
@@ -2132,7 +2405,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/poppler.json"
   },
-  "raw_meta_yaml": "{% set version = \"26.12.0\" %}\n{% set posix = 'm2-' if win else '' %}\n{% set prefix = 'Library/' if win else '' %}\n\npackage:\n  name: poppler-split\n  version: {{ version }}\n\nsource:\n  url: https://poppler.freedesktop.org/poppler-{{ version }}.tar.xz\n  sha256: 1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024\n  patches:\n    - exportsymbols.patch  # [win]\n    - windows-data.patch  # [win]\n    # libtiff uses Unix I/O even on Windows\n    # https://github.com/conda-forge/libtiff-feedstock/pull/51\n    - disable-libtiff-win32-io.patch  # [win]\n    - includesystembeforejpeg.patch  # [win]\n\nbuild:\n  number: 1\n  detect_binary_files_with_prefix: true\n  # We need to have `qt-main` as a host dep for the `poppler` package to satisfy\n  # the build system, so we need to prevent it from becoming a runtime dep.\n  ignore_run_exports:\n    - qt-main\n    - libboost-devel\n    - libbrotlienc\n\nrequirements:\n  build:\n    - {{ stdlib('c') }}\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    # Need these CDTs for Qt on Linux. Please keep them alphabetized!\n    - m2-msys2-runtime  # [win]\n    - pkgconf\n    - clang-format\n    - clang-scan-deps  # [osx]\n    - cmake\n    - make\n    - ninja\n    - {{ posix }}patch\n    - perl 5\n    - gettext-tools\n    - gobject-introspection 1.*  # [not win]\n    - brotli      # [build_platform != target_platform]\n    - cairo       # [build_platform != target_platform]\n    - curl        # [build_platform != target_platform]\n    - fontconfig  # [build_platform != target_platform]\n    - freetype    # [build_platform != target_platform]\n    - glib        # [build_platform != target_platform]\n    - harfbuzz    # [build_platform != target_platform]\n    - lcms2       # [build_platform != target_platform]\n    - libboost-devel           # [build_platform != target_platform]\n    - libcurl     # [build_platform != target_platform]\n    - libiconv    # [build_platform != target_platform]\n    - libintl-devel    # [build_platform != target_platform and (not linux)]\n    - libjpeg-turbo         # [build_platform != target_platform]\n    - libpng      # [build_platform != target_platform]\n    - libtiff     # [build_platform != target_platform]\n    - nss         # [not win and build_platform != target_platform]\n    - openjpeg    # [build_platform != target_platform]\n    - xorg-xorgproto        # [build_platform != target_platform]\n    - zlib        # [build_platform != target_platform]\n    - gperf       # [unix]\n  host:\n    - brotli\n    - cairo\n    - curl\n    - expat\n    - fontconfig\n    - freetype\n    - glib\n    - harfbuzz\n    - lcms2\n    - libboost-devel\n    - libcurl\n    - libiconv\n    - libintl-devel  # [not linux]\n    - libjpeg-turbo\n    - libpng\n    - libtiff\n    - nss  # [not win]\n    - openjpeg\n    - qt-main  # [not (ppc64le or arm64)]\n    - xorg-xorgproto\n    - zlib\n    - xorg-libxscrnsaver                # [linux]\n    - xorg-libxtst                      # [linux]\n    - libgl-devel                       # [linux]\n    - libegl-devel                      # [linux]\n\noutputs:\n  - name: poppler\n    script: install.sh  # [unix]\n    script: install.bat  # [not unix]\n    build:\n      ignore_run_exports_from:\n        - libboost-devel\n        - qt-main\n      ignore_run_exports:\n        - libbrotlienc\n      run_exports:\n        - {{ pin_subpackage('poppler', max_pin='x.x') }}\n    requirements:\n      build:\n        - {{ stdlib('c') }}\n        - {{ compiler('c') }}\n        - {{ compiler('cxx') }}\n        # Need these CDTs for Qt on Linux. Please keep them alphabetized!\n        - m2-msys2-runtime  # [win]\n        - pkgconf\n        - clang-format\n        - clang-scan-deps  # [osx]\n        - cmake\n        - make\n        - ninja\n        - {{ posix }}patch\n        - perl 5\n        - gettext-tools\n        - gobject-introspection 1.*  # [not win]\n        - brotli      # [build_platform != target_platform]\n        - cairo       # [build_platform != target_platform]\n        - curl        # [build_platform != target_platform]\n        - fontconfig  # [build_platform != target_platform]\n        - freetype    # [build_platform != target_platform]\n        - gettext     # [build_platform != target_platform]\n        - glib        # [build_platform != target_platform]\n        - harfbuzz    # [build_platform != target_platform]\n        - lcms2       # [build_platform != target_platform]\n        - libboost-devel          # [build_platform != target_platform]\n        - libcurl     # [build_platform != target_platform]\n        - libiconv    # [build_platform != target_platform]\n        - libintl-devel    # [build_platform != target_platform and (not linux)]\n        - libjpeg-turbo         # [build_platform != target_platform]\n        - libpng      # [build_platform != target_platform]\n        - libtiff     # [build_platform != target_platform]\n        - nss         # [not win and build_platform != target_platform]\n        - openjpeg    # [build_platform != target_platform]\n        - xorg-xorgproto        # [build_platform != target_platform]\n        - zlib        # [build_platform != target_platform]\n      host:\n        - brotli\n        - cairo\n        - curl\n        - fontconfig  # [unix]\n        - freetype\n        - libintl-devel  # [not linux]\n        - glib\n        - harfbuzz\n        - lcms2\n        - libboost-devel\n        - libcurl\n        - libiconv\n        - libjpeg-turbo\n        - libpng\n        - libtiff\n        - nspr        # [unix]\n        - nss         # [unix]\n        - openjpeg\n        # As noted above, we need this dep to make the build system happy,\n        # even though the whole point is that this package doesn't use it.\n        - qt-main     # [not (ppc64le or arm64)]\n        - xorg-xorgproto\n        - zlib\n        - xorg-libxscrnsaver                # [linux]\n        - xorg-libxtst                      # [linux]\n        - libgl-devel                       # [linux]\n        - libegl-devel                      # [linux]\n      run:\n        - poppler-data\n    test:\n      commands:\n        - pdfinfo -listenc\n        - pdfunite --help\n        - pdftocairo --help\n\n  - name: poppler-qt\n    build:\n      # Keep the ENABLE_QT5 logic in build.sh synced with this:\n      skip: true  # [ppc64le or arm64]\n      ignore_run_exports_from:\n        - libboost-devel\n      ignore_run_exports:\n        - libbrotlienc\n    script: install.sh  # [unix]\n    script: install.bat  # [not unix]\n    requirements:\n      build:\n        - {{ stdlib('c') }}\n        - {{ compiler('c') }}\n        - {{ compiler('cxx') }}\n        # Need these CDTs for Qt on Linux. Please keep them alphabetized!\n        - m2-msys2-runtime  # [win]\n        - pkgconf\n        - clang-format\n        - clang-scan-deps  # [osx]\n        - cmake\n        - make\n        - ninja\n        - {{ posix }}patch\n        - perl 5\n        - gettext-tools\n        - gobject-introspection 1.*  # [not win]\n        - brotli      # [build_platform != target_platform]\n        - cairo       # [build_platform != target_platform]\n        - curl        # [build_platform != target_platform]\n        - fontconfig  # [build_platform != target_platform]\n        - freetype    # [build_platform != target_platform]\n        - gettext     # [build_platform != target_platform]\n        - glib        # [build_platform != target_platform]\n        - harfbuzz    # [build_platform != target_platform]\n        - lcms2       # [build_platform != target_platform]\n        - libboost-devel           # [build_platform != target_platform]\n        - libcurl     # [build_platform != target_platform]\n        - libiconv    # [build_platform != target_platform]\n        - libjpeg-turbo         # [build_platform != target_platform]\n        - libpng      # [build_platform != target_platform]\n        - libtiff     # [build_platform != target_platform]\n        - nss         # [not win and build_platform != target_platform]\n        - openjpeg    # [build_platform != target_platform]\n        - xorg-xorgproto        # [build_platform != target_platform]\n        - zlib        # [build_platform != target_platform]\n      host:\n        - brotli\n        - freetype\n        - harfbuzz\n        - libboost-devel\n        - lcms2\n        - qt-main\n        - xorg-xorgproto\n        - zlib\n        - {{ pin_subpackage('poppler', exact=True) }}\n        - xorg-libxscrnsaver                # [linux]\n        - xorg-libxtst                      # [linux]\n        - libgl-devel                       # [linux]\n        - libegl-devel                      # [linux]\n      run:\n        # For unclear reasons, we don't need to add qt-main as a dep here? The\n        # proper dep shows up in the package metadata as-is.\n        - {{ pin_subpackage('poppler', exact=True) }}\n    test:\n      commands:\n        - test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc  # [not win]\n        - if not exist %LIBRARY_BIN%\\\\poppler-qt5.dll exit 1  # [win]\n\nabout:\n  home: https://poppler.freedesktop.org/\n  license: GPL-2.0-or-later\n  license_family: GPL\n  license_file: COPYING\n  summary: The Poppler PDF manipulation library.\n\nextra:\n  feedstock-name: poppler\n  recipe-maintainers:\n    - pkgw\n    - ocefpaf\n    - xhochy\n    - xylar\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"26.12.0\"\n\nrecipe:\n  name: poppler-split\n  version: ${{ version }}\n\nsource:\n  url: https://poppler.freedesktop.org/poppler-${{ version }}.tar.xz\n  sha256: 1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024\n  patches:\n    - if: win\n      then:\n        - exportsymbols.patch\n        - windows-data.patch\n        # libtiff uses Unix I/O even on Windows\n        # https://github.com/conda-forge/libtiff-feedstock/pull/51\n        - disable-libtiff-win32-io.patch\n        - includesystembeforejpeg.patch\n\nbuild:\n  number: 2\n\noutputs:\n  # Configure and build once (build.sh / build.bat); each package below\n  # inherits the work directory and installs its part (install.sh / install.bat).\n  - staging:\n      name: poppler-build\n    build:\n      script:\n        file: build\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - pkgconf\n        - clang-format\n        - if: osx\n          then: clang-scan-deps\n        - cmake\n        - make\n        - ninja\n        - perl 5.*\n        - gettext-tools\n        - if: not win\n          then: gobject-introspection 1.*\n        - if: build_platform != target_platform\n          then:\n            - brotli\n            - cairo\n            - curl\n            - fontconfig\n            - freetype\n            - glib\n            - harfbuzz\n            - lcms2\n            - libboost-devel\n            - libcurl\n            - libiconv\n            - libjpeg-turbo\n            - libpng\n            - libtiff\n            - openjpeg\n            - xorg-xorgproto\n            - zlib\n        - if: build_platform != target_platform and (not linux)\n          then: libintl-devel\n        - if: not win and build_platform != target_platform\n          then: nss\n        - if: unix\n          then: gperf\n      host:\n        - brotli\n        - cairo\n        - curl\n        - expat\n        - fontconfig\n        - freetype\n        - glib\n        - harfbuzz\n        - lcms2\n        - libboost-devel\n        - libcurl\n        - libiconv\n        - if: not linux\n          then: libintl-devel\n        - libjpeg-turbo\n        - libpng\n        - libtiff\n        - if: not win\n          then: nss\n        - openjpeg\n        - if: not (ppc64le or arm64)\n          then: qt-main\n        - xorg-xorgproto\n        - zlib\n        - if: linux\n          then:\n            - xorg-libxscrnsaver\n            - xorg-libxtst\n            - libgl-devel\n            - libegl-devel\n      # We need to have `qt-main` as a host dep for the `poppler` package to\n      # satisfy the build system, so we need to prevent it from becoming a\n      # runtime dep.\n      ignore_run_exports:\n        by_name:\n          - qt-main\n          - libboost-devel\n          - libbrotlienc\n\n  - package:\n      name: poppler\n    # Each package gets its run exports from its own requirements below,\n    # not from the staging output.\n    inherit:\n      from: poppler-build\n      run_exports: false\n    build:\n      script:\n        file: install\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - pkgconf\n        - clang-format\n        - if: osx\n          then: clang-scan-deps\n        - cmake\n        - make\n        - ninja\n        - perl 5.*\n        - gettext-tools\n        - if: not win\n          then: gobject-introspection 1.*\n        - if: build_platform != target_platform\n          then:\n            - brotli\n            - cairo\n            - curl\n            - fontconfig\n            - freetype\n            - gettext\n            - glib\n            - harfbuzz\n            - lcms2\n            - libboost-devel\n            - libcurl\n            - libiconv\n            - libjpeg-turbo\n            - libpng\n            - libtiff\n            - openjpeg\n            - xorg-xorgproto\n            - zlib\n        - if: build_platform != target_platform and (not linux)\n          then: libintl-devel\n        - if: not win and build_platform != target_platform\n          then: nss\n      host:\n        - brotli\n        - cairo\n        - curl\n        - if: unix\n          then: fontconfig\n        - freetype\n        - if: not linux\n          then: libintl-devel\n        - glib\n        - harfbuzz\n        - lcms2\n        - libboost-devel\n        - libcurl\n        - libiconv\n        - libjpeg-turbo\n        - libpng\n        - libtiff\n        - if: unix\n          then:\n            - nspr\n            - nss\n        - openjpeg\n        # As noted above, we need this dep to make the build system happy,\n        # even though the whole point is that this package doesn't use it.\n        - if: not (ppc64le or arm64)\n          then: qt-main\n        - xorg-xorgproto\n        - zlib\n        - if: linux\n          then:\n            - xorg-libxscrnsaver\n            - xorg-libxtst\n            - libgl-devel\n            - libegl-devel\n      run:\n        - poppler-data\n      run_exports:\n        - ${{ pin_subpackage('poppler', upper_bound='x.x') }}\n      ignore_run_exports:\n        from_package:\n          - libboost-devel\n          - qt-main\n        by_name:\n          - libbrotlienc\n    tests:\n      - script:\n          - pdfinfo -listenc\n          - pdfunite --help\n          - pdftocairo --help\n\n  - package:\n      name: poppler-qt\n    inherit:\n      from: poppler-build\n      run_exports: false\n    build:\n      # Keep the ENABLE_QT5 logic in build.sh synced with this:\n      skip: ppc64le or arm64\n      script:\n        file: install\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - pkgconf\n        - clang-format\n        - if: osx\n          then: clang-scan-deps\n        - cmake\n        - make\n        - ninja\n        - perl 5.*\n        - gettext-tools\n        - if: not win\n          then: gobject-introspection 1.*\n        - if: build_platform != target_platform\n          then:\n            - brotli\n            - cairo\n            - curl\n            - fontconfig\n            - freetype\n            - gettext\n            - glib\n            - harfbuzz\n            - lcms2\n            - libboost-devel\n            - libcurl\n            - libiconv\n            - libjpeg-turbo\n            - libpng\n            - libtiff\n            - openjpeg\n            - xorg-xorgproto\n            - zlib\n        - if: not win and build_platform != target_platform\n          then: nss\n      host:\n        - brotli\n        - freetype\n        - harfbuzz\n        - libboost-devel\n        - lcms2\n        - qt-main\n        - xorg-xorgproto\n        - zlib\n        - ${{ pin_subpackage('poppler', exact=True) }}\n        - if: linux\n          then:\n            - xorg-libxscrnsaver\n            - xorg-libxtst\n            - libgl-devel\n            - libegl-devel\n      run:\n        # For unclear reasons, we don't need to add qt-main as a dep here? The\n        # proper dep shows up in the package metadata as-is.\n        - ${{ pin_subpackage('poppler', exact=True) }}\n      ignore_run_exports:\n        from_package:\n          - libboost-devel\n        by_name:\n          - libbrotlienc\n    tests:\n      - script:\n          - if: unix\n            then: test -f ${PREFIX}/lib/pkgconfig/poppler-qt5.pc\n            else: if not exist %LIBRARY_BIN%\\poppler-qt5.dll exit 1\n\nabout:\n  homepage: https://poppler.freedesktop.org/\n  license: GPL-2.0-or-later\n  license_file: COPYING\n  summary: The Poppler PDF manipulation library.\n\nextra:\n  feedstock-name: poppler\n  recipe-maintainers:\n    - pkgw\n    - ocefpaf\n    - xhochy\n    - xylar\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -2148,6 +2421,7 @@
       "expat",
       "fontconfig",
       "freetype",
+      "gettext",
       "gettext-tools",
       "glib",
       "gobject-introspection",
@@ -2163,13 +2437,11 @@
       "libjpeg-turbo",
       "libpng",
       "libtiff",
-      "m2-msys2-runtime",
       "make",
       "ninja",
       "nspr",
       "nss",
       "openjpeg",
-      "patch",
       "perl",
       "pkgconf",
       "poppler",
@@ -2185,21 +2457,39 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "clang-scan-deps",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection",
         "gperf",
-        "m2-msys2-runtime",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libintl-devel",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "nss",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -2257,21 +2547,39 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "clang-scan-deps",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
+        "glib",
         "gobject-introspection 1.*",
         "gperf",
-        "m2-msys2-runtime",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libintl-devel",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
-        "pkgconf"
+        "nss",
+        "openjpeg",
+        "perl 5.*",
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
@@ -2327,18 +2635,20 @@
     "about": {
       "home": "https://poppler.freedesktop.org/",
       "license": "GPL-2.0-or-later",
-      "license_family": "GPL",
+      "license_family": "GPL-2.0-or-later",
       "license_file": "COPYING",
       "summary": "The Poppler PDF manipulation library."
     },
     "build": {
-      "detect_binary_files_with_prefix": true,
-      "ignore_run_exports": [
-        "qt-main",
-        "libboost-devel",
-        "libbrotlienc"
-      ],
-      "number": "1"
+      "number": "2",
+      "run_exports": {
+        "weak": [
+          "poppler"
+        ]
+      },
+      "script": {
+        "file": "install"
+      }
     },
     "extra": {
       "feedstock-name": "poppler",
@@ -2352,16 +2662,11 @@
     "outputs": [
       {
         "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel",
-            "qt-main"
-          ],
-          "run_exports": [
-            "poppler"
-          ]
+          "run_exports": {
+            "weak": [
+              "poppler"
+            ]
+          }
         },
         "name": "poppler",
         "requirements": {
@@ -2369,28 +2674,47 @@
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
-            "m2-msys2-runtime",
             "pkgconf",
             "clang-format",
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools"
-          ],
-          "host": [
+            "perl 5.*",
+            "gettext-tools",
             "brotli",
             "cairo",
             "curl",
+            "fontconfig",
             "freetype",
-            "libintl-devel",
             "glib",
             "harfbuzz",
             "lcms2",
             "libboost-devel",
             "libcurl",
             "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "gettext"
+          ],
+          "host": [
+            "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
             "libjpeg-turbo",
             "libpng",
             "libtiff",
@@ -2403,46 +2727,70 @@
             "poppler-data"
           ]
         },
-        "script": "install.bat",
-        "test": {
-          "commands": [
-            "pdfinfo -listenc",
-            "pdfunite --help",
-            "pdftocairo --help"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "pdfinfo -listenc",
+              "pdfunite --help",
+              "pdftocairo --help"
+            ]
+          }
+        ],
+        "version": "26.12.0"
       },
       {
-        "build": {
-          "ignore_run_exports": [
-            "libbrotlienc"
-          ],
-          "ignore_run_exports_from": [
-            "libboost-devel"
-          ]
-        },
+        "build": null,
         "name": "poppler-qt",
         "requirements": {
           "build": [
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
-            "m2-msys2-runtime",
             "pkgconf",
             "clang-format",
             "cmake",
             "make",
             "ninja",
-            "patch",
-            "perl 5",
-            "gettext-tools"
+            "perl 5.*",
+            "gettext-tools",
+            "brotli",
+            "cairo",
+            "curl",
+            "fontconfig",
+            "freetype",
+            "glib",
+            "harfbuzz",
+            "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
+            "xorg-xorgproto",
+            "zlib",
+            "libintl-devel",
+            "gettext"
           ],
           "host": [
             "brotli",
+            "cairo",
+            "curl",
+            "expat",
+            "fontconfig",
             "freetype",
+            "glib",
             "harfbuzz",
-            "libboost-devel",
             "lcms2",
+            "libboost-devel",
+            "libcurl",
+            "libiconv",
+            "libintl-devel",
+            "libjpeg-turbo",
+            "libpng",
+            "libtiff",
+            "openjpeg",
             "qt-main",
             "xorg-xorgproto",
             "zlib",
@@ -2452,16 +2800,16 @@
             "poppler"
           ]
         },
-        "script": "install.bat",
-        "test": {
-          "commands": [
-            "if not exist %LIBRARY_BIN%\\\\poppler-qt5.dll exit 1"
-          ]
-        }
+        "tests": [
+          {
+            "script": "if not exist %LIBRARY_BIN%\\poppler-qt5.dll exit 1"
+          }
+        ],
+        "version": "26.12.0"
       }
     ],
     "package": {
-      "name": "poppler-split",
+      "name": "poppler",
       "version": "26.12.0"
     },
     "requirements": {
@@ -2469,15 +2817,32 @@
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub",
-        "m2-msys2-runtime",
         "pkgconf",
         "clang-format",
         "cmake",
         "make",
         "ninja",
-        "patch",
-        "perl 5",
-        "gettext-tools"
+        "perl 5.*",
+        "gettext-tools",
+        "brotli",
+        "cairo",
+        "curl",
+        "fontconfig",
+        "freetype",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
+        "openjpeg",
+        "xorg-xorgproto",
+        "zlib",
+        "libintl-devel",
+        "gettext"
       ],
       "host": [
         "brotli",
@@ -2500,9 +2865,12 @@
         "qt-main",
         "xorg-xorgproto",
         "zlib"
+      ],
+      "run": [
+        "poppler-data"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
         "exportsymbols.patch",
@@ -2518,18 +2886,35 @@
     "build": {
       "__set__": true,
       "elements": [
+        "brotli",
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cairo",
         "clang-format",
         "cmake",
+        "curl",
         "cxx_compiler_stub",
+        "fontconfig",
+        "freetype",
+        "gettext",
         "gettext-tools",
-        "m2-msys2-runtime",
+        "glib",
+        "harfbuzz",
+        "lcms2",
+        "libboost-devel",
+        "libcurl",
+        "libiconv",
+        "libintl-devel",
+        "libjpeg-turbo",
+        "libpng",
+        "libtiff",
         "make",
         "ninja",
-        "patch",
+        "openjpeg",
         "perl",
-        "pkgconf"
+        "pkgconf",
+        "xorg-xorgproto",
+        "zlib"
       ]
     },
     "host": {
