@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_hip_compiler_version7.2.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\nclang_compiler:\n- clang\nclang_compiler_version:\n- '22'\nclangxx_compiler:\n- clangxx\nclangxx_compiler_version:\n- '22'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhip_compiler:\n- hip-rocm-clang\nhip_compiler_version:\n- '7.2'\nlibboost_devel:\n- '1.88'\nmsgpack_cxx:\n- '7'\npython_min:\n- '3.11'\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_hip_compiler_version7.2.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\nclang_compiler:\n- clang\nclang_compiler_version:\n- '22'\nclangxx_compiler:\n- clangxx\nclangxx_compiler_version:\n- '22'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngithub_actions_labels:\n- depot-ubuntu-24.04-16\nhip_compiler:\n- hip-rocm-clang\nhip_compiler_version:\n- '7.2'\nlibboost_devel:\n- '1.88'\nmsgpack_cxx:\n- '7'\npython_min:\n- '3.11'\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "bot": {
@@ -18,10 +18,21 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "github_actions": {
+      "timeout_minutes": 2880
+    },
+    "workflow_settings": {
+      "pagefile_size": [
+        {
+          "os": "linux",
+          "value": 16
+        }
+      ]
     }
   },
-  "feedstock_hash": "024b33496fcd5cac92d44f30d4e7f5c9ffd14d6e",
-  "feedstock_hash_ts": 1796820873,
+  "feedstock_hash": "04dc746040ec6716a4b58834c0af99c68f112aea",
+  "feedstock_hash_ts": 1797005013,
   "feedstock_name": "hipblaslt",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -34,7 +45,7 @@
       "summary": "HIP library for GEMM operations with extended functionality"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": []
     },
     "extra": {
@@ -211,6 +222,9 @@
     },
     "schema_version": 1,
     "source": {
+      "patches": [
+        "0001-cleanup-tensile-code-object-temporaries.patch"
+      ],
       "sha256": "72ad0a8db025c6d47397791a9fce5c80cde1b89fc830523d0b34e5138329de63",
       "url": "https://github.com/ROCm/rocm-libraries/releases/download/rocm-7.2.4/hipblaslt.tar.gz"
     }
@@ -282,7 +296,7 @@
       "summary": "HIP library for GEMM operations with extended functionality"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": []
     },
     "extra": {
@@ -459,6 +473,9 @@
     },
     "schema_version": 1,
     "source": {
+      "patches": [
+        "0001-cleanup-tensile-code-object-temporaries.patch"
+      ],
       "sha256": "72ad0a8db025c6d47397791a9fce5c80cde1b89fc830523d0b34e5138329de63",
       "url": "https://github.com/ROCm/rocm-libraries/releases/download/rocm-7.2.4/hipblaslt.tar.gz"
     }
@@ -478,7 +495,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/hipblaslt.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"7.2.4\"\n\nrecipe:\n  name: hipblaslt-split\n  version: ${{ version }}\n\nsource:\n  - url: \"https://github.com/ROCm/rocm-libraries/releases/download/rocm-${{ version }}/hipblaslt.tar.gz\"\n    sha256: 72ad0a8db025c6d47397791a9fce5c80cde1b89fc830523d0b34e5138329de63\n    target_directory: projects/hipblaslt\n  - url: \"https://github.com/ROCm/rocm-libraries/releases/download/rocm-${{ version }}/origami.tar.gz\"\n    sha256: f917d10a3a9a8ec2f527c046a90a674a655b007d28132058c20e0fb34f6fcf71\n    target_directory: shared/origami\n\nbuild:\n  number: 0\n  skip:\n    - not linux\n    - hip_compiler_version in (None, \"None\")\n\noutputs:\n  - staging:\n      name: hipblaslt-build\n    requirements:\n      build:\n        - ${{ compiler('clang') }}\n        - ${{ stdlib('c') }}\n        - ${{ compiler('clangxx') }}\n        - ${{ compiler('hip') }}\n        - cmake\n        - pkgconf\n        - ninja\n        # Needed for tensilelite\n        - python ${{ python_min }}.*\n        - pip\n        - setuptools\n        - msgpack-python\n        - joblib\n        - pyyaml\n        - packaging\n      host:\n        # rocm-core is a host dependency by convention, see\n        # https://github.com/conda-forge/rocm-core-feedstock/issues/21\n        - rocm-core ${{ version }}.*\n        - rocm-cmake ${{ version }}.*\n        # Tensile requires rocm-smi while generating device libraries.\n        - rocm-smi ${{ version }}.*\n        - libhipblas-common-devel\n        - librocroller-devel ${{ version }}.*\n        # Needed for tensilelite\n        - python ${{ python_min }}.*\n        - pip\n        - setuptools\n        - msgpack-python\n        - joblib\n        - pyyaml\n        - packaging\n        - nanobind\n        - msgpack-cxx\n        - libboost-devel\n      ignore_run_exports:\n        from_package:\n          - python\n          - libboost-devel\n          - msgpack-cxx\n          - rocm-smi\n    build:\n      script: build.sh\n\n  - package:\n      name: libhipblaslt\n    inherit: hipblaslt-build\n    build:\n      files:\n        include:\n          - \"**/*\"\n        exclude:\n          - include/**\n          - lib/*.a\n          - lib/cmake/**\n          - lib/pkgconfig/**\n          - share/pkgconfig/**\n          - share/doc/**\n    requirements:\n      ignore_run_exports:\n        from_package:\n          - python\n          - libboost-devel\n          - msgpack-cxx\n          - rocm-smi\n\n    tests:\n      - package_contents:\n          lib:\n            - hipblaslt\n          files:\n            - lib/hipblaslt/library/hipblasltExtOpLibrary.dat\n            - lib/hipblaslt/library/TensileLibrary_*_gfx*.dat\n\n  - package:\n      name: libhipblaslt-devel\n    inherit:\n      from: hipblaslt-build\n      run_exports: false\n    build:\n      files:\n        - include/**\n        - lib/*.a\n        - lib/cmake/**\n        - lib/pkgconfig/**\n        - share/pkgconfig/**\n        - share/doc/**\n    requirements:\n      run:\n        - hip-devel\n        - libhipblas-common-devel\n        - ${{ pin_subpackage('libhipblaslt', exact=True) }}\n\n      run_exports:\n        - ${{ pin_subpackage('libhipblaslt', upper_bound='x.x') }}\n\n    tests:\n      - requirements:\n          run:\n            - cmake-package-check\n            - ${{ compiler('clang') }}\n            - ${{ compiler('clangxx') }}\n        script:\n          - cmake-package-check hipblaslt --targets roc::hipblaslt\n      - package_contents:\n          include:\n            - hipblaslt/hipblaslt.h\n\nabout:\n  homepage: https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/\n  repository: https://github.com/ROCm/rocm-libraries\n  license: MIT\n  license_family: MIT\n  license_file:\n    - projects/hipblaslt/LICENSE.md\n    - shared/origami/LICENSE.md\n  summary: \"HIP library for GEMM operations with extended functionality\"\n\nextra:\n  feedstock-name: hipblaslt\n  recipe-maintainers:\n    - flferretti\n    - conda-forge/rocm-core\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"7.2.4\"\n\nrecipe:\n  name: hipblaslt-split\n  version: ${{ version }}\n\nsource:\n  - url: \"https://github.com/ROCm/rocm-libraries/releases/download/rocm-${{ version }}/hipblaslt.tar.gz\"\n    sha256: 72ad0a8db025c6d47397791a9fce5c80cde1b89fc830523d0b34e5138329de63\n    target_directory: projects/hipblaslt\n    patches:\n      - 0001-cleanup-tensile-code-object-temporaries.patch\n  - url: \"https://github.com/ROCm/rocm-libraries/releases/download/rocm-${{ version }}/origami.tar.gz\"\n    sha256: f917d10a3a9a8ec2f527c046a90a674a655b007d28132058c20e0fb34f6fcf71\n    target_directory: shared/origami\n\nbuild:\n  number: 1\n  skip:\n    - not linux\n    - hip_compiler_version in (None, \"None\")\n\noutputs:\n  - staging:\n      name: hipblaslt-build\n    requirements:\n      build:\n        - ${{ compiler('clang') }}\n        - ${{ stdlib('c') }}\n        - ${{ compiler('clangxx') }}\n        - ${{ compiler('hip') }}\n        - cmake\n        - pkgconf\n        - ninja\n        # Needed for tensilelite\n        - python ${{ python_min }}.*\n        - pip\n        - setuptools\n        - msgpack-python\n        - joblib\n        - pyyaml\n        - packaging\n      host:\n        # rocm-core is a host dependency by convention, see\n        # https://github.com/conda-forge/rocm-core-feedstock/issues/21\n        - rocm-core ${{ version }}.*\n        - rocm-cmake ${{ version }}.*\n        # Tensile requires rocm-smi while generating device libraries.\n        - rocm-smi ${{ version }}.*\n        - libhipblas-common-devel\n        - librocroller-devel ${{ version }}.*\n        # Needed for tensilelite\n        - python ${{ python_min }}.*\n        - pip\n        - setuptools\n        - msgpack-python\n        - joblib\n        - pyyaml\n        - packaging\n        - nanobind\n        - msgpack-cxx\n        - libboost-devel\n      ignore_run_exports:\n        from_package:\n          - python\n          - libboost-devel\n          - msgpack-cxx\n          - rocm-smi\n    build:\n      script: build.sh\n\n  - package:\n      name: libhipblaslt\n    inherit: hipblaslt-build\n    build:\n      files:\n        include:\n          - \"**/*\"\n        exclude:\n          - include/**\n          - lib/*.a\n          - lib/cmake/**\n          - lib/pkgconfig/**\n          - share/pkgconfig/**\n          - share/doc/**\n    requirements:\n      ignore_run_exports:\n        from_package:\n          - python\n          - libboost-devel\n          - msgpack-cxx\n          - rocm-smi\n\n    tests:\n      - package_contents:\n          lib:\n            - hipblaslt\n          files:\n            - lib/hipblaslt/library/hipblasltExtOpLibrary.dat\n            - lib/hipblaslt/library/TensileLibrary_*_gfx*.dat\n\n  - package:\n      name: libhipblaslt-devel\n    inherit:\n      from: hipblaslt-build\n      run_exports: false\n    build:\n      files:\n        - include/**\n        - lib/*.a\n        - lib/cmake/**\n        - lib/pkgconfig/**\n        - share/pkgconfig/**\n        - share/doc/**\n    requirements:\n      run:\n        - hip-devel\n        - libhipblas-common-devel\n        - ${{ pin_subpackage('libhipblaslt', exact=True) }}\n\n      run_exports:\n        - ${{ pin_subpackage('libhipblaslt', upper_bound='x.x') }}\n\n    tests:\n      - requirements:\n          run:\n            - cmake-package-check\n            - ${{ compiler('clang') }}\n            - ${{ compiler('clangxx') }}\n        script:\n          - cmake-package-check hipblaslt --targets roc::hipblaslt\n      - package_contents:\n          include:\n            - hipblaslt/hipblaslt.h\n\nabout:\n  homepage: https://rocm.docs.amd.com/projects/hipBLASLt/en/latest/\n  repository: https://github.com/ROCm/rocm-libraries\n  license: MIT\n  license_family: MIT\n  license_file:\n    - projects/hipblaslt/LICENSE.md\n    - shared/origami/LICENSE.md\n  summary: \"HIP library for GEMM operations with extended functionality\"\n\nextra:\n  feedstock-name: hipblaslt\n  recipe-maintainers:\n    - flferretti\n    - conda-forge/rocm-core\n",
   "req": {
     "__set__": true,
     "elements": [
