@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npython_min:\n- '3.11'\n",
+  "ci_support_linux_64_is_python_mintruepython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nis_abi3:\n- true\nis_python_min:\n- true\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\nzip_keys:\n- - python\n  - is_python_min\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "conda_build": {
@@ -12,10 +12,15 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "linux_aarch64": "default",
+      "osx_arm64": "default",
+      "win_arm64": "default"
     }
   },
-  "feedstock_hash": "ddedb4dfcd87d6acdbefe9b382816f8da212dab8",
-  "feedstock_hash_ts": 1796999281,
+  "feedstock_hash": "5e63edd5a8a352b31172b277ee77d8c8130716ef",
+  "feedstock_hash_ts": 1797152366,
   "feedstock_name": "kernels",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -28,14 +33,17 @@
       "summary": "Download compute kernels from Hugging Face Hub"
     },
     "build": {
-      "noarch": "python",
       "number": "0",
       "python": {
         "entry_points": [
           "kernels = kernels.cli:main"
-        ]
+        ],
+        "version_independent": true
       },
-      "script": "${{ PYTHON }} -m pip install . -vv"
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -45,29 +53,33 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python",
           "python": {
             "entry_points": [
               "kernels = kernels.cli:main"
-            ]
+            ],
+            "version_independent": true
           }
         },
         "name": "kernels",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.11.*",
+            "python-abi3",
+            "python",
             "pip",
-            "setuptools"
+            "maturin >=1,<2"
           ],
           "run": [
-            "python >=3.11",
+            "python",
             "huggingface_hub >=1.10.0",
-            "kernels-data >=0.16.0",
             "packaging >=20.0",
             "pyyaml >=6",
             "sigstore >=4,<5",
-            "tomli >=2.0",
             "tomlkit >=0.13.3"
           ]
         },
@@ -85,67 +97,251 @@
           },
           {
             "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.16.2"
+        "version": "0.17.0"
       }
     ],
     "package": {
       "name": "kernels",
-      "version": "0.16.2"
+      "version": "0.17.0"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
       "host": [
-        "python 3.11.*",
+        "python-abi3",
+        "python",
         "pip",
-        "setuptools"
+        "maturin >=1,<2"
       ],
       "run": [
-        "python >=3.11",
+        "python",
         "huggingface_hub >=1.10.0",
-        "kernels-data >=0.16.0",
         "packaging >=20.0",
         "pyyaml >=6",
         "sigstore >=4,<5",
-        "tomli >=2.0",
         "tomlkit >=0.13.3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "4cf3be5e133ff5c7f5114410bffd3eee1eb98c6abd71d6ccbeb8307170364d50",
-      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.16.2.tar.gz"
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
     }
   },
   "linux_64_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin",
         "pip",
         "python",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "huggingface_hub",
-        "kernels-data",
         "packaging",
         "python",
         "pyyaml",
         "sigstore",
-        "tomli",
         "tomlkit"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "linux_aarch64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/huggingface/kernels",
+      "home": "https://github.com/huggingface/kernels",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Download compute kernels from Hugging Face Hub"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "kernels = kernels.cli:main"
+        ],
+        "version_independent": true
+      },
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "baszalmstra"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_linux-aarch64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      }
+    ],
+    "package": {
+      "name": "kernels",
+      "version": "0.17.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_linux-aarch64",
+        "maturin >=1,<2"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1,<2"
+      ],
+      "run": [
+        "python",
+        "huggingface_hub >=1.10.0",
+        "packaging >=20.0",
+        "pyyaml >=6",
+        "sigstore >=4,<5",
+        "tomlkit >=0.13.3"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_linux-aarch64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "huggingface_hub",
+        "packaging",
+        "python",
+        "pyyaml",
+        "sigstore",
+        "tomlkit"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
         "pip"
       ]
     }
@@ -160,14 +356,17 @@
       "summary": "Download compute kernels from Hugging Face Hub"
     },
     "build": {
-      "noarch": "python",
       "number": "0",
       "python": {
         "entry_points": [
           "kernels = kernels.cli:main"
-        ]
+        ],
+        "version_independent": true
       },
-      "script": "${{ PYTHON }} -m pip install . -vv"
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -177,29 +376,33 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python",
           "python": {
             "entry_points": [
               "kernels = kernels.cli:main"
-            ]
+            ],
+            "version_independent": true
           }
         },
         "name": "kernels",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.11.*",
+            "python-abi3",
+            "python",
             "pip",
-            "setuptools"
+            "maturin >=1,<2"
           ],
           "run": [
-            "python >=3.11",
+            "python",
             "huggingface_hub >=1.10.0",
-            "kernels-data >=0.16.0",
             "packaging >=20.0",
             "pyyaml >=6",
             "sigstore >=4,<5",
-            "tomli >=2.0",
             "tomlkit >=0.13.3"
           ]
         },
@@ -217,39 +420,696 @@
           },
           {
             "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.16.2"
+        "version": "0.17.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_linux-aarch64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_osx-64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_osx-arm64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_win-64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%/kernels/_rust.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_win-arm64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.14.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%/kernels/_rust.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
       }
     ],
     "package": {
       "name": "kernels",
-      "version": "0.16.2"
+      "version": "0.17.0"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_linux-aarch64",
+        "maturin >=1,<2",
+        "cross-python_osx-64",
+        "cross-python_osx-arm64",
+        "cross-python_win-64",
+        "cross-python_win-arm64"
+      ],
       "host": [
-        "python 3.11.*",
+        "python-abi3",
+        "python",
         "pip",
-        "setuptools"
+        "maturin >=1,<2"
       ],
       "run": [
-        "python >=3.11",
+        "python",
         "huggingface_hub >=1.10.0",
-        "kernels-data >=0.16.0",
         "packaging >=20.0",
         "pyyaml >=6",
         "sigstore >=4,<5",
-        "tomli >=2.0",
         "tomlkit >=0.13.3"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "4cf3be5e133ff5c7f5114410bffd3eee1eb98c6abd71d6ccbeb8307170364d50",
-      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.16.2.tar.gz"
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
     }
   },
   "name": "kernels",
+  "osx_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/huggingface/kernels",
+      "home": "https://github.com/huggingface/kernels",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Download compute kernels from Hugging Face Hub"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "kernels = kernels.cli:main"
+        ],
+        "version_independent": true
+      },
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "baszalmstra"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_osx-64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      }
+    ],
+    "package": {
+      "name": "kernels",
+      "version": "0.17.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_osx-64",
+        "maturin >=1,<2"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1,<2"
+      ],
+      "run": [
+        "python",
+        "huggingface_hub >=1.10.0",
+        "packaging >=20.0",
+        "pyyaml >=6",
+        "sigstore >=4,<5",
+        "tomlkit >=0.13.3"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
+    }
+  },
+  "osx_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_osx-64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "huggingface_hub",
+        "packaging",
+        "python",
+        "pyyaml",
+        "sigstore",
+        "tomlkit"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "osx_arm64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/huggingface/kernels",
+      "home": "https://github.com/huggingface/kernels",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Download compute kernels from Hugging Face Hub"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "kernels = kernels.cli:main"
+        ],
+        "version_independent": true
+      },
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "baszalmstra"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_osx-arm64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      }
+    ],
+    "package": {
+      "name": "kernels",
+      "version": "0.17.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_osx-arm64",
+        "maturin >=1,<2"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1,<2"
+      ],
+      "run": [
+        "python",
+        "huggingface_hub >=1.10.0",
+        "packaging >=20.0",
+        "pyyaml >=6",
+        "sigstore >=4,<5",
+        "tomlkit >=0.13.3"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
+    }
+  },
+  "osx_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_osx-arm64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "huggingface_hub",
+        "packaging",
+        "python",
+        "pyyaml",
+        "sigstore",
+        "tomlkit"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
   "outputs_names": {
     "__set__": true,
     "elements": [
@@ -258,56 +1118,87 @@
   },
   "parsing_error": false,
   "platforms": [
-    "linux_64"
+    "linux_64",
+    "linux_aarch64",
+    "osx_64",
+    "osx_arm64",
+    "win_64",
+    "win_arm64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/kernels.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.16.2\"\n\npackage:\n  name: kernels\n  version: ${{ version }}\n\nsource:\n  - url: https://files.pythonhosted.org/packages/source/k/kernels/kernels-${{ version }}.tar.gz\n    sha256: 4cf3be5e133ff5c7f5114410bffd3eee1eb98c6abd71d6ccbeb8307170364d50\n  - url: https://raw.githubusercontent.com/huggingface/kernels/v${{ version }}/LICENSE\n    sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4\n    file_name: LICENSE\n\nbuild:\n  number: 0\n  noarch: python\n  python:\n    entry_points:\n      - kernels=kernels.cli:main\n  script: ${{ PYTHON }} -m pip install . -vv\n\nrequirements:\n  host:\n    - python ${{ python_min }}.*\n    - pip\n    - setuptools\n  run:\n    - python >=${{ python_min }}\n    - huggingface_hub >=1.10.0\n    - kernels-data >=0.16.0\n    - packaging >=20.0\n    - pyyaml >=6\n    - sigstore >=4,<5\n    - tomli >=2.0\n    - tomlkit >=0.13.3\n  extras:\n    benchmark:\n      - matplotlib-base >=3.7.0\n      - numpy >=2.0.2\n      - tabulate >=0.9.0\n      - pytorch\n    torch:\n      - pytorch\n    curated:\n      - nvidia-cutlass-dsl\n      - einops\n      - apache-tvm-ffi >=0.1.9,<0.2.0\n    curated-xpu:\n      - einops\n      - apache-tvm-ffi >=0.1.9,<0.2.0\n\ntests:\n  - python:\n      imports:\n        - kernels\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - \"*\"\n  - script:\n      - kernels --help\n\nabout:\n  homepage: https://github.com/huggingface/kernels\n  repository: https://github.com/huggingface/kernels\n  summary: Download compute kernels from Hugging Face Hub\n  license: Apache-2.0\n  license_file: LICENSE\n\nextra:\n  recipe-maintainers:\n    - baszalmstra\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.17.0\"\n\npackage:\n  name: kernels\n  version: ${{ version }}\n\nsource:\n  - url: https://files.pythonhosted.org/packages/source/k/kernels/kernels-${{ version }}.tar.gz\n    sha256: 28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc\n  - url: https://raw.githubusercontent.com/huggingface/kernels/v${{ version }}/LICENSE\n    sha256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4\n    file_name: LICENSE\n\nbuild:\n  number: 0\n  skip: is_abi3 and not is_python_min\n  script:\n    - ${{ PYTHON }} -m pip install . -vv\n    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n  python:\n    version_independent: ${{ is_abi3 }}\n    entry_points:\n      - kernels = kernels.cli:main\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - maturin >=1,<2\n  host:\n    - if: is_abi3\n      then: python-abi3\n    - python\n    - pip\n    - maturin >=1,<2\n  run:\n    - python\n    - huggingface_hub >=1.10.0\n    - packaging >=20.0\n    - pyyaml >=6\n    - sigstore >=4,<5\n    - tomlkit >=0.13.3\n  extras:\n    benchmark:\n      - matplotlib-base >=3.7.0\n      - numpy >=2.0.2\n      - tabulate >=0.9.0\n      - pytorch\n    torch:\n      - pytorch\n    curated:\n      - nvidia-cutlass-dsl\n      - einops\n      - apache-tvm-ffi >=0.1.9,<0.2.0\n    curated-xpu:\n      - einops\n      - apache-tvm-ffi >=0.1.9,<0.2.0\n\ntests:\n  - python:\n      imports:\n        - kernels\n      pip_check: true\n      python_version:\n        - if: is_abi3\n          then: ${{ python_min }}.*\n        - \"*\"\n  - script:\n      - kernels --help\n  - if: is_abi3\n    then:\n      requirements:\n        run:\n          - abi3audit\n      script:\n        - if: unix\n          then: abi3audit $SP_DIR/kernels/_rust.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n          else: abi3audit %SP_DIR%/kernels/_rust.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n\nabout:\n  homepage: https://github.com/huggingface/kernels\n  repository: https://github.com/huggingface/kernels\n  summary: Download compute kernels from Hugging Face Hub\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n\nextra:\n  recipe-maintainers:\n    - baszalmstra\n",
   "req": {
     "__set__": true,
     "elements": [
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cargo-bundle-licenses",
+      "cross-python_linux-aarch64",
+      "cross-python_osx-64",
+      "cross-python_osx-arm64",
+      "cross-python_win-64",
+      "cross-python_win-arm64",
       "huggingface_hub",
-      "kernels-data",
+      "maturin",
       "packaging",
       "pip",
       "python",
+      "python-abi3",
       "pyyaml",
-      "setuptools",
+      "rust_compiler_stub",
       "sigstore",
-      "tomli",
       "tomlkit"
     ]
   },
   "requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_linux-aarch64",
+        "cross-python_osx-64",
+        "cross-python_osx-arm64",
+        "cross-python_win-64",
+        "cross-python_win-arm64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cross-python",
+        "maturin",
         "pip",
         "python",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cross-python",
         "huggingface_hub",
-        "kernels-data",
         "packaging",
         "python",
         "pyyaml",
         "sigstore",
-        "tomli",
         "tomlkit"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
         "pip"
       ]
     }
@@ -316,39 +1207,383 @@
   "total_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_linux-aarch64",
+        "cross-python_osx-64",
+        "cross-python_osx-arm64",
+        "cross-python_win-64",
+        "cross-python_win-arm64",
+        "maturin >=1,<2",
+        "python",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin >=1,<2",
         "pip",
-        "python 3.11.*",
-        "setuptools"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "huggingface_hub >=1.10.0",
-        "kernels-data >=0.16.0",
         "packaging >=20.0",
-        "python >=3.11",
+        "python",
         "pyyaml >=6",
         "sigstore >=4,<5",
-        "tomli >=2.0",
         "tomlkit >=0.13.3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
         "pip"
       ]
     }
   },
-  "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.16.2.tar.gz",
-  "version": "0.16.2",
+  "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz",
+  "version": "0.17.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/kernels.json"
+  },
+  "win_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/huggingface/kernels",
+      "home": "https://github.com/huggingface/kernels",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Download compute kernels from Hugging Face Hub"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "kernels = kernels.cli:main"
+        ],
+        "version_independent": true
+      },
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "baszalmstra"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_win-64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%/kernels/_rust.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      }
+    ],
+    "package": {
+      "name": "kernels",
+      "version": "0.17.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_win-64",
+        "maturin >=1,<2"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1,<2"
+      ],
+      "run": [
+        "python",
+        "huggingface_hub >=1.10.0",
+        "packaging >=20.0",
+        "pyyaml >=6",
+        "sigstore >=4,<5",
+        "tomlkit >=0.13.3"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
+    }
+  },
+  "win_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_win-64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "huggingface_hub",
+        "packaging",
+        "python",
+        "pyyaml",
+        "sigstore",
+        "tomlkit"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "win_arm64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/huggingface/kernels",
+      "home": "https://github.com/huggingface/kernels",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Download compute kernels from Hugging Face Hub"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "kernels = kernels.cli:main"
+        ],
+        "version_independent": true
+      },
+      "script": [
+        "${{ PYTHON }} -m pip install . -vv",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "baszalmstra"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "kernels = kernels.cli:main"
+            ],
+            "version_independent": true
+          }
+        },
+        "name": "kernels",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses",
+            "python",
+            "cross-python_win-arm64",
+            "maturin >=1,<2"
+          ],
+          "host": [
+            "python-abi3",
+            "python",
+            "pip",
+            "maturin >=1,<2"
+          ],
+          "run": [
+            "python",
+            "huggingface_hub >=1.10.0",
+            "packaging >=20.0",
+            "pyyaml >=6",
+            "sigstore >=4,<5",
+            "tomlkit >=0.13.3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "kernels"
+              ],
+              "python_version": [
+                "3.14.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": "kernels --help"
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%/kernels/_rust.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.17.0"
+      }
+    ],
+    "package": {
+      "name": "kernels",
+      "version": "0.17.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
+        "python",
+        "cross-python_win-arm64",
+        "maturin >=1,<2"
+      ],
+      "host": [
+        "python-abi3",
+        "python",
+        "pip",
+        "maturin >=1,<2"
+      ],
+      "run": [
+        "python",
+        "huggingface_hub >=1.10.0",
+        "packaging >=20.0",
+        "pyyaml >=6",
+        "sigstore >=4,<5",
+        "tomlkit >=0.13.3"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "28cc712bd7f76165a67364ab1171b6896996355d57f3ec9d1c40ea2ead770bfc",
+      "url": "https://files.pythonhosted.org/packages/source/k/kernels/kernels-0.17.0.tar.gz"
+    }
+  },
+  "win_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cross-python_win-arm64",
+        "maturin",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "huggingface_hub",
+        "packaging",
+        "python",
+        "pyyaml",
+        "sigstore",
+        "tomlkit"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
   }
 }
