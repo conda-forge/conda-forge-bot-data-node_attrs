@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "channel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npython_min:\n- '3.11'\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\n- 3.12.* *_cpython\n- 3.13.* *_cp313\n- 3.14.* *_cp314\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "conda_build": {
@@ -12,10 +12,13 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "d79840242080813136c546b94c68115b13d24964",
-  "feedstock_hash_ts": 1789769792,
+  "feedstock_hash": "caafb1c1dec740aea531eb3178a380a34eef84b2",
+  "feedstock_hash_ts": 1797222777,
   "feedstock_name": "csp-gateway",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -28,7 +31,6 @@
       "summary": "Application framework built on CSP"
     },
     "build": {
-      "noarch": "python",
       "number": "0",
       "python": {
         "entry_points": [
@@ -38,7 +40,11 @@
           "csp_gateway_start = csp_gateway.server.cli:main"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "export PYO3_PYTHON=\"$PYTHON\"",
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -51,7 +57,6 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python",
           "python": {
             "entry_points": [
               "cspgateway-start = csp_gateway.server.cli:main",
@@ -63,17 +68,21 @@
         },
         "name": "csp-gateway",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.11.*",
+            "python",
             "pip",
             "hatchling",
-            "hatch-js",
-            "hatch-multi",
-            "pnpm"
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
           ],
           "run": [
-            "python >=3.11",
+            "python",
             "atomic-counter >=0.1.3",
             "ccflow >=0.8.0,<1",
             "colorlog",
@@ -81,23 +90,27 @@
             "deprecation",
             "duckdb >=1.4.1,<2",
             "fastapi >=0.110",
+            "httptools",
             "fsspec",
             "httpx2",
             "hydra-core",
             "janus",
+            "lerna",
+            "meteorjson",
             "omegaconf",
             "orjson",
-            "perspective >=5.2,<6",
+            "perspective >=5.12,<5.13",
             "psutil",
             "pyarrow",
             "pydantic >=2,<3",
-            "spaday >=0.9.0",
+            "spaday >=0.13.0,<1",
             "spaday-dagre >=0.2.3",
-            "spaday-perspective >=0.7.0",
-            "spaday-regular-layout >=0.2.6",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
             "spaday-trees >=0.2.3",
             "spaday-webawesome >=0.4.0",
-            "uvicorn >=0.28.1,<0.41",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
             "uvloop",
             "websockets",
             "jsonref",
@@ -111,24 +124,16 @@
               "imports": [
                 "csp_gateway",
                 "csp_gateway.server",
-                "csp_gateway.client"
-              ],
-              "python_version": [
-                "3.11.*",
-                "*"
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
               ]
             }
           },
           {
-            "requirements": {
-              "run": [
-                "python <3.14"
-              ]
-            },
             "script": "csp-gateway-start --help"
           }
         ],
-        "version": "3.0.0"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -141,9 +146,7 @@
             "python 3.11.*",
             "pip",
             "hatchling",
-            "hatch-js",
-            "hatch-multi",
-            "pnpm"
+            "hatch-multi >=1"
           ],
           "run": [
             "python >=3.11",
@@ -169,24 +172,266 @@
             }
           }
         ],
-        "version": "3.0.0"
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "csp-gateway",
-      "version": "3.0.0"
+      "version": "3.1.0"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
       "host": [
-        "python 3.11.*",
+        "python",
         "pip",
         "hatchling",
-        "hatch-js",
-        "hatch-multi",
-        "pnpm"
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1"
       ],
       "run": [
-        "python >=3.11",
+        "python",
         "atomic-counter >=0.1.3",
         "ccflow >=0.8.0,<1",
         "colorlog",
@@ -194,23 +439,27 @@
         "deprecation",
         "duckdb >=1.4.1,<2",
         "fastapi >=0.110",
+        "httptools",
         "fsspec",
         "httpx2",
         "hydra-core",
         "janus",
+        "lerna",
+        "meteorjson",
         "omegaconf",
         "orjson",
-        "perspective >=5.2,<6",
+        "perspective >=5.12,<5.13",
         "psutil",
         "pyarrow",
         "pydantic >=2,<3",
-        "spaday >=0.9.0",
+        "spaday >=0.13.0,<1",
         "spaday-dagre >=0.2.3",
-        "spaday-perspective >=0.7.0",
-        "spaday-regular-layout >=0.2.6",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
         "spaday-trees >=0.2.3",
         "spaday-webawesome >=0.4.0",
-        "uvicorn >=0.28.1,<0.41",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
         "uvloop",
         "websockets",
         "jsonref",
@@ -220,23 +469,27 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "a616e5e8b162f7a84dbb04fefec05364c969c8a19b05a388840c17b0dad976a8",
-      "url": "https://files.pythonhosted.org/packages/6e/f9/83ad406986dc428bd4ced8c2a4768f50154876749a79c1f95c86a28f9c7c/csp_gateway-3.0.0.tar.gz"
+      "sha256": "2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7",
+      "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz"
     }
   },
   "linux_64_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-js",
         "hatch-multi",
+        "hatch-rs",
         "hatchling",
         "pip",
-        "pnpm",
         "python"
       ]
     },
@@ -251,10 +504,13 @@
         "duckdb",
         "fastapi",
         "fsspec",
+        "httptools",
         "httpx2",
         "hydra-core",
         "janus",
         "jsonref",
+        "lerna",
+        "meteorjson",
         "nest-asyncio",
         "omegaconf",
         "orjson",
@@ -270,6 +526,7 @@
         "spaday-regular-layout",
         "spaday-trees",
         "spaday-webawesome",
+        "transports",
         "uvicorn",
         "uvloop",
         "websockets"
@@ -278,8 +535,7 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip",
-        "python"
+        "pip"
       ]
     }
   },
@@ -293,7 +549,6 @@
       "summary": "Application framework built on CSP"
     },
     "build": {
-      "noarch": "python",
       "number": "0",
       "python": {
         "entry_points": [
@@ -303,7 +558,12 @@
           "csp_gateway_start = csp_gateway.server.cli:main"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "export PYO3_PYTHON=\"$PYTHON\"",
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "set \"PYO3_PYTHON=%PYTHON%\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -316,7 +576,6 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python",
           "python": {
             "entry_points": [
               "cspgateway-start = csp_gateway.server.cli:main",
@@ -328,17 +587,21 @@
         },
         "name": "csp-gateway",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.11.*",
+            "python",
             "pip",
             "hatchling",
-            "hatch-js",
-            "hatch-multi",
-            "pnpm"
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
           ],
           "run": [
-            "python >=3.11",
+            "python",
             "atomic-counter >=0.1.3",
             "ccflow >=0.8.0,<1",
             "colorlog",
@@ -346,23 +609,27 @@
             "deprecation",
             "duckdb >=1.4.1,<2",
             "fastapi >=0.110",
+            "httptools",
             "fsspec",
             "httpx2",
             "hydra-core",
             "janus",
+            "lerna",
+            "meteorjson",
             "omegaconf",
             "orjson",
-            "perspective >=5.2,<6",
+            "perspective >=5.12,<5.13",
             "psutil",
             "pyarrow",
             "pydantic >=2,<3",
-            "spaday >=0.9.0",
+            "spaday >=0.13.0,<1",
             "spaday-dagre >=0.2.3",
-            "spaday-perspective >=0.7.0",
-            "spaday-regular-layout >=0.2.6",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
             "spaday-trees >=0.2.3",
             "spaday-webawesome >=0.4.0",
-            "uvicorn >=0.28.1,<0.41",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
             "uvloop",
             "websockets",
             "jsonref",
@@ -376,24 +643,16 @@
               "imports": [
                 "csp_gateway",
                 "csp_gateway.server",
-                "csp_gateway.client"
-              ],
-              "python_version": [
-                "3.11.*",
-                "*"
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
               ]
             }
           },
           {
-            "requirements": {
-              "run": [
-                "python <3.14"
-              ]
-            },
             "script": "csp-gateway-start --help"
           }
         ],
-        "version": "3.0.0"
+        "version": "3.1.0"
       },
       {
         "build": {
@@ -406,9 +665,7 @@
             "python 3.11.*",
             "pip",
             "hatchling",
-            "hatch-js",
-            "hatch-multi",
-            "pnpm"
+            "hatch-multi >=1"
           ],
           "run": [
             "python >=3.11",
@@ -434,24 +691,1681 @@
             }
           }
         ],
-        "version": "3.0.0"
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
       }
     ],
     "package": {
       "name": "csp-gateway",
-      "version": "3.0.0"
+      "version": "3.1.0"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
       "host": [
-        "python 3.11.*",
+        "python",
         "pip",
         "hatchling",
-        "hatch-js",
-        "hatch-multi",
-        "pnpm"
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1"
       ],
       "run": [
-        "python >=3.11",
+        "python",
         "atomic-counter >=0.1.3",
         "ccflow >=0.8.0,<1",
         "colorlog",
@@ -459,23 +2373,27 @@
         "deprecation",
         "duckdb >=1.4.1,<2",
         "fastapi >=0.110",
+        "httptools",
         "fsspec",
         "httpx2",
         "hydra-core",
         "janus",
+        "lerna",
+        "meteorjson",
         "omegaconf",
         "orjson",
-        "perspective >=5.2,<6",
+        "perspective >=5.12,<5.13",
         "psutil",
         "pyarrow",
         "pydantic >=2,<3",
-        "spaday >=0.9.0",
+        "spaday >=0.13.0,<1",
         "spaday-dagre >=0.2.3",
-        "spaday-perspective >=0.7.0",
-        "spaday-regular-layout >=0.2.6",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
         "spaday-trees >=0.2.3",
         "spaday-webawesome >=0.4.0",
-        "uvicorn >=0.28.1,<0.41",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
         "uvloop",
         "websockets",
         "jsonref",
@@ -485,79 +2403,597 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "a616e5e8b162f7a84dbb04fefec05364c969c8a19b05a388840c17b0dad976a8",
-      "url": "https://files.pythonhosted.org/packages/6e/f9/83ad406986dc428bd4ced8c2a4768f50154876749a79c1f95c86a28f9c7c/csp_gateway-3.0.0.tar.gz"
+      "sha256": "2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7",
+      "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz"
     }
   },
   "name": "csp-gateway",
-  "outputs_names": {
-    "__set__": true,
-    "elements": [
-      "csp-gateway",
-      "csp-gateway-client"
-    ]
+  "osx_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/point72/csp-gateway",
+      "home": "https://github.com/point72/csp-gateway",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Application framework built on CSP"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "cspgateway-start = csp_gateway.server.cli:main",
+          "cspgateway_start = csp_gateway.server.cli:main",
+          "csp-gateway-start = csp_gateway.server.cli:main",
+          "csp_gateway_start = csp_gateway.server.cli:main"
+        ]
+      },
+      "script": [
+        "export PYO3_PYTHON=\"$PYTHON\"",
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "arhamchopra",
+        "hintse",
+        "ptomecek",
+        "timkpaine"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      }
+    ],
+    "package": {
+      "name": "csp-gateway",
+      "version": "3.1.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python",
+        "pip",
+        "hatchling",
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1"
+      ],
+      "run": [
+        "python",
+        "atomic-counter >=0.1.3",
+        "ccflow >=0.8.0,<1",
+        "colorlog",
+        "csp >=0.14.0,<1",
+        "deprecation",
+        "duckdb >=1.4.1,<2",
+        "fastapi >=0.110",
+        "httptools",
+        "fsspec",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "lerna",
+        "meteorjson",
+        "omegaconf",
+        "orjson",
+        "perspective >=5.12,<5.13",
+        "psutil",
+        "pyarrow",
+        "pydantic >=2,<3",
+        "spaday >=0.13.0,<1",
+        "spaday-dagre >=0.2.3",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
+        "spaday-trees >=0.2.3",
+        "spaday-webawesome >=0.4.0",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
+        "uvloop",
+        "websockets",
+        "jsonref",
+        "nest-asyncio",
+        "packaging"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7",
+      "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz"
+    }
   },
-  "parsing_error": false,
-  "platforms": [
-    "linux_64"
-  ],
-  "pr_info": {
-    "__lazy_json__": "pr_info/csp-gateway.json"
-  },
-  "raw_meta_yaml": "context:\n  name: csp-gateway\n  version: \"3.0.0\"\n\nrecipe:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/6e/f9/83ad406986dc428bd4ced8c2a4768f50154876749a79c1f95c86a28f9c7c/csp_gateway-${{ version }}.tar.gz\n  sha256: a616e5e8b162f7a84dbb04fefec05364c969c8a19b05a388840c17b0dad976a8\n\nbuild:\n  number: 0\n\noutputs:\n  - package:\n      name: ${{ name|lower }}\n    build:\n      noarch: python\n      script: python -m pip install . -vv --no-deps --no-build-isolation\n      python:\n        entry_points:\n          - cspgateway-start = csp_gateway.server.cli:main\n          - cspgateway_start = csp_gateway.server.cli:main\n          - csp-gateway-start = csp_gateway.server.cli:main\n          - csp_gateway_start = csp_gateway.server.cli:main\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n        - pip\n        - hatchling\n        - hatch-js\n        - hatch-multi\n        - pnpm\n      run:\n        - python >=${{ python_min }}\n        - atomic-counter >=0.1.3\n        - ccflow >=0.8.0,<1\n        - colorlog\n        - csp >=0.14.0,<1\n        - deprecation\n        - duckdb >=1.4.1,<2\n        - fastapi >=0.110\n        - fsspec\n        - httpx2\n        - hydra-core\n        - janus\n        - omegaconf\n        - orjson\n        - perspective >=5.2,<6\n        - psutil\n        - pyarrow\n        - pydantic >=2,<3\n        - spaday >=0.9.0\n        - spaday-dagre >=0.2.3\n        - spaday-perspective >=0.7.0\n        - spaday-regular-layout >=0.2.6\n        - spaday-trees >=0.2.3\n        - spaday-webawesome >=0.4.0\n        - uvicorn >=0.28.1,<0.41\n        - uvloop\n        - websockets\n        # Client\n        - httpx2\n        - jsonref\n        - nest-asyncio\n        - packaging\n        - pydantic >=2,<3\n    tests:\n      - python:\n          imports:\n            - csp_gateway\n            - csp_gateway.server\n            - csp_gateway.client\n          pip_check: true\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\" # hydra needs 3.14 support\n      - script:\n          - csp-gateway-start --help\n        requirements:\n          run:\n            - python <3.14 # hydra needs 3.14 support\n  - package:\n      name: ${{ name|lower }}-client\n    build:\n      noarch: python\n      script: python -m pip install . -vv --no-deps --no-build-isolation\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n        - pip\n        - hatchling\n        - hatch-js\n        - hatch-multi\n        - pnpm\n      run:\n        - python >=${{ python_min }}\n        - httpx2\n        - jsonref\n        - nest-asyncio\n        - packaging\n        - pydantic >=2,<3\n    tests:\n      - python:\n          imports:\n            - csp_gateway\n            - csp_gateway.client\n          pip_check: false\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\"\n\nabout:\n  license: Apache-2.0\n  license_file: LICENSE\n  summary: Application framework built on CSP\n  homepage: https://github.com/point72/csp-gateway\n  repository: https://github.com/point72/csp-gateway\n\nextra:\n  recipe-maintainers:\n    - arhamchopra\n    - hintse\n    - ptomecek\n    - timkpaine\n",
-  "req": {
-    "__set__": true,
-    "elements": [
-      "atomic-counter",
-      "ccflow",
-      "colorlog",
-      "csp",
-      "deprecation",
-      "duckdb",
-      "fastapi",
-      "fsspec",
-      "hatch-js",
-      "hatch-multi",
-      "hatchling",
-      "httpx2",
-      "hydra-core",
-      "janus",
-      "jsonref",
-      "nest-asyncio",
-      "omegaconf",
-      "orjson",
-      "packaging",
-      "perspective",
-      "pip",
-      "pnpm",
-      "psutil",
-      "pyarrow",
-      "pydantic",
-      "python",
-      "spaday",
-      "spaday-dagre",
-      "spaday-perspective",
-      "spaday-regular-layout",
-      "spaday-trees",
-      "spaday-webawesome",
-      "uvicorn",
-      "uvloop",
-      "websockets"
-    ]
-  },
-  "requirements": {
+  "osx_64_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-js",
         "hatch-multi",
+        "hatch-rs",
         "hatchling",
         "pip",
-        "pnpm",
         "python"
       ]
     },
@@ -572,10 +3008,13 @@
         "duckdb",
         "fastapi",
         "fsspec",
+        "httptools",
         "httpx2",
         "hydra-core",
         "janus",
         "jsonref",
+        "lerna",
+        "meteorjson",
         "nest-asyncio",
         "omegaconf",
         "orjson",
@@ -591,6 +3030,7 @@
         "spaday-regular-layout",
         "spaday-trees",
         "spaday-webawesome",
+        "transports",
         "uvicorn",
         "uvloop",
         "websockets"
@@ -599,8 +3039,777 @@
     "test": {
       "__set__": true,
       "elements": [
+        "pip"
+      ]
+    }
+  },
+  "osx_arm64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/point72/csp-gateway",
+      "home": "https://github.com/point72/csp-gateway",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Application framework built on CSP"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "cspgateway-start = csp_gateway.server.cli:main",
+          "cspgateway_start = csp_gateway.server.cli:main",
+          "csp-gateway-start = csp_gateway.server.cli:main",
+          "csp_gateway_start = csp_gateway.server.cli:main"
+        ]
+      },
+      "script": [
+        "export PYO3_PYTHON=\"$PYTHON\"",
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "arhamchopra",
+        "hintse",
+        "ptomecek",
+        "timkpaine"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "uvloop",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      }
+    ],
+    "package": {
+      "name": "csp-gateway",
+      "version": "3.1.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python",
+        "pip",
+        "hatchling",
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1"
+      ],
+      "run": [
+        "python",
+        "atomic-counter >=0.1.3",
+        "ccflow >=0.8.0,<1",
+        "colorlog",
+        "csp >=0.14.0,<1",
+        "deprecation",
+        "duckdb >=1.4.1,<2",
+        "fastapi >=0.110",
+        "httptools",
+        "fsspec",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "lerna",
+        "meteorjson",
+        "omegaconf",
+        "orjson",
+        "perspective >=5.12,<5.13",
+        "psutil",
+        "pyarrow",
+        "pydantic >=2,<3",
+        "spaday >=0.13.0,<1",
+        "spaday-dagre >=0.2.3",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
+        "spaday-trees >=0.2.3",
+        "spaday-webawesome >=0.4.0",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
+        "uvloop",
+        "websockets",
+        "jsonref",
+        "nest-asyncio",
+        "packaging"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7",
+      "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz"
+    }
+  },
+  "osx_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "hatch-multi",
+        "hatch-rs",
+        "hatchling",
         "pip",
         "python"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "atomic-counter",
+        "ccflow",
+        "colorlog",
+        "csp",
+        "deprecation",
+        "duckdb",
+        "fastapi",
+        "fsspec",
+        "httptools",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "jsonref",
+        "lerna",
+        "meteorjson",
+        "nest-asyncio",
+        "omegaconf",
+        "orjson",
+        "packaging",
+        "perspective",
+        "psutil",
+        "pyarrow",
+        "pydantic",
+        "python",
+        "spaday",
+        "spaday-dagre",
+        "spaday-perspective",
+        "spaday-regular-layout",
+        "spaday-trees",
+        "spaday-webawesome",
+        "transports",
+        "uvicorn",
+        "uvloop",
+        "websockets"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "pip"
+      ]
+    }
+  },
+  "outputs_names": {
+    "__set__": true,
+    "elements": [
+      "csp-gateway",
+      "csp-gateway-client"
+    ]
+  },
+  "parsing_error": false,
+  "platforms": [
+    "linux_64",
+    "osx_64",
+    "osx_arm64",
+    "win_64"
+  ],
+  "pr_info": {
+    "__lazy_json__": "pr_info/csp-gateway.json"
+  },
+  "raw_meta_yaml": "context:\n  name: csp-gateway\n  version: \"3.1.0\"\n\nrecipe:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-${{ version }}.tar.gz\n  sha256: 2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7\n\nbuild:\n  number: 0\n\noutputs:\n  - package:\n      name: ${{ name|lower }}\n    build:\n      skip:\n        - match(python, \"<3.11\")\n      script:\n        - if: win\n          then: set \"PYO3_PYTHON=%PYTHON%\"\n          else: export PYO3_PYTHON=\"$PYTHON\"\n        - python -m pip install . -vv --no-deps --no-build-isolation\n        - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n      python:\n        entry_points:\n          - cspgateway-start = csp_gateway.server.cli:main\n          - cspgateway_start = csp_gateway.server.cli:main\n          - csp-gateway-start = csp_gateway.server.cli:main\n          - csp_gateway_start = csp_gateway.server.cli:main\n    requirements:\n      build:\n        - ${{ compiler(\"c\") }}\n        - ${{ stdlib(\"c\") }}\n        - ${{ compiler(\"rust\") }}\n        - cargo-bundle-licenses\n      host:\n        - python\n        - pip\n        - hatchling\n        - hatch-multi >=1\n        - hatch-rs >=0.6.1\n      run:\n        - python\n        - atomic-counter >=0.1.3\n        - ccflow >=0.8.0,<1\n        - colorlog\n        - csp >=0.14.0,<1\n        - deprecation\n        - duckdb >=1.4.1,<2\n        - fastapi >=0.110\n        - httptools\n        - fsspec\n        - httpx2\n        - hydra-core\n        - janus\n        - lerna\n        - meteorjson\n        - omegaconf\n        - orjson\n        - perspective >=5.12,<5.13\n        - psutil\n        - pyarrow\n        - pydantic >=2,<3\n        - spaday >=0.13.0,<1\n        - spaday-dagre >=0.2.3\n        - spaday-perspective ==0.11.0\n        - spaday-regular-layout >=0.3.3\n        - spaday-trees >=0.2.3\n        - spaday-webawesome >=0.4.0\n        - transports >=0.12\n        - uvicorn >=0.28.1,<0.56\n        - if: not win\n          then: uvloop\n        - websockets\n        # Client\n        - jsonref\n        - nest-asyncio\n        - packaging\n    tests:\n      - python:\n          imports:\n            - csp_gateway\n            - csp_gateway.server\n            - csp_gateway.client\n            - csp_gateway.csp_gateway\n          pip_check: true\n      - if: match(python, \"<3.14\")\n        then:\n          script:\n            - csp-gateway-start --help\n    about:\n      license_file:\n        - LICENSE\n        - THIRDPARTY.yml\n\n  - package:\n      name: ${{ name|lower }}-client\n    build:\n      noarch: python\n      script:\n        # The client uses the Python implementation without the Rust extension.\n        env:\n          HATCH_BUILD_NO_HOOKS: \"true\"\n        content:\n          - python -m pip install . -vv --no-deps --no-build-isolation\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n        - pip\n        - hatchling\n        - hatch-multi >=1\n      run:\n        - python >=${{ python_min }}\n        - httpx2\n        - jsonref\n        - nest-asyncio\n        - packaging\n        - pydantic >=2,<3\n    tests:\n      - python:\n          imports:\n            - csp_gateway\n            - csp_gateway.client\n          pip_check: false\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\"\n\nabout:\n  license: Apache-2.0\n  license_file: LICENSE\n  summary: Application framework built on CSP\n  homepage: https://github.com/point72/csp-gateway\n  repository: https://github.com/point72/csp-gateway\n\nextra:\n  recipe-maintainers:\n    - arhamchopra\n    - hintse\n    - ptomecek\n    - timkpaine\n",
+  "req": {
+    "__set__": true,
+    "elements": [
+      "atomic-counter",
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cargo-bundle-licenses",
+      "ccflow",
+      "colorlog",
+      "csp",
+      "deprecation",
+      "duckdb",
+      "fastapi",
+      "fsspec",
+      "hatch-multi",
+      "hatch-rs",
+      "hatchling",
+      "httptools",
+      "httpx2",
+      "hydra-core",
+      "janus",
+      "jsonref",
+      "lerna",
+      "meteorjson",
+      "nest-asyncio",
+      "omegaconf",
+      "orjson",
+      "packaging",
+      "perspective",
+      "pip",
+      "psutil",
+      "pyarrow",
+      "pydantic",
+      "python",
+      "rust_compiler_stub",
+      "spaday",
+      "spaday-dagre",
+      "spaday-perspective",
+      "spaday-regular-layout",
+      "spaday-trees",
+      "spaday-webawesome",
+      "transports",
+      "uvicorn",
+      "uvloop",
+      "websockets"
+    ]
+  },
+  "requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "hatch-multi",
+        "hatch-rs",
+        "hatchling",
+        "pip",
+        "python"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "atomic-counter",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "ccflow",
+        "colorlog",
+        "csp",
+        "deprecation",
+        "duckdb",
+        "fastapi",
+        "fsspec",
+        "httptools",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "jsonref",
+        "lerna",
+        "meteorjson",
+        "nest-asyncio",
+        "omegaconf",
+        "orjson",
+        "packaging",
+        "perspective",
+        "psutil",
+        "pyarrow",
+        "pydantic",
+        "python",
+        "spaday",
+        "spaday-dagre",
+        "spaday-perspective",
+        "spaday-regular-layout",
+        "spaday-trees",
+        "spaday-webawesome",
+        "transports",
+        "uvicorn",
+        "uvloop",
+        "websockets"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "pip"
       ]
     }
   },
@@ -608,16 +3817,21 @@
   "total_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-js",
-        "hatch-multi",
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1",
         "hatchling",
         "pip",
-        "pnpm",
+        "python",
         "python 3.11.*"
       ]
     },
@@ -632,26 +3846,31 @@
         "duckdb >=1.4.1,<2",
         "fastapi >=0.110",
         "fsspec",
+        "httptools",
         "httpx2",
         "hydra-core",
         "janus",
         "jsonref",
+        "lerna",
+        "meteorjson",
         "nest-asyncio",
         "omegaconf",
         "orjson",
         "packaging",
-        "perspective >=5.2,<6",
+        "perspective >=5.12,<5.13",
         "psutil",
         "pyarrow",
         "pydantic >=2,<3",
+        "python",
         "python >=3.11",
-        "spaday >=0.9.0",
+        "spaday >=0.13.0,<1",
         "spaday-dagre >=0.2.3",
-        "spaday-perspective >=0.7.0",
-        "spaday-regular-layout >=0.2.6",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
         "spaday-trees >=0.2.3",
         "spaday-webawesome >=0.4.0",
-        "uvicorn >=0.28.1,<0.41",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
         "uvloop",
         "websockets"
       ]
@@ -659,14 +3878,642 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip",
-        "python <3.14"
+        "pip"
       ]
     }
   },
-  "url": "https://files.pythonhosted.org/packages/6e/f9/83ad406986dc428bd4ced8c2a4768f50154876749a79c1f95c86a28f9c7c/csp_gateway-3.0.0.tar.gz",
-  "version": "3.0.0",
+  "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz",
+  "version": "3.1.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/csp-gateway.json"
+  },
+  "win_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/point72/csp-gateway",
+      "home": "https://github.com/point72/csp-gateway",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "Application framework built on CSP"
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "entry_points": [
+          "cspgateway-start = csp_gateway.server.cli:main",
+          "cspgateway_start = csp_gateway.server.cli:main",
+          "csp-gateway-start = csp_gateway.server.cli:main",
+          "csp_gateway_start = csp_gateway.server.cli:main"
+        ]
+      },
+      "script": [
+        "set \"PYO3_PYTHON=%PYTHON%\"",
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "arhamchopra",
+        "hintse",
+        "ptomecek",
+        "timkpaine"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          },
+          {
+            "script": "csp-gateway-start --help"
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "python": {
+            "entry_points": [
+              "cspgateway-start = csp_gateway.server.cli:main",
+              "cspgateway_start = csp_gateway.server.cli:main",
+              "csp-gateway-start = csp_gateway.server.cli:main",
+              "csp_gateway_start = csp_gateway.server.cli:main"
+            ]
+          }
+        },
+        "name": "csp-gateway",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1",
+            "hatch-rs >=0.6.1"
+          ],
+          "run": [
+            "python",
+            "atomic-counter >=0.1.3",
+            "ccflow >=0.8.0,<1",
+            "colorlog",
+            "csp >=0.14.0,<1",
+            "deprecation",
+            "duckdb >=1.4.1,<2",
+            "fastapi >=0.110",
+            "httptools",
+            "fsspec",
+            "httpx2",
+            "hydra-core",
+            "janus",
+            "lerna",
+            "meteorjson",
+            "omegaconf",
+            "orjson",
+            "perspective >=5.12,<5.13",
+            "psutil",
+            "pyarrow",
+            "pydantic >=2,<3",
+            "spaday >=0.13.0,<1",
+            "spaday-dagre >=0.2.3",
+            "spaday-perspective ==0.11.0",
+            "spaday-regular-layout >=0.3.3",
+            "spaday-trees >=0.2.3",
+            "spaday-webawesome >=0.4.0",
+            "transports >=0.12",
+            "uvicorn >=0.28.1,<0.56",
+            "websockets",
+            "jsonref",
+            "nest-asyncio",
+            "packaging"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.server",
+                "csp_gateway.client",
+                "csp_gateway.csp_gateway"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      },
+      {
+        "build": {
+          "noarch": "python"
+        },
+        "name": "csp-gateway-client",
+        "requirements": {
+          "build": [],
+          "host": [
+            "python 3.11.*",
+            "pip",
+            "hatchling",
+            "hatch-multi >=1"
+          ],
+          "run": [
+            "python >=3.11",
+            "httpx2",
+            "jsonref",
+            "nest-asyncio",
+            "packaging",
+            "pydantic >=2,<3"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "csp_gateway",
+                "csp_gateway.client"
+              ],
+              "pip_check": false,
+              "python_version": [
+                "3.11.*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "version": "3.1.0"
+      }
+    ],
+    "package": {
+      "name": "csp-gateway",
+      "version": "3.1.0"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python",
+        "pip",
+        "hatchling",
+        "hatch-multi >=1",
+        "hatch-rs >=0.6.1"
+      ],
+      "run": [
+        "python",
+        "atomic-counter >=0.1.3",
+        "ccflow >=0.8.0,<1",
+        "colorlog",
+        "csp >=0.14.0,<1",
+        "deprecation",
+        "duckdb >=1.4.1,<2",
+        "fastapi >=0.110",
+        "httptools",
+        "fsspec",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "lerna",
+        "meteorjson",
+        "omegaconf",
+        "orjson",
+        "perspective >=5.12,<5.13",
+        "psutil",
+        "pyarrow",
+        "pydantic >=2,<3",
+        "spaday >=0.13.0,<1",
+        "spaday-dagre >=0.2.3",
+        "spaday-perspective ==0.11.0",
+        "spaday-regular-layout >=0.3.3",
+        "spaday-trees >=0.2.3",
+        "spaday-webawesome >=0.4.0",
+        "transports >=0.12",
+        "uvicorn >=0.28.1,<0.56",
+        "websockets",
+        "jsonref",
+        "nest-asyncio",
+        "packaging"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "2c848f4517f9912fe459bdd54c399d0a03a995fb236ce5ba7274e927718c19c7",
+      "url": "https://files.pythonhosted.org/packages/14/5c/386d716b701ac9ec2c5f323be0594c7848d067bca3ec2ba55f89cc62fd4e/csp_gateway-3.1.0.tar.gz"
+    }
+  },
+  "win_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "hatch-multi",
+        "hatch-rs",
+        "hatchling",
+        "pip",
+        "python"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "atomic-counter",
+        "ccflow",
+        "colorlog",
+        "csp",
+        "deprecation",
+        "duckdb",
+        "fastapi",
+        "fsspec",
+        "httptools",
+        "httpx2",
+        "hydra-core",
+        "janus",
+        "jsonref",
+        "lerna",
+        "meteorjson",
+        "nest-asyncio",
+        "omegaconf",
+        "orjson",
+        "packaging",
+        "perspective",
+        "psutil",
+        "pyarrow",
+        "pydantic",
+        "python",
+        "spaday",
+        "spaday-dagre",
+        "spaday-perspective",
+        "spaday-regular-layout",
+        "spaday-trees",
+        "spaday-webawesome",
+        "transports",
+        "uvicorn",
+        "websockets"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "pip"
+      ]
+    }
   }
 }
