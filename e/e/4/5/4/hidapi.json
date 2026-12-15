@@ -13,6 +13,9 @@
     }
   },
   "conda-forge.yml": {
+    "build_platform": {
+      "linux_riscv64": "linux_64"
+    },
     "conda_build": {
       "pkg_format": "2"
     },
@@ -24,10 +27,11 @@
     "provider": {
       "linux_aarch64": "default",
       "osx_arm64": "default"
-    }
+    },
+    "test": "native_and_emulated"
   },
-  "feedstock_hash": "6940a998fe0c718e15ff2dd9daf0dfddae877797",
-  "feedstock_hash_ts": 1796078972,
+  "feedstock_hash": "a9d4c1c0b0a31f051d17d5eae2e9aa16f926378c",
+  "feedstock_hash_ts": 1797292987,
   "feedstock_name": "hidapi",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -43,7 +47,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
@@ -62,7 +66,10 @@
       "build": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkgconf"
+        "pkgconf",
+        "python",
+        "cross-python_linux-riscv64",
+        "cython"
       ],
       "host": [
         "cython",
@@ -101,7 +108,10 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkgconf"
+        "cross-python_linux-riscv64",
+        "cython",
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -142,7 +152,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
@@ -241,7 +251,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
@@ -260,7 +270,10 @@
       "build": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkgconf"
+        "pkgconf",
+        "python",
+        "cross-python_linux-riscv64",
+        "cython"
       ],
       "host": [
         "cython",
@@ -307,7 +320,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
@@ -404,7 +417,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
@@ -505,12 +518,13 @@
   "pr_info": {
     "__lazy_json__": "pr_info/hidapi.json"
   },
-  "raw_meta_yaml": "{% set name = \"hidapi\" %}\n{% set version = \"0.15.0\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/hidapi-{{ version }}.tar.gz\n  sha256: ecbc265cbe8b7b88755f421e0ba25f084091ec550c2b90ff9e8ddd4fcd540311\n\nbuild:\n  script:\n    - cythonize hid.pyx\n    - {{ PYTHON }} -m pip install . -vv\n  number: 2\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ stdlib('c') }}\n    - pkgconf\n  host:\n    - cython\n    - libudev  # [linux]\n    - libusb\n    - pip\n    - python\n    - setuptools\n  run:\n    - python\n    - setuptools >=19.0\n\ntest:\n  imports:\n    - hid\n    #\u00a0- hidraw  # [linux]\n  commands:\n    - pip list\n    - pip check\n  requires:\n    - pip\n\nabout:\n  home: https://github.com/trezor/cython-hidapi\n  summary: A Cython interface to the hidapi from https://github.com/libusb/hidapi\n  license: LicenseRef-cython-hidapi OR GPL-3.0-only OR BSD-3-Clause\n  license_file:\n    - LICENSE-orig.txt\n    - LICENSE-bsd.txt\n    - LICENSE-gpl3.txt\n    - libusb_hidapi_licenses.txt\n\nextra:\n  recipe-maintainers:\n    - traversaro\n",
+  "raw_meta_yaml": "{% set name = \"hidapi\" %}\n{% set version = \"0.15.0\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/{{ name[0] }}/{{ name }}/hidapi-{{ version }}.tar.gz\n  sha256: ecbc265cbe8b7b88755f421e0ba25f084091ec550c2b90ff9e8ddd4fcd540311\n\nbuild:\n  script:\n    - cythonize hid.pyx\n    - {{ PYTHON }} -m pip install . -vv\n  number: 3\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - cython                                 # [build_platform != target_platform]\n    - {{ compiler('c') }}\n    - {{ stdlib('c') }}\n    - pkgconf\n  host:\n    - cython\n    - libudev  # [linux]\n    - libusb\n    - pip\n    - python\n    - setuptools\n  run:\n    - python\n    - setuptools >=19.0\n\ntest:\n  imports:\n    - hid\n    #\u00a0- hidraw  # [linux]\n  commands:\n    - pip list\n    - pip check\n  requires:\n    - pip\n\nabout:\n  home: https://github.com/trezor/cython-hidapi\n  summary: A Cython interface to the hidapi from https://github.com/libusb/hidapi\n  license: LicenseRef-cython-hidapi OR GPL-3.0-only OR BSD-3-Clause\n  license_file:\n    - LICENSE-orig.txt\n    - LICENSE-bsd.txt\n    - LICENSE-gpl3.txt\n    - libusb_hidapi_licenses.txt\n\nextra:\n  recipe-maintainers:\n    - traversaro\n",
   "req": {
     "__set__": true,
     "elements": [
       "c_compiler_stub",
       "c_stdlib_stub",
+      "cross-python_linux-riscv64",
       "cython",
       "libudev",
       "libusb",
@@ -526,7 +540,10 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkgconf"
+        "cross-python_linux-riscv64",
+        "cython",
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -565,7 +582,10 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkgconf"
+        "cross-python_linux-riscv64",
+        "cython",
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -611,7 +631,7 @@
       "summary": "A Cython interface to the hidapi from https://github.com/libusb/hidapi"
     },
     "build": {
-      "number": "2",
+      "number": "3",
       "script": [
         "cythonize hid.pyx",
         "PYTHON -m pip install . -vv"
