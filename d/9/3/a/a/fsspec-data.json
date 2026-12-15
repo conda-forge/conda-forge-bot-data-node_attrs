@@ -18,8 +18,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "05ee66c2b1a53c8a0bce902c43fd1304cb54eb68",
-  "feedstock_hash_ts": 1796756258,
+  "feedstock_hash": "569966317d3be545c4b6e93f59d87f39dfd6fd23",
+  "feedstock_hash_ts": 1797366193,
   "feedstock_name": "fsspec-data",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -29,26 +29,79 @@
       "license": "Apache-2.0",
       "license_family": "Apache-2.0",
       "license_file": "LICENSE",
-      "summary": "Python Filesystem interface for non-filesystem data sources"
+      "summary": "C library for the fsspec-data registry and Arrow interchange"
     },
     "build": {
       "number": "0",
-      "python": {
-        "version_independent": true
+      "run_exports": {
+        "weak": [
+          "libfsspec-data"
+        ]
       },
-      "script": [
-        "export PYO3_PYTHON=\"$PYTHON\"",
-        "export RUSTFLAGS=\"\"",
-        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
-        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
-      ]
+      "script": "build-lib"
     },
     "extra": {
+      "feedstock-name": "fsspec-data",
       "recipe-maintainers": [
         "timkpaine"
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "$CC test-lib.c -I\"$PREFIX/include\" -L\"$PREFIX/lib\" -Wl,-rpath,\"$PREFIX/lib\" -lfsspec_data -o test-lib",
+              "./test-lib"
+            ]
+          }
+        ],
+        "version": "0.15.0"
+      },
       {
         "build": {
           "python": {
@@ -65,6 +118,8 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
             "python",
             "pip",
             "hatchling",
@@ -72,8 +127,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -91,6 +148,14 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
+          },
+          {
             "requirements": {
               "run": [
                 "abi3audit"
@@ -99,12 +164,12 @@
             "script": "abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
       }
     ],
     "package": {
-      "name": "fsspec-data",
-      "version": "0.12.0"
+      "name": "libfsspec-data",
+      "version": "0.15.0"
     },
     "requirements": {
       "build": [
@@ -115,22 +180,19 @@
         "cargo-bundle-licenses"
       ],
       "host": [
-        "python",
-        "pip",
-        "hatchling",
-        "hatch-rs >=0.6.1",
-        "python-abi3"
+        "libfsspec >=0.6.0,<0.7"
       ],
       "run": [
-        "python",
-        "fsspec",
-        "pyarrow"
+        "libarrow"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "72b3a848fbc8dc18e4e2e675100a33652d22ffaeb5b9fefb34120452fc465650",
-      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.12.0.tar.gz"
+      "patches": [
+        "conda-prefix.patch"
+      ],
+      "sha256": "3eb65b738be0019c0d2485b3f8d620ac7b5c85a2a2be6653a6c81a5a4dee558a",
+      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.15.0.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -149,6 +211,8 @@
       "elements": [
         "hatch-rs",
         "hatchling",
+        "libfsspec",
+        "libfsspec-data",
         "pip",
         "python",
         "python-abi3"
@@ -158,6 +222,9 @@
       "__set__": true,
       "elements": [
         "fsspec",
+        "fsspec-rs",
+        "libarrow",
+        "libfsspec-data",
         "pyarrow",
         "python"
       ]
@@ -166,6 +233,8 @@
       "__set__": true,
       "elements": [
         "abi3audit",
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "pip"
       ]
     }
@@ -177,23 +246,19 @@
       "license": "Apache-2.0",
       "license_family": "Apache-2.0",
       "license_file": "LICENSE",
-      "summary": "Python Filesystem interface for non-filesystem data sources"
+      "summary": "C library for the fsspec-data registry and Arrow interchange"
     },
     "build": {
       "number": "0",
-      "python": {
-        "version_independent": true
+      "run_exports": {
+        "weak": [
+          "libfsspec-data"
+        ]
       },
-      "script": [
-        "export PYO3_PYTHON=\"$PYTHON\"",
-        "export RUSTFLAGS=\"\"",
-        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
-        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
-        "set \"PYO3_PYTHON=%PYTHON%\"",
-        "set \"RUSTFLAGS=\""
-      ]
+      "script": "build-lib"
     },
     "extra": {
+      "feedstock-name": "fsspec-data",
       "recipe-maintainers": [
         "timkpaine"
       ]
@@ -201,6 +266,61 @@
     "outputs": [
       {
         "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "$CC test-lib.c -I\"$PREFIX/include\" -L\"$PREFIX/lib\" -Wl,-rpath,\"$PREFIX/lib\" -lfsspec_data -o test-lib",
+              "./test-lib"
+            ]
+          }
+        ],
+        "version": "0.15.0"
+      },
+      {
+        "build": {
           "python": {
             "version_independent": true
           }
@@ -215,6 +335,8 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
             "python",
             "pip",
             "hatchling",
@@ -222,8 +344,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -241,6 +365,14 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
+          },
+          {
             "requirements": {
               "run": [
                 "abi3audit"
@@ -249,7 +381,62 @@
             "script": "abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "$CC test-lib.c -I\"$PREFIX/include\" -L\"$PREFIX/lib\" -Wl,-rpath,\"$PREFIX/lib\" -lfsspec_data -o test-lib",
+              "./test-lib"
+            ]
+          }
+        ],
+        "version": "0.15.0"
       },
       {
         "build": {
@@ -260,9 +447,11 @@
         "name": "fsspec-data",
         "requirements": {
           "build": [
-            "python",
+            "python 3.11.*",
             "cross-python_osx-64",
             "crossenv",
+            "hatchling",
+            "hatch-rs >=0.6.1",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "c_stdlib_stub",
@@ -270,6 +459,9 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
+            "libiconv",
             "python",
             "pip",
             "hatchling",
@@ -277,8 +469,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -296,6 +490,14 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
+          },
+          {
             "requirements": {
               "run": [
                 "abi3audit"
@@ -304,7 +506,62 @@
             "script": "abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "cl /nologo /I\"%LIBRARY_INC%\" test-lib.c /link /LIBPATH:\"%LIBRARY_LIB%\" fsspec_data.lib",
+              "test-lib.exe"
+            ]
+          }
+        ],
+        "version": "0.15.0"
       },
       {
         "build": {
@@ -315,9 +572,11 @@
         "name": "fsspec-data",
         "requirements": {
           "build": [
-            "python",
+            "python 3.11.*",
             "cross-python_win-64",
             "crossenv",
+            "hatchling",
+            "hatch-rs >=0.6.1",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "c_stdlib_stub",
@@ -325,6 +584,8 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
             "python",
             "pip",
             "hatchling",
@@ -332,8 +593,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -349,6 +612,14 @@
                 "*"
               ]
             }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
           },
           {
             "requirements": {
@@ -359,12 +630,12 @@
             "script": "abi3audit %SP_DIR%\\fsspec_data\\fsspec_data.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
       }
     ],
     "package": {
-      "name": "fsspec-data",
-      "version": "0.12.0"
+      "name": "libfsspec-data",
+      "version": "0.15.0"
     },
     "requirements": {
       "build": [
@@ -372,32 +643,25 @@
         "cxx_compiler_stub",
         "c_stdlib_stub",
         "rust_compiler_stub",
-        "cargo-bundle-licenses",
-        "python",
-        "cross-python_osx-64",
-        "crossenv",
-        "cross-python_win-64"
+        "cargo-bundle-licenses"
       ],
       "host": [
-        "python",
-        "pip",
-        "hatchling",
-        "hatch-rs >=0.6.1",
-        "python-abi3"
+        "libfsspec >=0.6.0,<0.7"
       ],
       "run": [
-        "python",
-        "fsspec",
-        "pyarrow"
+        "libarrow"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "72b3a848fbc8dc18e4e2e675100a33652d22ffaeb5b9fefb34120452fc465650",
-      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.12.0.tar.gz"
+      "patches": [
+        "conda-prefix.patch"
+      ],
+      "sha256": "3eb65b738be0019c0d2485b3f8d620ac7b5c85a2a2be6653a6c81a5a4dee558a",
+      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.15.0.tar.gz"
     }
   },
-  "name": "fsspec-data",
+  "name": "libfsspec-data",
   "osx_64_meta_yaml": {
     "about": {
       "dev_url": "https://github.com/1kbgz/fsspec-data",
@@ -405,26 +669,79 @@
       "license": "Apache-2.0",
       "license_family": "Apache-2.0",
       "license_file": "LICENSE",
-      "summary": "Python Filesystem interface for non-filesystem data sources"
+      "summary": "C library for the fsspec-data registry and Arrow interchange"
     },
     "build": {
       "number": "0",
-      "python": {
-        "version_independent": true
+      "run_exports": {
+        "weak": [
+          "libfsspec-data"
+        ]
       },
-      "script": [
-        "export PYO3_PYTHON=\"$PYTHON\"",
-        "export RUSTFLAGS=\"\"",
-        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
-        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
-      ]
+      "script": "build-lib"
     },
     "extra": {
+      "feedstock-name": "fsspec-data",
       "recipe-maintainers": [
         "timkpaine"
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "$CC test-lib.c -I\"$PREFIX/include\" -L\"$PREFIX/lib\" -Wl,-rpath,\"$PREFIX/lib\" -lfsspec_data -o test-lib",
+              "./test-lib"
+            ]
+          }
+        ],
+        "version": "0.15.0"
+      },
       {
         "build": {
           "python": {
@@ -434,9 +751,11 @@
         "name": "fsspec-data",
         "requirements": {
           "build": [
-            "python",
+            "python 3.11.*",
             "cross-python_osx-64",
             "crossenv",
+            "hatchling",
+            "hatch-rs >=0.6.1",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "c_stdlib_stub",
@@ -444,6 +763,9 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
+            "libiconv",
             "python",
             "pip",
             "hatchling",
@@ -451,8 +773,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -470,6 +794,14 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
+          },
+          {
             "requirements": {
               "run": [
                 "abi3audit"
@@ -478,18 +810,15 @@
             "script": "abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
       }
     ],
     "package": {
-      "name": "fsspec-data",
-      "version": "0.12.0"
+      "name": "libfsspec-data",
+      "version": "0.15.0"
     },
     "requirements": {
       "build": [
-        "python",
-        "cross-python_osx-64",
-        "crossenv",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
@@ -497,22 +826,19 @@
         "cargo-bundle-licenses"
       ],
       "host": [
-        "python",
-        "pip",
-        "hatchling",
-        "hatch-rs >=0.6.1",
-        "python-abi3"
+        "libfsspec >=0.6.0,<0.7"
       ],
       "run": [
-        "python",
-        "fsspec",
-        "pyarrow"
+        "libarrow"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "72b3a848fbc8dc18e4e2e675100a33652d22ffaeb5b9fefb34120452fc465650",
-      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.12.0.tar.gz"
+      "patches": [
+        "conda-prefix.patch"
+      ],
+      "sha256": "3eb65b738be0019c0d2485b3f8d620ac7b5c85a2a2be6653a6c81a5a4dee558a",
+      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.15.0.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -525,6 +851,8 @@
         "cross-python_osx-64",
         "crossenv",
         "cxx_compiler_stub",
+        "hatch-rs",
+        "hatchling",
         "python",
         "rust_compiler_stub"
       ]
@@ -534,6 +862,9 @@
       "elements": [
         "hatch-rs",
         "hatchling",
+        "libfsspec",
+        "libfsspec-data",
+        "libiconv",
         "pip",
         "python",
         "python-abi3"
@@ -543,6 +874,9 @@
       "__set__": true,
       "elements": [
         "fsspec",
+        "fsspec-rs",
+        "libarrow",
+        "libfsspec-data",
         "pyarrow",
         "python"
       ]
@@ -551,6 +885,8 @@
       "__set__": true,
       "elements": [
         "abi3audit",
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "pip"
       ]
     }
@@ -558,7 +894,8 @@
   "outputs_names": {
     "__set__": true,
     "elements": [
-      "fsspec-data"
+      "fsspec-data",
+      "libfsspec-data"
     ]
   },
   "parsing_error": false,
@@ -570,7 +907,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/fsspec-data.json"
   },
-  "raw_meta_yaml": "context:\n  name: fsspec-data\n  version: \"0.12.0\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/f/fsspec-data/fsspec_data-${{ version }}.tar.gz\n  sha256: 72b3a848fbc8dc18e4e2e675100a33652d22ffaeb5b9fefb34120452fc465650\n\nbuild:\n  number: 0\n  python:\n    version_independent: true\n  script:\n    - if: unix\n      then:\n        - export PYO3_PYTHON=\"$PYTHON\"\n        - export RUSTFLAGS=\"\"\n      else:\n        - set \"PYO3_PYTHON=%PYTHON%\"\n        - set \"RUSTFLAGS=\"\n    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n  skip: (is_abi3 and not is_python_min) or target_platform == \"osx-arm64\" or target_platform == \"linux-aarch64\"\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - crossenv\n    - ${{ compiler(\"c\") }}\n    - ${{ compiler(\"cxx\") }}\n    - ${{ stdlib(\"c\") }}\n    - ${{ compiler(\"rust\") }}\n    - cargo-bundle-licenses\n  host:\n    - python\n    - pip\n    - hatchling\n    - hatch-rs >=0.6.1\n    - if: is_abi3\n      then:\n        - python-abi3\n  run:\n    - python\n    - fsspec\n    - pyarrow\n\ntests:\n  - python:\n      imports:\n        - fsspec_data\n        - fsspec_data.fsspec_data\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - \"*\"\n  - if: is_abi3\n    then:\n      script:\n        - if: win\n          then: abi3audit %SP_DIR%\\fsspec_data\\fsspec_data.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n          else:\n            - abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n      requirements:\n        run:\n          - abi3audit\n\nabout:\n  homepage: https://github.com/1kbgz/fsspec-data\n  repository: https://github.com/1kbgz/fsspec-data\n  summary: Python Filesystem interface for non-filesystem data sources\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n\nextra:\n  recipe-maintainers:\n    - timkpaine\n",
+  "raw_meta_yaml": "context:\n  version: \"0.15.0\"\n  fsspec_rs_version: \">=0.6.0,<0.7\"\n\nrecipe:\n  name: fsspec-data\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/f/fsspec-data/fsspec_data-${{ version }}.tar.gz\n  sha256: 3eb65b738be0019c0d2485b3f8d620ac7b5c85a2a2be6653a6c81a5a4dee558a\n  patches:\n    # Resolve the installed C library and header from the conda prefix.\n    - conda-prefix.patch\n\nbuild:\n  number: 0\n  skip: target_platform == \"osx-arm64\" or target_platform == \"linux-aarch64\"\n\noutputs:\n  - package:\n      name: libfsspec-data\n    build:\n      script: build-lib\n    requirements:\n      build:\n        - ${{ compiler(\"c\") }}\n        - ${{ compiler(\"cxx\") }}\n        - ${{ stdlib(\"c\") }}\n        - ${{ compiler(\"rust\") }}\n        - cargo-bundle-licenses\n      host:\n        - libfsspec ${{ fsspec_rs_version }}\n      run:\n        # The public header includes Arrow's C ABI definitions.\n        - libarrow\n      run_exports:\n        - ${{ pin_subpackage(\"libfsspec-data\", upper_bound=\"x.x\") }}\n    tests:\n      - package_contents:\n          include:\n            - fsspec_data.h\n          lib:\n            - fsspec_data\n      - script:\n          - if: win\n            then:\n              - cl /nologo /I\"%LIBRARY_INC%\" test-lib.c /link /LIBPATH:\"%LIBRARY_LIB%\" fsspec_data.lib\n              - test-lib.exe\n            else:\n              - $CC test-lib.c -I\"$PREFIX/include\" -L\"$PREFIX/lib\" -Wl,-rpath,\"$PREFIX/lib\" -lfsspec_data -o test-lib\n              - ./test-lib\n        files:\n          recipe:\n            - test-lib.c\n        requirements:\n          build:\n            - ${{ compiler(\"c\") }}\n            - ${{ stdlib(\"c\") }}\n    about:\n      summary: C library for the fsspec-data registry and Arrow interchange\n\n  - package:\n      name: fsspec-data\n    build:\n      python:\n        version_independent: true\n      script:\n        env:\n          HATCH_RS_LIBRARY_SOURCE: external\n        content:\n          - if: unix\n            then:\n              - export PYO3_PYTHON=\"$PYTHON\"\n              - export RUSTFLAGS=\"\"\n            else:\n              - set \"PYO3_PYTHON=%PYTHON%\"\n              - set \"RUSTFLAGS=\"\n          - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n          - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n          - if: osx\n            then: install_name_tool -id @loader_path/fsspec_data.abi3.so \"$SP_DIR/fsspec_data/fsspec_data.abi3.so\"\n      skip: is_abi3 and not is_python_min\n    requirements:\n      build:\n        - if: build_platform != target_platform\n          then:\n            - python ${{ python_min }}.*\n            - cross-python_${{ target_platform }}\n            - crossenv\n            - hatchling\n            - hatch-rs >=0.6.1\n        - ${{ compiler(\"c\") }}\n        - ${{ compiler(\"cxx\") }}\n        - ${{ stdlib(\"c\") }}\n        - ${{ compiler(\"rust\") }}\n        - cargo-bundle-licenses\n      host:\n        - ${{ pin_subpackage(\"libfsspec-data\", exact=True) }}\n        - libfsspec ${{ fsspec_rs_version }}\n        - if: osx\n          then: libiconv\n        - python\n        - pip\n        - hatchling\n        - hatch-rs >=0.6.1\n        - if: is_abi3\n          then:\n            - python-abi3\n      run:\n        - ${{ pin_subpackage(\"libfsspec-data\", exact=True) }}\n        - python\n        - fsspec\n        - fsspec-rs ${{ fsspec_rs_version }}\n        - pyarrow\n    tests:\n      - python:\n          imports:\n            - fsspec_data\n            - fsspec_data.fsspec_data\n          pip_check: true\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\"\n      - script:\n          - python test-prefix.py\n        files:\n          recipe:\n            - test-prefix.py\n      - if: is_abi3\n        then:\n          script:\n            - if: win\n              then: abi3audit %SP_DIR%\\fsspec_data\\fsspec_data.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n              else: abi3audit $SP_DIR/fsspec_data/fsspec_data.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n          requirements:\n            run:\n              - abi3audit\n\nabout:\n  homepage: https://github.com/1kbgz/fsspec-data\n  repository: https://github.com/1kbgz/fsspec-data\n  summary: Python Filesystem interface for non-filesystem data sources\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n\nextra:\n  feedstock-name: fsspec-data\n  recipe-maintainers:\n    - timkpaine\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -582,8 +919,13 @@
       "crossenv",
       "cxx_compiler_stub",
       "fsspec",
+      "fsspec-rs",
       "hatch-rs",
       "hatchling",
+      "libarrow",
+      "libfsspec",
+      "libfsspec-data",
+      "libiconv",
       "pip",
       "pyarrow",
       "python",
@@ -602,6 +944,8 @@
         "cross-python_win-64",
         "crossenv",
         "cxx_compiler_stub",
+        "hatch-rs",
+        "hatchling",
         "python",
         "rust_compiler_stub"
       ]
@@ -615,6 +959,9 @@
         "cxx_compiler_stub",
         "hatch-rs",
         "hatchling",
+        "libfsspec",
+        "libfsspec-data",
+        "libiconv",
         "pip",
         "python",
         "python-abi3"
@@ -628,6 +975,9 @@
         "cross-python",
         "cxx_compiler_stub",
         "fsspec",
+        "fsspec-rs",
+        "libarrow",
+        "libfsspec-data",
         "pyarrow",
         "python"
       ]
@@ -636,6 +986,8 @@
       "__set__": true,
       "elements": [
         "abi3audit",
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "pip"
       ]
     }
@@ -652,7 +1004,9 @@
         "cross-python_win-64",
         "crossenv",
         "cxx_compiler_stub",
-        "python",
+        "hatch-rs >=0.6.1",
+        "hatchling",
+        "python 3.11.*",
         "rust_compiler_stub"
       ]
     },
@@ -661,6 +1015,9 @@
       "elements": [
         "hatch-rs >=0.6.1",
         "hatchling",
+        "libfsspec >=0.6.0,<0.7",
+        "libfsspec-data",
+        "libiconv",
         "pip",
         "python",
         "python-abi3"
@@ -670,6 +1027,9 @@
       "__set__": true,
       "elements": [
         "fsspec",
+        "fsspec-rs >=0.6.0,<0.7",
+        "libarrow",
+        "libfsspec-data",
         "pyarrow",
         "python"
       ]
@@ -678,12 +1038,14 @@
       "__set__": true,
       "elements": [
         "abi3audit",
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "pip"
       ]
     }
   },
-  "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.12.0.tar.gz",
-  "version": "0.12.0",
+  "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.15.0.tar.gz",
+  "version": "0.15.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/fsspec-data.json"
   },
@@ -694,26 +1056,79 @@
       "license": "Apache-2.0",
       "license_family": "Apache-2.0",
       "license_file": "LICENSE",
-      "summary": "Python Filesystem interface for non-filesystem data sources"
+      "summary": "C library for the fsspec-data registry and Arrow interchange"
     },
     "build": {
       "number": "0",
-      "python": {
-        "version_independent": true
+      "run_exports": {
+        "weak": [
+          "libfsspec-data"
+        ]
       },
-      "script": [
-        "set \"PYO3_PYTHON=%PYTHON%\"",
-        "set \"RUSTFLAGS=\"",
-        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
-        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
-      ]
+      "script": "build-lib"
     },
     "extra": {
+      "feedstock-name": "fsspec-data",
       "recipe-maintainers": [
         "timkpaine"
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libfsspec-data"
+            ]
+          }
+        },
+        "name": "libfsspec-data",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "libfsspec >=0.6.0,<0.7"
+          ],
+          "run": [
+            "libarrow"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "fsspec_data.h"
+              ],
+              "lib": [
+                "fsspec_data"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-lib.c"
+              ]
+            },
+            "requirements": {
+              "build": [
+                "c_compiler_stub",
+                "c_stdlib_stub"
+              ]
+            },
+            "script": [
+              "cl /nologo /I\"%LIBRARY_INC%\" test-lib.c /link /LIBPATH:\"%LIBRARY_LIB%\" fsspec_data.lib",
+              "test-lib.exe"
+            ]
+          }
+        ],
+        "version": "0.15.0"
+      },
       {
         "build": {
           "python": {
@@ -723,9 +1138,11 @@
         "name": "fsspec-data",
         "requirements": {
           "build": [
-            "python",
+            "python 3.11.*",
             "cross-python_win-64",
             "crossenv",
+            "hatchling",
+            "hatch-rs >=0.6.1",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "c_stdlib_stub",
@@ -733,6 +1150,8 @@
             "cargo-bundle-licenses"
           ],
           "host": [
+            "libfsspec-data",
+            "libfsspec >=0.6.0,<0.7",
             "python",
             "pip",
             "hatchling",
@@ -740,8 +1159,10 @@
             "python-abi3"
           ],
           "run": [
+            "libfsspec-data",
             "python",
             "fsspec",
+            "fsspec-rs >=0.6.0,<0.7",
             "pyarrow"
           ]
         },
@@ -759,6 +1180,14 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test-prefix.py"
+              ]
+            },
+            "script": "python test-prefix.py"
+          },
+          {
             "requirements": {
               "run": [
                 "abi3audit"
@@ -767,18 +1196,15 @@
             "script": "abi3audit %SP_DIR%\\fsspec_data\\fsspec_data.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.12.0"
+        "version": "0.15.0"
       }
     ],
     "package": {
-      "name": "fsspec-data",
-      "version": "0.12.0"
+      "name": "libfsspec-data",
+      "version": "0.15.0"
     },
     "requirements": {
       "build": [
-        "python",
-        "cross-python_win-64",
-        "crossenv",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
@@ -786,22 +1212,19 @@
         "cargo-bundle-licenses"
       ],
       "host": [
-        "python",
-        "pip",
-        "hatchling",
-        "hatch-rs >=0.6.1",
-        "python-abi3"
+        "libfsspec >=0.6.0,<0.7"
       ],
       "run": [
-        "python",
-        "fsspec",
-        "pyarrow"
+        "libarrow"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "72b3a848fbc8dc18e4e2e675100a33652d22ffaeb5b9fefb34120452fc465650",
-      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.12.0.tar.gz"
+      "patches": [
+        "conda-prefix.patch"
+      ],
+      "sha256": "3eb65b738be0019c0d2485b3f8d620ac7b5c85a2a2be6653a6c81a5a4dee558a",
+      "url": "https://pypi.org/packages/source/f/fsspec-data/fsspec_data-0.15.0.tar.gz"
     }
   },
   "win_64_requirements": {
@@ -814,6 +1237,8 @@
         "cross-python_win-64",
         "crossenv",
         "cxx_compiler_stub",
+        "hatch-rs",
+        "hatchling",
         "python",
         "rust_compiler_stub"
       ]
@@ -823,6 +1248,8 @@
       "elements": [
         "hatch-rs",
         "hatchling",
+        "libfsspec",
+        "libfsspec-data",
         "pip",
         "python",
         "python-abi3"
@@ -832,6 +1259,9 @@
       "__set__": true,
       "elements": [
         "fsspec",
+        "fsspec-rs",
+        "libarrow",
+        "libfsspec-data",
         "pyarrow",
         "python"
       ]
@@ -840,6 +1270,8 @@
       "__set__": true,
       "elements": [
         "abi3audit",
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "pip"
       ]
     }
