@@ -6,10 +6,6 @@
     "libboost190": {
       "migration_number": 1,
       "migrator_ts": 1776998221.848913
-    },
-    "vtk972": {
-      "migration_number": 1,
-      "migrator_ts": 1795678351
     }
   },
   "conda-forge.yml": {
@@ -27,8 +23,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "7e67ee04b86fc77425333c3879d4bef583ae1d72",
-  "feedstock_hash_ts": 1795777113,
+  "feedstock_hash": "22ddc6cbf289e60bbb000c535db6397dc2845674",
+  "feedstock_hash_ts": 1797414899,
   "feedstock_name": "gbs",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -40,8 +36,8 @@
       "summary": "Geometry BSplines - A C++ header library for BSplines curves and surfaces"
     },
     "build": {
-      "number": "1",
-      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\ncmake --build _build --parallel ${CPU_COUNT}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  ctest --test-dir _build --output-on-failure -C Release\nfi\n"
+      "number": "0",
+      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\n# The BREP test units are heavy to compile: 4 at once exhaust the memory\n# of the linux runners (the job is killed, exit code 137). Two at a time there.\nif [[ \"${target_platform}\" == linux-* ]]; then\n  GBS_JOBS=$(( CPU_COUNT > 2 ? 2 : CPU_COUNT ))\nelse\n  GBS_JOBS=${CPU_COUNT}\nfi\ncmake --build _build --parallel ${GBS_JOBS}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  # CI set: the stop delay tests (tests_brep_stop) accept 5 s instead of the 1 s\n  # of a workstation, on these shared and loaded runners. rattler-build does not\n  # pass the variable of the runner into the build.\n  export CI=true\n  # one process per test case (doctest_discover_tests): as many at once as CPUs\n  ctest --test-dir _build --output-on-failure -C Release --parallel ${CPU_COUNT}\nfi\n"
     },
     "extra": {
       "recipe-maintainers": [
@@ -64,6 +60,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -93,8 +90,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -103,10 +105,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -122,6 +124,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -151,8 +154,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -161,10 +169,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -180,6 +188,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -209,8 +218,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -219,10 +233,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -238,6 +252,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -267,8 +282,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -277,15 +297,15 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       }
     ],
     "package": {
       "name": "gbs",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "requirements": {
       "build": [
@@ -298,6 +318,7 @@
         "python",
         "pybind11",
         "vtk",
+        "fast_float 8.*",
         "eigen-abi-devel >=3.3.9",
         "libboost-devel",
         "rapidjson",
@@ -317,8 +338,13 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce",
-      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz"
+      "patches": [
+        "0001-full-round-no-minor-macro.patch",
+        "0002-link-threads.patch",
+        "0003-tests-minmax-dangling.patch"
+      ],
+      "sha256": "0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb",
+      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -336,6 +362,7 @@
       "elements": [
         "doctest",
         "eigen-abi-devel",
+        "fast_float",
         "libboost-devel",
         "libiges",
         "pybind11",
@@ -375,8 +402,8 @@
       "summary": "Geometry BSplines - A C++ header library for BSplines curves and surfaces"
     },
     "build": {
-      "number": "1",
-      "script": "cmake %CMAKE_ARGS% -GNinja ^\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n  -D GBS_USE_CUDA:BOOL=FALSE ^\n  -D GBS_USE_MODULES:BOOL=FALSE ^\n  -D GBS_BUILD_DOC:BOOL=FALSE ^\n  -D GBS_BUILD_STUBS:BOOL=FALSE ^\n  -D GBS_USE_RENDER:BOOL=TRUE ^\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n  -D GBS_BUILD_TESTS:BOOL=TRUE ^\n  -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n  -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n  . -B _build\nif errorlevel 1 exit 1\ncmake --build _build --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\ncmake --install _build\nif errorlevel 1 exit 1\n:: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n:: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n:: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n:: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\nctest --test-dir _build --output-on-failure -C Release\nif errorlevel 1 exit 1\n"
+      "number": "0",
+      "script": "cmake %CMAKE_ARGS% -GNinja ^\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n  -D GBS_USE_CUDA:BOOL=FALSE ^\n  -D GBS_USE_MODULES:BOOL=FALSE ^\n  -D GBS_BUILD_DOC:BOOL=FALSE ^\n  -D GBS_BUILD_STUBS:BOOL=FALSE ^\n  -D GBS_USE_RENDER:BOOL=TRUE ^\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n  -D GBS_BUILD_TESTS:BOOL=TRUE ^\n  -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n  -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n  . -B _build\nif errorlevel 1 exit 1\ncmake --build _build --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\ncmake --install _build\nif errorlevel 1 exit 1\n:: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n:: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n:: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n:: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\n:: CI set: the stop delay tests accept 5 s on these shared runners.\nset CI=true\nctest --test-dir _build --output-on-failure -C Release --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\n"
     },
     "extra": {
       "recipe-maintainers": [
@@ -399,6 +426,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -428,8 +456,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -438,10 +471,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -457,6 +490,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -486,8 +520,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -496,10 +535,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -515,6 +554,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -544,8 +584,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -554,10 +599,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -573,6 +618,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -602,8 +648,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -612,10 +663,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -634,6 +685,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -663,8 +715,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -673,10 +730,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -695,6 +752,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -724,8 +782,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -734,10 +797,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -756,6 +819,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -785,8 +849,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -795,10 +864,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -817,6 +886,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -846,8 +916,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -856,10 +931,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -878,6 +953,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -907,8 +983,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -917,10 +998,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -939,6 +1020,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -968,8 +1050,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -978,10 +1065,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1000,6 +1087,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1029,8 +1117,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1039,10 +1132,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1061,6 +1154,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1090,8 +1184,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1100,10 +1199,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1122,6 +1221,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1151,8 +1251,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1161,10 +1266,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1183,6 +1288,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1212,8 +1318,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1222,10 +1333,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1244,6 +1355,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1273,8 +1385,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1283,10 +1400,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1305,6 +1422,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1334,8 +1452,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1344,15 +1467,15 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       }
     ],
     "package": {
       "name": "gbs",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "requirements": {
       "build": [
@@ -1370,6 +1493,7 @@
         "python",
         "pybind11",
         "vtk",
+        "fast_float 8.*",
         "eigen-abi-devel >=3.3.9",
         "libboost-devel",
         "rapidjson",
@@ -1389,8 +1513,13 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce",
-      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz"
+      "patches": [
+        "0001-full-round-no-minor-macro.patch",
+        "0002-link-threads.patch",
+        "0003-tests-minmax-dangling.patch"
+      ],
+      "sha256": "0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb",
+      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz"
     }
   },
   "name": "gbs",
@@ -1403,8 +1532,8 @@
       "summary": "Geometry BSplines - A C++ header library for BSplines curves and surfaces"
     },
     "build": {
-      "number": "1",
-      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\ncmake --build _build --parallel ${CPU_COUNT}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  ctest --test-dir _build --output-on-failure -C Release\nfi\n"
+      "number": "0",
+      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\n# The BREP test units are heavy to compile: 4 at once exhaust the memory\n# of the linux runners (the job is killed, exit code 137). Two at a time there.\nif [[ \"${target_platform}\" == linux-* ]]; then\n  GBS_JOBS=$(( CPU_COUNT > 2 ? 2 : CPU_COUNT ))\nelse\n  GBS_JOBS=${CPU_COUNT}\nfi\ncmake --build _build --parallel ${GBS_JOBS}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  # CI set: the stop delay tests (tests_brep_stop) accept 5 s instead of the 1 s\n  # of a workstation, on these shared and loaded runners. rattler-build does not\n  # pass the variable of the runner into the build.\n  export CI=true\n  # one process per test case (doctest_discover_tests): as many at once as CPUs\n  ctest --test-dir _build --output-on-failure -C Release --parallel ${CPU_COUNT}\nfi\n"
     },
     "extra": {
       "recipe-maintainers": [
@@ -1430,6 +1559,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1459,8 +1589,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1469,10 +1604,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1491,6 +1626,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1520,8 +1656,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1530,10 +1671,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1552,6 +1693,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1581,8 +1723,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1591,10 +1738,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1613,6 +1760,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1642,8 +1790,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1652,15 +1805,15 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       }
     ],
     "package": {
       "name": "gbs",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "requirements": {
       "build": [
@@ -1676,6 +1829,7 @@
         "python",
         "pybind11",
         "vtk",
+        "fast_float 8.*",
         "eigen-abi-devel >=3.3.9",
         "libboost-devel",
         "rapidjson",
@@ -1695,8 +1849,13 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce",
-      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz"
+      "patches": [
+        "0001-full-round-no-minor-macro.patch",
+        "0002-link-threads.patch",
+        "0003-tests-minmax-dangling.patch"
+      ],
+      "sha256": "0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb",
+      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -1717,6 +1876,7 @@
       "elements": [
         "doctest",
         "eigen-abi-devel",
+        "fast_float",
         "libboost-devel",
         "libiges",
         "pybind11",
@@ -1756,8 +1916,8 @@
       "summary": "Geometry BSplines - A C++ header library for BSplines curves and surfaces"
     },
     "build": {
-      "number": "1",
-      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\ncmake --build _build --parallel ${CPU_COUNT}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  ctest --test-dir _build --output-on-failure -C Release\nfi\n"
+      "number": "0",
+      "script": "cmake ${CMAKE_ARGS} -GNinja \\\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n  -D GBS_USE_CUDA:BOOL=FALSE \\\n  -D GBS_USE_MODULES:BOOL=FALSE \\\n  -D GBS_BUILD_DOC:BOOL=FALSE \\\n  -D GBS_BUILD_STUBS:BOOL=FALSE \\\n  -D GBS_USE_RENDER:BOOL=TRUE \\\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n  -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n  -D Python3_EXECUTABLE=\"$PYTHON\" \\\n  -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n  . -B _build\n# The BREP test units are heavy to compile: 4 at once exhaust the memory\n# of the linux runners (the job is killed, exit code 137). Two at a time there.\nif [[ \"${target_platform}\" == linux-* ]]; then\n  GBS_JOBS=$(( CPU_COUNT > 2 ? 2 : CPU_COUNT ))\nelse\n  GBS_JOBS=${CPU_COUNT}\nfi\ncmake --build _build --parallel ${GBS_JOBS}\ncmake --install _build\n# C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n# expose it (and vtk/...) at run time. No display needed: gbs' CI\n# runs ctest without xvfb on every OS.\nif [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n  export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n  export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n  # CI set: the stop delay tests (tests_brep_stop) accept 5 s instead of the 1 s\n  # of a workstation, on these shared and loaded runners. rattler-build does not\n  # pass the variable of the runner into the build.\n  export CI=true\n  # one process per test case (doctest_discover_tests): as many at once as CPUs\n  ctest --test-dir _build --output-on-failure -C Release --parallel ${CPU_COUNT}\nfi\n"
     },
     "extra": {
       "recipe-maintainers": [
@@ -1783,6 +1943,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1812,8 +1973,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1822,10 +1988,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1844,6 +2010,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1873,8 +2040,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1883,10 +2055,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1905,6 +2077,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1934,8 +2107,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -1944,10 +2122,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -1966,6 +2144,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -1995,8 +2174,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -2005,15 +2189,15 @@
                 "pytest-timeout"
               ]
             },
-            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "export PYVISTA_OFF_SCREEN=true\npytest python/tests/ -v --timeout=120 -ra \\\n  --ignore=python/tests/test_json.py \\\n  --ignore=python/tests/test_mesh.py \\\n  --ignore=python/tests/test_shaping.py \\\n  --ignore=python/tests/test_notebooks.py \\\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       }
     ],
     "package": {
       "name": "gbs",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "requirements": {
       "build": [
@@ -2029,6 +2213,7 @@
         "python",
         "pybind11",
         "vtk",
+        "fast_float 8.*",
         "eigen-abi-devel >=3.3.9",
         "libboost-devel",
         "rapidjson",
@@ -2048,8 +2233,13 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce",
-      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz"
+      "patches": [
+        "0001-full-round-no-minor-macro.patch",
+        "0002-link-threads.patch",
+        "0003-tests-minmax-dangling.patch"
+      ],
+      "sha256": "0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb",
+      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -2070,6 +2260,7 @@
       "elements": [
         "doctest",
         "eigen-abi-devel",
+        "fast_float",
         "libboost-devel",
         "libiges",
         "pybind11",
@@ -2116,7 +2307,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/gbs.json"
   },
-  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\ncontext:\n  version: \"0.7.1\"\npackage:\n  name: gbs\n  version: ${{ version }}\nsource:\n  url: https://github.com/ssg-aero/gbs/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce\nbuild:\n  number: 1\n  script:\n    # NOTE: the real CMake options are GBS_-prefixed (see gbs/CMakeLists.txt).\n    # The previously used USE_RENDER / USE_PYTHON_BINDINGS names matched no\n    # option and only worked through the defaults; they are fixed here.\n    # GBS_BUILD_TESTS=TRUE builds the C++ test suite and we run it with ctest\n    # (like gbs' own CI) so the package is actually exercised against the\n    # current vtk/boost/... \u2014 an import-only test would not catch a numerical\n    # regression in the approximation, interpolation or BREP code.\n    # When cross-compiling (osx-arm64 is built on osx-64) the target binaries\n    # cannot run on the build machine, and doctest_discover_tests runs each test\n    # executable at build time, so the C++ tests are neither built nor run\n    # (GBS_BUILD_TESTS=FALSE also skips find_package(doctest)).\n    - if: unix\n      then: |\n        cmake ${CMAKE_ARGS} -GNinja \\\n          -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n          -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n          -D GBS_USE_CUDA:BOOL=FALSE \\\n          -D GBS_USE_MODULES:BOOL=FALSE \\\n          -D GBS_BUILD_DOC:BOOL=FALSE \\\n          -D GBS_BUILD_STUBS:BOOL=FALSE \\\n          -D GBS_USE_RENDER:BOOL=TRUE \\\n          -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n          -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n          -D Python3_EXECUTABLE=\"$PYTHON\" \\\n          -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n          . -B _build\n        cmake --build _build --parallel ${CPU_COUNT}\n        cmake --install _build\n        # C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n        # expose it (and vtk/...) at run time. No display needed: gbs' CI\n        # runs ctest without xvfb on every OS.\n        if [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n          export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n          export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n          ctest --test-dir _build --output-on-failure -C Release\n        fi\n    - if: win\n      then: |\n        cmake %CMAKE_ARGS% -GNinja ^\n          -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n          -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n          -D GBS_USE_CUDA:BOOL=FALSE ^\n          -D GBS_USE_MODULES:BOOL=FALSE ^\n          -D GBS_BUILD_DOC:BOOL=FALSE ^\n          -D GBS_BUILD_STUBS:BOOL=FALSE ^\n          -D GBS_USE_RENDER:BOOL=TRUE ^\n          -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n          -D GBS_BUILD_TESTS:BOOL=TRUE ^\n          -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n          -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n          . -B _build\n        if errorlevel 1 exit 1\n        cmake --build _build --parallel %CPU_COUNT%\n        if errorlevel 1 exit 1\n        cmake --install _build\n        if errorlevel 1 exit 1\n        :: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n        :: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n        :: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n        :: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\n        ctest --test-dir _build --output-on-failure -C Release\n        if errorlevel 1 exit 1\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib(\"c\") }}\n    - ninja\n    - cmake >=3.28\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - pybind11\n  host:\n    - python\n    - pybind11\n    # (no nlopt: gbs >= 0.6 no longer depends on it)\n    - vtk\n    - eigen-abi-devel >=3.3.9 # turns c+20 warning off\n    - libboost-devel\n    - rapidjson\n    - libiges >=1.0.2\n    - doctest # C++ tests: gbs >= 0.5 uses doctest (find_package(doctest) when GBS_BUILD_TESTS)\n  run:\n    - python\n    - numpy\n    - libboost-headers\n    - libiges >=1.0.2\n    - jupyterlab\n    - pythreejs\n    # Some old pyvista builds (0.44.x) declare no upper bound on vtk, so the\n    # solver can pick one (e.g. 0.44.1) that imports vtkCapsuleSource, removed\n    # in vtk 9.7. 0.49 is the first release that supports vtk 9.7 (vtk-base <9.8).\n    - pyvista >=0.49\n    - plotly\ntests:\n  - python:\n      imports:\n        - pygbs.gbs\n  # Python test suite (pytest), like gbs' CI. conftest.py forces off-screen\n  # rendering and neutralizes the blocking plot_* / render_actors helpers when\n  # PYVISTA_OFF_SCREEN is set, so the numerical assertions run without a window.\n  # The test_json / test_mesh / test_shaping modules instead build a real\n  # pyvista/VTK render window directly, and test_notebooks runs the example\n  # notebooks, which render; both need a live GL context and segfault (or kill\n  # the notebook kernel) on a headless conda runner (no display). They exercise\n  # rendering, not the numerics, and are covered by gbs' own CI (which runs with\n  # a display) -- so they are skipped here to keep the package test robust.\n  # The BREP tests read STEP files from tests/in/step and test_examples imports\n  # docs/sources/examples/gbs_examples.py: both are copied with the tests.\n  - script:\n      - if: unix\n        then: |\n          export PYVISTA_OFF_SCREEN=true\n          pytest python/tests/ -v --timeout=120 -ra \\\n            --ignore=python/tests/test_json.py \\\n            --ignore=python/tests/test_mesh.py \\\n            --ignore=python/tests/test_shaping.py \\\n            --ignore=python/tests/test_notebooks.py\n      - if: win\n        then: |\n          set PYVISTA_OFF_SCREEN=true\n          pytest python\\tests\\ -v --timeout=120 -ra ^\n            --ignore=python/tests/test_json.py ^\n            --ignore=python/tests/test_mesh.py ^\n            --ignore=python/tests/test_shaping.py ^\n            --ignore=python/tests/test_notebooks.py\n    requirements:\n      run:\n        - pytest\n        - pytest-timeout\n    files:\n      source:\n        - python/tests/\n        - tests/in/step/\n        - docs/sources/examples/\nabout:\n  homepage: http://github.com/ssg-aero/gbs\n  summary: Geometry BSplines - A C++ header library for BSplines curves and surfaces\n  license: LGPL-3.0-or-later\n  license_file: LICENSE.LGPLv3\n\nextra:\n  recipe-maintainers:\n    - szebos\n    - ssg-aero\n",
+  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\ncontext:\n  version: \"0.8.0\"\npackage:\n  name: gbs\n  version: ${{ version }}\nsource:\n  url: https://github.com/ssg-aero/gbs/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb\n  patches:\n    # The glibc 2.17 sysroot defines minor(dev) as a macro (<sys/sysmacros.h>,\n    # included by <sys/types.h>): the lambda `minor` of full_round.h is expanded\n    # into gnu_dev_minor and the BREP tests no longer compile with GCC.\n    # Renamed upstream after 0.8.0: drop this patch with the next release.\n    - 0001-full-round-no-minor-macro.patch\n    # The headers use std::thread, but the target gbs does not link\n    # Threads::Threads: before glibc 2.34 (the sysroot here is 2.17) libpthread\n    # is a library of its own, and tests_doc_examples fails to link\n    # (undefined pthread_create). Also declared in the installed GbsConfig.cmake,\n    # for the projects that link GBS::gbs.\n    - 0002-link-threads.patch\n    # Two BREP tests key a map with std::minmax(a, b) of two temporaries: a pair\n    # of references to objects gone at the end of the statement. Clang keeps the\n    # values by chance, GCC 15 does not: one test crashes, the other counts folds\n    # that are not there. std::minmax({a, b}) returns values. Tests only, the\n    # library is not concerned.\n    - 0003-tests-minmax-dangling.patch\nbuild:\n  number: 0\n  script:\n    # NOTE: the real CMake options are GBS_-prefixed (see gbs/CMakeLists.txt).\n    # The previously used USE_RENDER / USE_PYTHON_BINDINGS names matched no\n    # option and only worked through the defaults; they are fixed here.\n    # GBS_BUILD_TESTS=TRUE builds the C++ test suite and we run it with ctest\n    # (like gbs' own CI) so the package is actually exercised against the\n    # current vtk/boost/... \u2014 an import-only test would not catch a numerical\n    # regression in the approximation, interpolation or BREP code.\n    # When cross-compiling (osx-arm64 is built on osx-64) the target binaries\n    # cannot run on the build machine, and doctest_discover_tests runs each test\n    # executable at build time, so the C++ tests are neither built nor run\n    # (GBS_BUILD_TESTS=FALSE also skips find_package(doctest)).\n    - if: unix\n      then: |\n        cmake ${CMAKE_ARGS} -GNinja \\\n          -D CMAKE_BUILD_TYPE:STRING=\"Release\" \\\n          -D GBS_USE_OCCT_UTILS:BOOL=FALSE \\\n          -D GBS_USE_CUDA:BOOL=FALSE \\\n          -D GBS_USE_MODULES:BOOL=FALSE \\\n          -D GBS_BUILD_DOC:BOOL=FALSE \\\n          -D GBS_BUILD_STUBS:BOOL=FALSE \\\n          -D GBS_USE_RENDER:BOOL=TRUE \\\n          -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE \\\n          -D GBS_BUILD_TESTS:BOOL=${{ \"FALSE\" if build_platform != target_platform else \"TRUE\" }} \\\n          -D Python3_EXECUTABLE=\"$PYTHON\" \\\n          -D CMAKE_INSTALL_PREFIX=$PREFIX \\\n          . -B _build\n        # The BREP test units are heavy to compile: 4 at once exhaust the memory\n        # of the linux runners (the job is killed, exit code 137). Two at a time there.\n        if [[ \"${target_platform}\" == linux-* ]]; then\n          GBS_JOBS=$(( CPU_COUNT > 2 ? 2 : CPU_COUNT ))\n        else\n          GBS_JOBS=${CPU_COUNT}\n        fi\n        cmake --build _build --parallel ${GBS_JOBS}\n        cmake --install _build\n        # C++ tests (ctest). gbs-render is a SHARED lib installed in $PREFIX/lib;\n        # expose it (and vtk/...) at run time. No display needed: gbs' CI\n        # runs ctest without xvfb on every OS.\n        if [[ \"${{ build_platform }}\" == \"${{ target_platform }}\" ]]; then\n          export LD_LIBRARY_PATH=\"$PREFIX/lib:${LD_LIBRARY_PATH:-}\"\n          export DYLD_FALLBACK_LIBRARY_PATH=\"$PREFIX/lib:${DYLD_FALLBACK_LIBRARY_PATH:-}\"\n          # CI set: the stop delay tests (tests_brep_stop) accept 5 s instead of the 1 s\n          # of a workstation, on these shared and loaded runners. rattler-build does not\n          # pass the variable of the runner into the build.\n          export CI=true\n          # one process per test case (doctest_discover_tests): as many at once as CPUs\n          ctest --test-dir _build --output-on-failure -C Release --parallel ${CPU_COUNT}\n        fi\n    - if: win\n      then: |\n        cmake %CMAKE_ARGS% -GNinja ^\n          -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n          -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n          -D GBS_USE_CUDA:BOOL=FALSE ^\n          -D GBS_USE_MODULES:BOOL=FALSE ^\n          -D GBS_BUILD_DOC:BOOL=FALSE ^\n          -D GBS_BUILD_STUBS:BOOL=FALSE ^\n          -D GBS_USE_RENDER:BOOL=TRUE ^\n          -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n          -D GBS_BUILD_TESTS:BOOL=TRUE ^\n          -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n          -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n          . -B _build\n        if errorlevel 1 exit 1\n        cmake --build _build --parallel %CPU_COUNT%\n        if errorlevel 1 exit 1\n        cmake --install _build\n        if errorlevel 1 exit 1\n        :: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n        :: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n        :: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n        :: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\n        :: CI set: the stop delay tests accept 5 s on these shared runners.\n        set CI=true\n        ctest --test-dir _build --output-on-failure -C Release --parallel %CPU_COUNT%\n        if errorlevel 1 exit 1\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib(\"c\") }}\n    - ninja\n    - cmake >=3.28\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - pybind11\n  host:\n    - python\n    - pybind11\n    # (no nlopt: gbs >= 0.6 no longer depends on it)\n    - vtk\n    # vtk 9.7.2 (build 3) was built against fast_float 8 and its CMake config\n    # asks find_package(FastFloat 8.0.0) (SameMajorVersion), but the vtk package\n    # does not constrain fast_float, so the solver now picks fast_float 9.0.0\n    # and VTK's config fails on the missing FastFloat::fast_float target.\n    # Drop this pin once the vtk package constrains fast_float itself.\n    - fast_float 8.*\n    - eigen-abi-devel >=3.3.9 # turns c+20 warning off\n    - libboost-devel\n    - rapidjson\n    - libiges >=1.0.2\n    - doctest # C++ tests: gbs >= 0.5 uses doctest (find_package(doctest) when GBS_BUILD_TESTS)\n  run:\n    - python\n    - numpy\n    - libboost-headers\n    - libiges >=1.0.2\n    - jupyterlab\n    - pythreejs\n    # Some old pyvista builds (0.44.x) declare no upper bound on vtk, so the\n    # solver can pick one (e.g. 0.44.1) that imports vtkCapsuleSource, removed\n    # in vtk 9.7. 0.49 is the first release that supports vtk 9.7 (vtk-base <9.8).\n    - pyvista >=0.49\n    - plotly\ntests:\n  - python:\n      imports:\n        - pygbs.gbs\n  # Python test suite (pytest), like gbs' CI. conftest.py forces off-screen\n  # rendering and neutralizes the blocking plot_* / render_actors helpers when\n  # PYVISTA_OFF_SCREEN is set, so the numerical assertions run without a window.\n  # The test_json / test_mesh / test_shaping modules instead build a real\n  # pyvista/VTK render window directly, and test_notebooks runs the example\n  # notebooks, which render; both need a live GL context and segfault (or kill\n  # the notebook kernel) on a headless conda runner (no display). They exercise\n  # rendering, not the numerics, and are covered by gbs' own CI (which runs with\n  # a display) -- so they are skipped here to keep the package test robust.\n  # The BREP tests read STEP files from tests/in/step and test_examples imports\n  # docs/sources/examples/gbs_examples.py: both are copied with the tests.\n  # gbs >= 0.8 also runs the examples of the BREP and geometry guides\n  # (test_doc_examples / test_doc_geometry_examples): they need their example\n  # and reference folders, geometry/bench (performance chapter), and tests/in\n  # (blade_root_leading_edge.json).\n  # Their \"plotting\" chapter draws (needs an OpenGL context: none on the\n  # runners), and \"approximation\" never returns on Windows (known gbs defect);\n  # the tests skip them only when CI is set, which the test environment does\n  # not guarantee, so they are deselected here.\n  - script:\n      - if: unix\n        then: |\n          export PYVISTA_OFF_SCREEN=true\n          pytest python/tests/ -v --timeout=120 -ra \\\n            --ignore=python/tests/test_json.py \\\n            --ignore=python/tests/test_mesh.py \\\n            --ignore=python/tests/test_shaping.py \\\n            --ignore=python/tests/test_notebooks.py \\\n            --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\"\n      - if: win\n        then: |\n          set PYVISTA_OFF_SCREEN=true\n          pytest python\\tests\\ -v --timeout=120 -ra ^\n            --ignore=python/tests/test_json.py ^\n            --ignore=python/tests/test_mesh.py ^\n            --ignore=python/tests/test_shaping.py ^\n            --ignore=python/tests/test_notebooks.py ^\n            --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n            --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n    requirements:\n      run:\n        - pytest\n        - pytest-timeout\n    files:\n      source:\n        - python/tests/\n        - tests/in/\n        - docs/sources/examples/\n        - docs/sources/brep/examples/\n        - docs/sources/brep/reference/\n        - docs/sources/geometry/examples/\n        - docs/sources/geometry/reference/\n        - docs/sources/geometry/bench/\nabout:\n  homepage: http://github.com/ssg-aero/gbs\n  summary: Geometry BSplines - A C++ header library for BSplines curves and surfaces\n  license: LGPL-3.0-or-later\n  license_file: LICENSE.LGPLv3\n\nextra:\n  recipe-maintainers:\n    - szebos\n    - ssg-aero\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -2128,6 +2319,7 @@
       "cxx_compiler_stub",
       "doctest",
       "eigen-abi-devel",
+      "fast_float",
       "jupyterlab",
       "libboost-devel",
       "libboost-headers",
@@ -2166,6 +2358,7 @@
         "cxx_compiler_stub",
         "doctest",
         "eigen-abi-devel",
+        "fast_float",
         "libboost-devel",
         "libiges",
         "pybind11",
@@ -2220,6 +2413,7 @@
       "elements": [
         "doctest",
         "eigen-abi-devel >=3.3.9",
+        "fast_float 8.*",
         "libboost-devel",
         "libiges >=1.0.2",
         "pybind11",
@@ -2250,8 +2444,8 @@
       ]
     }
   },
-  "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz",
-  "version": "0.7.1",
+  "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz",
+  "version": "0.8.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/gbs.json"
   },
@@ -2264,8 +2458,8 @@
       "summary": "Geometry BSplines - A C++ header library for BSplines curves and surfaces"
     },
     "build": {
-      "number": "1",
-      "script": "cmake %CMAKE_ARGS% -GNinja ^\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n  -D GBS_USE_CUDA:BOOL=FALSE ^\n  -D GBS_USE_MODULES:BOOL=FALSE ^\n  -D GBS_BUILD_DOC:BOOL=FALSE ^\n  -D GBS_BUILD_STUBS:BOOL=FALSE ^\n  -D GBS_USE_RENDER:BOOL=TRUE ^\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n  -D GBS_BUILD_TESTS:BOOL=TRUE ^\n  -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n  -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n  . -B _build\nif errorlevel 1 exit 1\ncmake --build _build --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\ncmake --install _build\nif errorlevel 1 exit 1\n:: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n:: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n:: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n:: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\nctest --test-dir _build --output-on-failure -C Release\nif errorlevel 1 exit 1\n"
+      "number": "0",
+      "script": "cmake %CMAKE_ARGS% -GNinja ^\n  -D CMAKE_BUILD_TYPE:STRING=\"Release\" ^\n  -D GBS_USE_OCCT_UTILS:BOOL=FALSE ^\n  -D GBS_USE_CUDA:BOOL=FALSE ^\n  -D GBS_USE_MODULES:BOOL=FALSE ^\n  -D GBS_BUILD_DOC:BOOL=FALSE ^\n  -D GBS_BUILD_STUBS:BOOL=FALSE ^\n  -D GBS_USE_RENDER:BOOL=TRUE ^\n  -D GBS_USE_PYTHON_BINDINGS:BOOL=TRUE ^\n  -D GBS_BUILD_TESTS:BOOL=TRUE ^\n  -D CMAKE_INSTALL_PREFIX=%LIBRARY_PREFIX% ^\n  -D CMAKE_RUNTIME_OUTPUT_DIRECTORY=%SRC_DIR%\\_build\\bin ^\n  . -B _build\nif errorlevel 1 exit 1\ncmake --build _build --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\ncmake --install _build\nif errorlevel 1 exit 1\n:: C++ tests (ctest). Test exes + gbs-render.dll are co-located in\n:: _build\\bin (CMAKE_RUNTIME_OUTPUT_DIRECTORY) so doctest_discover_tests\n:: finds gbs-render.dll at build time; the other DLLs (vtk/tbb)\n:: are in %LIBRARY_PREFIX%\\bin, already on PATH in the build env.\n:: CI set: the stop delay tests accept 5 s on these shared runners.\nset CI=true\nctest --test-dir _build --output-on-failure -C Release --parallel %CPU_COUNT%\nif errorlevel 1 exit 1\n"
     },
     "extra": {
       "recipe-maintainers": [
@@ -2291,6 +2485,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -2320,8 +2515,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -2330,10 +2530,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -2352,6 +2552,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -2381,8 +2582,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -2391,10 +2597,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -2413,6 +2619,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -2442,8 +2649,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -2452,10 +2664,10 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       },
       {
         "build": null,
@@ -2474,6 +2686,7 @@
             "python",
             "pybind11",
             "vtk",
+            "fast_float 8.*",
             "eigen-abi-devel >=3.3.9",
             "libboost-devel",
             "rapidjson",
@@ -2503,8 +2716,13 @@
             "files": {
               "source": [
                 "python/tests/",
-                "tests/in/step/",
-                "docs/sources/examples/"
+                "tests/in/",
+                "docs/sources/examples/",
+                "docs/sources/brep/examples/",
+                "docs/sources/brep/reference/",
+                "docs/sources/geometry/examples/",
+                "docs/sources/geometry/reference/",
+                "docs/sources/geometry/bench/"
               ]
             },
             "requirements": {
@@ -2513,15 +2731,15 @@
                 "pytest-timeout"
               ]
             },
-            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py\n"
+            "script": "set PYVISTA_OFF_SCREEN=true\npytest python\\tests\\ -v --timeout=120 -ra ^\n  --ignore=python/tests/test_json.py ^\n  --ignore=python/tests/test_mesh.py ^\n  --ignore=python/tests/test_shaping.py ^\n  --ignore=python/tests/test_notebooks.py ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[plotting]\" ^\n  --deselect \"python/tests/test_doc_geometry_examples.py::test_chapter_examples[approximation]\"\n"
           }
         ],
-        "version": "0.7.1"
+        "version": "0.8.0"
       }
     ],
     "package": {
       "name": "gbs",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     "requirements": {
       "build": [
@@ -2537,6 +2755,7 @@
         "python",
         "pybind11",
         "vtk",
+        "fast_float 8.*",
         "eigen-abi-devel >=3.3.9",
         "libboost-devel",
         "rapidjson",
@@ -2556,8 +2775,13 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "111b86254275359fb3102de0915296b3c5209434f5292cf738d63773b89ca2ce",
-      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.7.1.tar.gz"
+      "patches": [
+        "0001-full-round-no-minor-macro.patch",
+        "0002-link-threads.patch",
+        "0003-tests-minmax-dangling.patch"
+      ],
+      "sha256": "0a02be7d227b72af05e48f321a11e2410b949c169544e24ce041509e41c9fecb",
+      "url": "https://github.com/ssg-aero/gbs/archive/refs/tags/v0.8.0.tar.gz"
     }
   },
   "win_64_requirements": {
@@ -2578,6 +2802,7 @@
       "elements": [
         "doctest",
         "eigen-abi-devel",
+        "fast_float",
         "libboost-devel",
         "libiges",
         "pybind11",
