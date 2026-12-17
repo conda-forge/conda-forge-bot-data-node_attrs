@@ -14,8 +14,8 @@
       "tooling_branch_name": "main"
     }
   },
-  "feedstock_hash": "892514acf417162a85666143221ec1332407e264",
-  "feedstock_hash_ts": 1796751388,
+  "feedstock_hash": "0bd2361e0ba69ce18fff5f8211eb4bc532ae9679",
+  "feedstock_hash_ts": 1797526858,
   "feedstock_name": "ferreus-rbf",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -47,6 +47,7 @@
     },
     "extra": {
       "recipe-maintainers": [
+        "graphic-goose",
         "conda-forge/geoh5py"
       ]
     },
@@ -207,6 +208,7 @@
     },
     "extra": {
       "recipe-maintainers": [
+        "graphic-goose",
         "conda-forge/geoh5py"
       ]
     },
@@ -472,6 +474,7 @@
     },
     "extra": {
       "recipe-maintainers": [
+        "graphic-goose",
         "conda-forge/geoh5py"
       ]
     },
@@ -627,7 +630,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/ferreus-rbf.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: ferreus-rbf\n  version: \"0.3.0\"\n  # Upstream tags releases as vMAJOR.MINOR (0.3.0 is tagged v0.3) and does not\n  # publish an sdist to PyPI, so the GitHub tag archive is the source.\n  tag: v0.3\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/graphic-goose/ferreus_rbf_rs/archive/refs/tags/${{ tag }}.tar.gz\n  sha256: 164ee7dc01e00c6287ba3dd536dfdc0d2d290353d3d1c29e14ae97b757f9b16a\n\nbuild:\n  number: 0\n  skip: is_abi3 and not is_python_min\n  python:\n    version_independent: ${{ is_abi3 }}\n  script:\n    env:\n      CARGO_PROFILE_RELEASE_STRIP: symbols\n      CARGO_PROFILE_RELEASE_LTO: fat\n    content:\n      # The Python bindings are one member of a Cargo workspace.\n      - ${{ PYTHON }} -m pip install ./py_ferreus_rbf -vv --no-deps --no-build-isolation\n      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\nrequirements:\n  build:\n    - if: build_platform != host_platform\n      then:\n        - python\n        - cross-python_${{ host_platform }}\n        - maturin >=1.8,<2\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n  host:\n    - if: is_abi3\n      then: python-abi3\n    - python\n    - pip\n    - maturin >=1.8,<2\n  run:\n    - python\n    - numpy >=1.24\n\ntests:\n  - python:\n      imports:\n        - ferreus_rbf\n        - ferreus_rbf.interpolant_config\n      pip_check: true\n      python_version:\n        - if: is_abi3\n          then: ${{ python_min }}.*\n        - \"*\"\n  - package_contents:\n      site_packages:\n        - ferreus_rbf/__init__.py\n        - ferreus_rbf/py.typed\n        - ferreus_rbf/${{ 'ferreus_rbf.abi3.so' if unix else 'ferreus_rbf.pyd' }}\n  - if: is_abi3\n    then:\n      requirements:\n        run:\n          - abi3audit\n      script:\n        - if: unix\n          then: abi3audit $SP_DIR/ferreus_rbf/ferreus_rbf.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n          else: abi3audit %SP_DIR%\\ferreus_rbf\\ferreus_rbf.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n  - script:\n      interpreter: python\n      content: |\n        import numpy as np\n        from ferreus_rbf import RBFInterpolator, RBFTestFunctions\n        from ferreus_rbf.interpolant_config import InterpolantSettings, RBFKernelType\n\n        rng = np.random.default_rng(42)\n        points = rng.random((100, 2))\n        values = RBFTestFunctions.franke_2d(points)\n        rbfi = RBFInterpolator(points, values, InterpolantSettings(RBFKernelType.ThinPlateSpline))\n        np.testing.assert_allclose(rbfi.evaluate(points), values, atol=1e-6)\n\nabout:\n  homepage: https://github.com/graphic-goose/ferreus_rbf_rs\n  repository: https://github.com/graphic-goose/ferreus_rbf_rs\n  documentation: https://graphic-goose.github.io/ferreus_rbf_rs/ferreus_rbf/\n  license: MIT\n  license_file:\n    - py_ferreus_rbf/LICENSE\n    - THIRDPARTY.yml\n  summary: Fast, memory efficient radial basis function (RBF) interpolation library\n  description: |\n    Python bindings for ferreus_rbf, a Rust library for global radial basis\n    function (RBF) interpolation in 1D, 2D and 3D. It combines a domain\n    decomposition preconditioner with the fast multipole method to scale to\n    datasets with millions of points, and provides fast 3D isosurface\n    extraction.\n\nextra:\n  recipe-maintainers:\n    - conda-forge/geoh5py\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: ferreus-rbf\n  version: \"0.3.0\"\n  # Upstream tags releases as vMAJOR.MINOR (0.3.0 is tagged v0.3) and does not\n  # publish an sdist to PyPI, so the GitHub tag archive is the source.\n  tag: v0.3\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/graphic-goose/ferreus_rbf_rs/archive/refs/tags/${{ tag }}.tar.gz\n  sha256: 164ee7dc01e00c6287ba3dd536dfdc0d2d290353d3d1c29e14ae97b757f9b16a\n\nbuild:\n  number: 0\n  skip: is_abi3 and not is_python_min\n  python:\n    version_independent: ${{ is_abi3 }}\n  script:\n    env:\n      CARGO_PROFILE_RELEASE_STRIP: symbols\n      CARGO_PROFILE_RELEASE_LTO: fat\n    content:\n      # The Python bindings are one member of a Cargo workspace.\n      - ${{ PYTHON }} -m pip install ./py_ferreus_rbf -vv --no-deps --no-build-isolation\n      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\nrequirements:\n  build:\n    - if: build_platform != host_platform\n      then:\n        - python\n        - cross-python_${{ host_platform }}\n        - maturin >=1.8,<2\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n  host:\n    - if: is_abi3\n      then: python-abi3\n    - python\n    - pip\n    - maturin >=1.8,<2\n  run:\n    - python\n    - numpy >=1.24\n\ntests:\n  - python:\n      imports:\n        - ferreus_rbf\n        - ferreus_rbf.interpolant_config\n      pip_check: true\n      python_version:\n        - if: is_abi3\n          then: ${{ python_min }}.*\n        - \"*\"\n  - package_contents:\n      site_packages:\n        - ferreus_rbf/__init__.py\n        - ferreus_rbf/py.typed\n        - ferreus_rbf/${{ 'ferreus_rbf.abi3.so' if unix else 'ferreus_rbf.pyd' }}\n  - if: is_abi3\n    then:\n      requirements:\n        run:\n          - abi3audit\n      script:\n        - if: unix\n          then: abi3audit $SP_DIR/ferreus_rbf/ferreus_rbf.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n          else: abi3audit %SP_DIR%\\ferreus_rbf\\ferreus_rbf.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n  - script:\n      interpreter: python\n      content: |\n        import numpy as np\n        from ferreus_rbf import RBFInterpolator, RBFTestFunctions\n        from ferreus_rbf.interpolant_config import InterpolantSettings, RBFKernelType\n\n        rng = np.random.default_rng(42)\n        points = rng.random((100, 2))\n        values = RBFTestFunctions.franke_2d(points)\n        rbfi = RBFInterpolator(points, values, InterpolantSettings(RBFKernelType.ThinPlateSpline))\n        np.testing.assert_allclose(rbfi.evaluate(points), values, atol=1e-6)\n\nabout:\n  homepage: https://github.com/graphic-goose/ferreus_rbf_rs\n  repository: https://github.com/graphic-goose/ferreus_rbf_rs\n  documentation: https://graphic-goose.github.io/ferreus_rbf_rs/ferreus_rbf/\n  license: MIT\n  license_file:\n    - py_ferreus_rbf/LICENSE\n    - THIRDPARTY.yml\n  summary: Fast, memory efficient radial basis function (RBF) interpolation library\n  description: |\n    Python bindings for ferreus_rbf, a Rust library for global radial basis\n    function (RBF) interpolation in 1D, 2D and 3D. It combines a domain\n    decomposition preconditioner with the fast multipole method to scale to\n    datasets with millions of points, and provides fast 3D isosurface\n    extraction.\n\nextra:\n  recipe-maintainers:\n    - graphic-goose\n    - conda-forge/geoh5py\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -761,6 +764,7 @@
     },
     "extra": {
       "recipe-maintainers": [
+        "graphic-goose",
         "conda-forge/geoh5py"
       ]
     },
