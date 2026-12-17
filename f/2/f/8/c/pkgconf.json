@@ -29,8 +29,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "8f04f87af23457a9c4493c2a0302180017a6d743",
-  "feedstock_hash_ts": 1795411039,
+  "feedstock_hash": "c10738145e7bee5c0be6426fb02539cf2c0ed279",
+  "feedstock_hash_ts": 1797469178,
   "feedstock_name": "pkgconf",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -43,7 +43,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -348,7 +348,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -535,7 +535,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -722,7 +722,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -1711,7 +1711,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -1898,7 +1898,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -2096,7 +2096,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/pkgconf.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"3.0.11\"\n  build_number: 1\n\nrecipe:\n  name: pkgconf-split\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/pkgconf/pkgconf/archive/pkgconf-${{ version }}.tar.gz\n  sha256: d2c8a0965d5b80dcc454cc999ad5edb8bfbc4d8e65cde7a6f19a5cb7ecaf3377\n\nbuild:\n  number: ${{ build_number }}\n\noutputs:\n  - staging:\n      name: pkgconf-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - meson\n        - ninja\n    build:\n      script:\n        file: build\n\n  - package:\n      name: libpkgconf\n    inherit: pkgconf-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n      run_constraints:\n        # older pkgconf packages ship the libpkgconf files themselves\n        - pkgconf ==${{ version }} *_${{ build_number }}\n    build:\n      files:\n        - if: linux\n          then:\n            - lib/libpkgconf.so.*\n        - if: osx\n          then:\n            - lib/libpkgconf.*.dylib\n        - if: win\n          then:\n            - Library/bin/pkgconf-*.dll\n    tests:\n      - package_contents:\n          # lib: would also require the import library on Windows,\n          # which lives in libpkgconf-devel; the dll is pkgconf-<soversion>.dll\n          files:\n            - if: linux\n              then:\n                - lib/libpkgconf.so.*\n            - if: osx\n              then:\n                - lib/libpkgconf.*.dylib\n            - if: win\n              then:\n                - Library/bin/pkgconf-*.dll\n\n  - package:\n      name: libpkgconf-devel\n    inherit: pkgconf-build\n    build:\n      files:\n        - include/pkgconf/**\n        - lib/pkgconfig/libpkgconf.pc\n        - Library/include/pkgconf/**\n        - Library/lib/pkgconfig/libpkgconf.pc\n        - if: linux\n          then:\n            - lib/libpkgconf.so\n        - if: osx\n          then:\n            - lib/libpkgconf.dylib\n        - if: win\n          then:\n            - Library/lib/pkgconf.lib\n    requirements:\n      run:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run_constraints:\n        # older pkgconf packages ship the libpkgconf files themselves\n        - pkgconf ==${{ version }} *_${{ build_number }}\n      run_exports:\n        - ${{ pin_subpackage('libpkgconf', upper_bound='x.x') }}\n    tests:\n      - package_contents:\n          include:\n            - pkgconf/libpkgconf/libpkgconf.h\n          files:\n            - if: unix\n              then:\n                - lib/pkgconfig/libpkgconf.pc\n              else:\n                - Library/lib/pkgconfig/libpkgconf.pc\n\n  - package:\n      name: pkgconf\n    inherit: pkgconf-build\n    build:\n      string: ${{ \"pkg_config_\" if compat == \"yes\" else \"\" }}h${{ hash }}_${{ build_number }}\n      variant:\n        use_keys:\n          - compat\n        down_prioritize_variant: ${{ 1 if compat == \"no\" else 0 }}\n      files:\n        include:\n          - bin/**\n          - share/**\n          - etc/conda/**\n          - Library/bin/*.exe\n          - Library/share/**\n        exclude:\n          - Library/bin/pkgconf-*.dll\n          # compat links are installed by the staging build\n          - if: compat != \"yes\"\n            then:\n              - bin/pkg-config\n              - bin/*-pkg-config\n              - Library/bin/pkg-config.exe\n    requirements:\n      host:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run_constraints:\n        - if: compat == \"yes\"\n          then:\n            # pkg-config symlinks clash with files from the pkg-config package\n            - pkg-config <0a0\n    tests:\n      - script:\n          - pkgconf --help\n          - pkgconf --variable pc_path pkg-config\n          - if: unix\n            then:\n              - test -f $PREFIX/bin/pkgconf.bin\n              - if: compat == \"yes\"\n                then:\n                  - test -L $PREFIX/bin/pkg-config\n                  - pkg-config --variable pc_path pkg-config\n                else:\n                  - test ! -e $PREFIX/bin/pkg-config\n            else:\n              - if: compat == \"yes\"\n                then:\n                  - pkg-config --variable pc_path pkg-config\n                else:\n                  - if exist %LIBRARY_PREFIX%\\bin\\pkg-config.exe exit 1\n              - if not exist %PREFIX%\\etc\\conda\\activate.d\\pkgconf_activate.bat exit 1\n              - if not exist %PREFIX%\\etc\\conda\\deactivate.d\\pkgconf_deactivate.bat exit 1\n\nabout:\n  license: MIT\n  license_file: COPYING\n  summary: package compiler and linker metadata toolkit\n  homepage: https://github.com/pkgconf/pkgconf\n  repository: https://github.com/pkgconf/pkgconf\n\nextra:\n  feedstock-name: pkgconf\n  recipe-maintainers:\n    - danielnachun\n    - isuruf\n",
+  "raw_meta_yaml": "context:\n  version: \"3.0.11\"\n  build_number: 2\n\nrecipe:\n  name: pkgconf-split\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/pkgconf/pkgconf/archive/pkgconf-${{ version }}.tar.gz\n  sha256: d2c8a0965d5b80dcc454cc999ad5edb8bfbc4d8e65cde7a6f19a5cb7ecaf3377\n\nbuild:\n  number: ${{ build_number }}\n\noutputs:\n  - staging:\n      name: pkgconf-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - meson\n        - ninja\n    build:\n      script:\n        file: build\n\n  - package:\n      name: libpkgconf\n    inherit: pkgconf-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n      run_constraints:\n        # older pkgconf packages ship the libpkgconf files themselves\n        - pkgconf ==${{ version }} *_${{ build_number }}\n    build:\n      files:\n        - if: linux\n          then:\n            - lib/libpkgconf.so.*\n        - if: osx\n          then:\n            - lib/libpkgconf.*.dylib\n        - if: win\n          then:\n            - Library/bin/pkgconf-*.dll\n    tests:\n      - package_contents:\n          # lib: would also require the import library on Windows,\n          # which lives in libpkgconf-devel; the dll is pkgconf-<soversion>.dll\n          files:\n            - if: linux\n              then:\n                - lib/libpkgconf.so.*\n            - if: osx\n              then:\n                - lib/libpkgconf.*.dylib\n            - if: win\n              then:\n                - Library/bin/pkgconf-*.dll\n\n  - package:\n      name: libpkgconf-devel\n    inherit: pkgconf-build\n    build:\n      files:\n        - include/pkgconf/**\n        - lib/pkgconfig/libpkgconf.pc\n        - Library/include/pkgconf/**\n        - Library/lib/pkgconfig/libpkgconf.pc\n        - if: linux\n          then:\n            - lib/libpkgconf.so\n        - if: osx\n          then:\n            - lib/libpkgconf.dylib\n        - if: win\n          then:\n            - Library/lib/pkgconf.lib\n    requirements:\n      run:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run_constraints:\n        # older pkgconf packages ship the libpkgconf files themselves\n        - pkgconf ==${{ version }} *_${{ build_number }}\n      run_exports:\n        - ${{ pin_subpackage('libpkgconf', upper_bound='x.x') }}\n    tests:\n      - package_contents:\n          include:\n            - pkgconf/libpkgconf/libpkgconf.h\n          files:\n            - if: unix\n              then:\n                - lib/pkgconfig/libpkgconf.pc\n              else:\n                - Library/lib/pkgconfig/libpkgconf.pc\n\n  - package:\n      name: pkgconf\n    inherit: pkgconf-build\n    build:\n      string: ${{ \"pkg_config_\" if compat == \"yes\" else \"\" }}h${{ hash }}_${{ build_number }}\n      variant:\n        use_keys:\n          - compat\n        down_prioritize_variant: ${{ 1 if compat == \"no\" else 0 }}\n      files:\n        include:\n          - bin/**\n          - share/**\n          - etc/conda/**\n          - Library/bin/*.exe\n          - Library/share/**\n        exclude:\n          - Library/bin/pkgconf-*.dll\n          # compat links are installed by the staging build\n          - if: compat != \"yes\"\n            then:\n              - bin/pkg-config\n              - bin/*-pkg-config\n              - Library/bin/pkg-config.exe\n    requirements:\n      host:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run:\n        - ${{ pin_subpackage('libpkgconf', exact=True) }}\n      run_constraints:\n        - if: compat == \"yes\"\n          then:\n            # pkg-config symlinks clash with files from the pkg-config package\n            - pkg-config <0a0\n    tests:\n      - script:\n          - pkgconf --help\n          - pkgconf --variable pc_path pkg-config\n          - if: unix\n            then:\n              - test -f $PREFIX/bin/pkgconf.bin\n              - if: compat == \"yes\"\n                then:\n                  - test -L $PREFIX/bin/pkg-config\n                  - pkg-config --variable pc_path pkg-config\n                else:\n                  - test ! -e $PREFIX/bin/pkg-config\n            else:\n              - if: compat == \"yes\"\n                then:\n                  - pkg-config --variable pc_path pkg-config\n                else:\n                  - if exist %LIBRARY_PREFIX%\\bin\\pkg-config.exe exit 1\n              - if not exist %PREFIX%\\etc\\conda\\activate.d\\pkgconf_activate.bat exit 1\n              - if not exist %PREFIX%\\etc\\conda\\deactivate.d\\pkgconf_deactivate.bat exit 1\n\nabout:\n  license: MIT\n  license_file: COPYING\n  summary: package compiler and linker metadata toolkit\n  homepage: https://github.com/pkgconf/pkgconf\n  repository: https://github.com/pkgconf/pkgconf\n\nextra:\n  feedstock-name: pkgconf\n  recipe-maintainers:\n    - danielnachun\n    - isuruf\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -2181,7 +2181,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
@@ -2369,7 +2369,7 @@
       "summary": "package compiler and linker metadata toolkit"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "script": {
         "file": "build"
       }
