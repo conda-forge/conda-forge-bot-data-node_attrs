@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nlibboost_devel:\n- '1.90'\nnumpy:\n- '2'\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_root_base6.38.6root_cxx_standard23.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nlibboost_devel:\n- '1.90'\nnumpy:\n- '2'\nroot_base:\n- 6.38.6\nroot_cxx_standard:\n- '23'\ntarget_platform:\n- linux-64\nzip_keys:\n- - root_base\n  - root_cxx_standard\n",
   "ci_support_migrations": {
     "libboost190": {
       "migration_number": 1,
@@ -25,8 +25,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "d04a5471079b3e27d1fc506a665ee952e9f1a58a",
-  "feedstock_hash_ts": 1794843402,
+  "feedstock_hash": "1277ee8d680ec6b9b9469787ea3578699aea31bd",
+  "feedstock_hash_ts": 1797558874,
   "feedstock_name": "acts",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -41,9 +41,9 @@
       "summary": "ACTS is an experiment-independent toolkit for (charged) particle track\nreconstruction in (high energy) physics experiments implemented in modern\nC++."
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build",
+        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build",
         "cmake -LH build",
         "cmake --build build --parallel=${CPU_COUNT}",
         "cmake --install build"
@@ -53,7 +53,8 @@
       "feedstock-name": "acts",
       "recipe-maintainers": [
         "matthewfeickert",
-        "paulgessinger"
+        "paulgessinger",
+        "olantwin"
       ]
     },
     "outputs": [
@@ -74,7 +75,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -95,7 +98,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -104,6 +108,192 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -127,7 +317,9 @@
       ],
       "host": [
         "libboost-devel",
-        "eigen"
+        "eigen",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "schema_version": 1,
@@ -154,17 +346,28 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "acts-core"
+      ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "linux_aarch64_meta_yaml": {
@@ -179,9 +382,9 @@
       "summary": "ACTS is an experiment-independent toolkit for (charged) particle track\nreconstruction in (high energy) physics experiments implemented in modern\nC++."
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build",
+        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build",
         "cmake -LH build",
         "cmake --build build --parallel=${CPU_COUNT}",
         "cmake --install build"
@@ -191,7 +394,8 @@
       "feedstock-name": "acts",
       "recipe-maintainers": [
         "matthewfeickert",
-        "paulgessinger"
+        "paulgessinger",
+        "olantwin"
       ]
     },
     "outputs": [
@@ -212,7 +416,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -233,7 +439,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -242,6 +449,192 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -265,7 +658,9 @@
       ],
       "host": [
         "libboost-devel",
-        "eigen"
+        "eigen",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "schema_version": 1,
@@ -292,17 +687,28 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "acts-core"
+      ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "cmake",
+        "cxx_compiler_stub",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "meta_yaml": {
@@ -317,9 +723,9 @@
       "summary": "ACTS is an experiment-independent toolkit for (charged) particle track\nreconstruction in (high energy) physics experiments implemented in modern\nC++."
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build",
+        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build",
         "cmake -LH build",
         "cmake --build build --parallel=${CPU_COUNT}",
         "cmake --install build",
@@ -330,7 +736,8 @@
       "feedstock-name": "acts",
       "recipe-maintainers": [
         "matthewfeickert",
-        "paulgessinger"
+        "paulgessinger",
+        "olantwin"
       ]
     },
     "outputs": [
@@ -351,7 +758,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -372,7 +781,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -381,6 +791,72 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -402,7 +878,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -423,7 +901,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -432,6 +911,72 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -453,7 +998,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -474,7 +1021,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -483,6 +1031,72 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -504,7 +1118,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -525,7 +1141,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -534,6 +1151,556 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "cxx_compiler_stub",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-arm64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-arm64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -557,7 +1724,9 @@
       ],
       "host": [
         "libboost-devel",
-        "eigen"
+        "eigen",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "schema_version": 1,
@@ -579,10 +1748,10 @@
       "summary": "ACTS is an experiment-independent toolkit for (charged) particle track\nreconstruction in (high energy) physics experiments implemented in modern\nC++."
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
-        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build",
+        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build",
         "cmake -LH build",
         "cmake --build build --parallel=${CPU_COUNT}",
         "cmake --install build"
@@ -592,7 +1761,8 @@
       "feedstock-name": "acts",
       "recipe-maintainers": [
         "matthewfeickert",
-        "paulgessinger"
+        "paulgessinger",
+        "olantwin"
       ]
     },
     "outputs": [
@@ -613,7 +1783,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -634,7 +1806,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -643,6 +1816,194 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -666,7 +2027,9 @@
       ],
       "host": [
         "libboost-devel",
-        "eigen"
+        "eigen",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "schema_version": 1,
@@ -693,17 +2056,28 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "acts-core"
+      ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "clangxx_osx-64",
+        "cmake",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "osx_arm64_meta_yaml": {
@@ -718,10 +2092,10 @@
       "summary": "ACTS is an experiment-independent toolkit for (charged) particle track\nreconstruction in (high energy) physics experiments implemented in modern\nC++."
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
-        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build",
+        "cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build",
         "cmake -LH build",
         "cmake --build build --parallel=${CPU_COUNT}",
         "cmake --install build"
@@ -731,7 +2105,8 @@
       "feedstock-name": "acts",
       "recipe-maintainers": [
         "matthewfeickert",
-        "paulgessinger"
+        "paulgessinger",
+        "olantwin"
       ]
     },
     "outputs": [
@@ -752,7 +2127,9 @@
           ],
           "host": [
             "libboost-devel",
-            "eigen"
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
           ],
           "run": []
         },
@@ -773,7 +2150,8 @@
                 "lib/cmake/Acts/Modules/FindTensorRT.cmake",
                 "lib/cmake/Acts/Modules/FindZSTD.cmake",
                 "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
-                "lib/cmake/Acts/ActsCoreTargets.cmake"
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
               ],
               "include": [
                 "Acts/*"
@@ -782,6 +2160,194 @@
                 "ActsCore"
               ]
             }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-arm64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-core",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "this_acts.sh",
+                "this_acts_withdeps.sh"
+              ],
+              "files": [
+                "lib/cmake/Acts/ActsConfigVersion.cmake",
+                "lib/cmake/Acts/ActsConfig.cmake",
+                "lib/cmake/Acts/Modules/FindFastJet.cmake",
+                "lib/cmake/Acts/Modules/FindPythia8.cmake",
+                "lib/cmake/Acts/Modules/FindSphinx.cmake",
+                "lib/cmake/Acts/Modules/FindTBB.cmake",
+                "lib/cmake/Acts/Modules/FindTensorRT.cmake",
+                "lib/cmake/Acts/Modules/FindZSTD.cmake",
+                "lib/cmake/Acts/Modules/Findonnxruntime.cmake",
+                "lib/cmake/Acts/ActsCoreTargets.cmake",
+                "lib/cmake/Acts/ActsCoreDependencies.cmake"
+              ],
+              "include": [
+                "Acts/*"
+              ],
+              "lib": [
+                "ActsCore"
+              ]
+            }
+          }
+        ],
+        "version": "48.5.0"
+      },
+      {
+        "build": null,
+        "name": "acts-plugin-root",
+        "requirements": {
+          "build": [
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "cmake",
+            "make",
+            "python 3.13.*",
+            "hatchling",
+            "numpy",
+            "sympy",
+            "particle"
+          ],
+          "host": [
+            "libboost-devel",
+            "eigen",
+            "root_base",
+            "root_cxx_standard",
+            "acts-core"
+          ],
+          "run": [
+            "acts-core"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "lib/cmake/Acts/ActsPluginRootTargets.cmake",
+                "lib/cmake/Acts/ActsPluginRootDependencies.cmake"
+              ],
+              "include": [
+                "ActsPlugins/Root/BlueprintBuilder.hpp",
+                "ActsPlugins/Root/TGeoDetectorElement.hpp"
+              ],
+              "lib": [
+                "ActsPluginRoot"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test-plugin-root/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "clangxx_osx-arm64",
+                "cmake",
+                "make",
+                "libboost-devel",
+                "eigen"
+              ]
+            },
+            "script": [
+              "export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"",
+              "cmake -S test-plugin-root -B test-build",
+              "cmake --build test-build",
+              "./test-build/acts_plugin_root_test"
+            ]
           }
         ],
         "version": "48.5.0"
@@ -805,7 +2371,9 @@
       ],
       "host": [
         "libboost-devel",
-        "eigen"
+        "eigen",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "schema_version": 1,
@@ -832,23 +2400,35 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "acts-core"
+      ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "clangxx_osx-arm64",
+        "cmake",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "outputs_names": {
     "__set__": true,
     "elements": [
-      "acts-core"
+      "acts-core",
+      "acts-plugin-root"
     ]
   },
   "parsing_error": false,
@@ -861,10 +2441,11 @@
   "pr_info": {
     "__lazy_json__": "pr_info/acts.json"
   },
-  "raw_meta_yaml": "context:\n  name: acts\n  version: \"48.5.0\"\n\nrecipe:\n  name: ${{ name }}-suite\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/acts-project/acts/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: f13781c4f8420eecf498952ea101100d23fed34fb0f5ad96a4f15c9475b0139b\n\nbuild:\n  number: 0\n  skip: win\n\noutputs:\n  - package:\n      name: ${{ name|lower }}-core\n\n    build:\n      script:\n        # due to https://github.com/conda-forge/z5py-feedstock/issues/24 and\n        # PR https://github.com/conda-forge/z5py-feedstock/commit/5fbcb9220d468f0e8f90dd39f3fbb7427dfc5e88\n        - if: osx\n          then: export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"\n        # ACTS_USE_SYSTEM_LIBS is to avoid ACTS installing with uv\n        - cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -S . -B build\n        - cmake -LH build\n        - cmake --build build --parallel=${CPU_COUNT}\n        - cmake --install build\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('cxx') }}\n        - cmake\n        - make\n        # Python needed to build codegen components in the build and\n        # Fatras/scripts/generate_particle_data_table.py, it is NOT used\n        # in the library build itself, so can just select a single Python.\n        # c.f. https://github.com/acts-project/acts/blob/d039b6d741bc145ab265e3c4537db07f6ac896d4/codegen/README.md#L3-L4\n        - python 3.13.*\n        - hatchling\n        - numpy\n        - sympy\n        - particle\n      host:\n        - libboost-devel\n        - eigen\n\n    tests:\n      - package_contents:\n          files:\n            - lib/cmake/Acts/ActsConfigVersion.cmake\n            - lib/cmake/Acts/ActsConfig.cmake\n            - lib/cmake/Acts/Modules/FindFastJet.cmake\n            - lib/cmake/Acts/Modules/FindPythia8.cmake\n            - lib/cmake/Acts/Modules/FindSphinx.cmake\n            - lib/cmake/Acts/Modules/FindTBB.cmake\n            - lib/cmake/Acts/Modules/FindTensorRT.cmake\n            - lib/cmake/Acts/Modules/FindZSTD.cmake\n            - lib/cmake/Acts/Modules/Findonnxruntime.cmake\n            - lib/cmake/Acts/ActsCoreTargets.cmake\n          include:\n            - Acts/*\n          lib:\n            - ActsCore\n          bin:\n            - this_acts.sh\n            - this_acts_withdeps.sh\n\nabout:\n  homepage: https://acts.readthedocs.io/\n  summary: |\n    ACTS is an experiment-independent toolkit for (charged) particle track\n    reconstruction in (high energy) physics experiments implemented in modern\n    C++.\n  description: |\n    The ACTS project provides high-level track reconstruction modules that can\n    be used for any tracking detector.\n    The tracking detector geometry description is optimized for efficient\n    navigation and fast extrapolation of tracks.\n    Converters for several common geometry description packages are available.\n    In addition to the algorithmic code, this project also provides an event data\n    model for the description of track parameters and measurements.\n  license: MPL-2.0\n  license_file: LICENSE\n  documentation: https://acts.readthedocs.io/\n  repository: https://github.com/acts-project/acts\n\nextra:\n  feedstock-name: acts\n  recipe-maintainers:\n    - matthewfeickert\n    - paulgessinger\n",
+  "raw_meta_yaml": "context:\n  version: \"48.5.0\"\n\nrecipe:\n  name: acts-suite\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/acts-project/acts/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: f13781c4f8420eecf498952ea101100d23fed34fb0f5ad96a4f15c9475b0139b\n\nbuild:\n  number: 1\n  skip:\n    - win\n    # ACTS needs C++23, so only build against the C++23 builds of ROOT\n    - root_cxx_standard != \"23\"\n\noutputs:\n  # Build ACTS once with the plugins, then split the installation into the\n  # core library and one package per plugin\n  - staging:\n      name: acts-build\n    build:\n      script:\n        # due to https://github.com/conda-forge/z5py-feedstock/issues/24 and\n        # PR https://github.com/conda-forge/z5py-feedstock/commit/5fbcb9220d468f0e8f90dd39f3fbb7427dfc5e88\n        - if: osx\n          then: export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"\n        # ACTS_USE_SYSTEM_LIBS is to avoid ACTS installing with uv\n        - cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=${PREFIX} -DACTS_USE_SYSTEM_LIBS=ON -DACTS_BUILD_PLUGIN_ROOT=ON -S . -B build\n        - cmake -LH build\n        - cmake --build build --parallel=${CPU_COUNT}\n        - cmake --install build\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('cxx') }}\n        - cmake\n        - make\n        # Python needed to build codegen components in the build and\n        # Fatras/scripts/generate_particle_data_table.py, it is NOT used\n        # in the library build itself, so can just select a single Python.\n        # c.f. https://github.com/acts-project/acts/blob/d039b6d741bc145ab265e3c4537db07f6ac896d4/codegen/README.md#L3-L4\n        - python 3.13.*\n        - hatchling\n        - numpy\n        - sympy\n        - particle\n      host:\n        - libboost-devel\n        - eigen\n        - root_base\n        - root_cxx_standard\n\n  - package:\n      name: acts-core\n    inherit: acts-build\n    build:\n      files:\n        # Keep in sync with the files of acts-plugin-root\n        exclude:\n          - lib/libActsPluginRoot*\n          - include/ActsPlugins/Root/**\n          - lib/cmake/Acts/ActsPluginRoot*.cmake\n      # Fail if the core library links ROOT (or anything else that isn't a\n      # run dependency)\n      dynamic_linking:\n        overlinking_behavior: error\n    # The core library doesn't use ROOT. It is built once per ROOT variant\n    # together with the plugins, which pin it exactly.\n    requirements:\n      # Repeat the toolchain so the linking checks can attribute the system\n      # and compiler runtime libraries\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('cxx') }}\n      ignore_run_exports:\n        from_package:\n          - root_base\n          - root_cxx_standard\n\n    tests:\n      - package_contents:\n          files:\n            - lib/cmake/Acts/ActsConfigVersion.cmake\n            - lib/cmake/Acts/ActsConfig.cmake\n            - lib/cmake/Acts/Modules/FindFastJet.cmake\n            - lib/cmake/Acts/Modules/FindPythia8.cmake\n            - lib/cmake/Acts/Modules/FindSphinx.cmake\n            - lib/cmake/Acts/Modules/FindTBB.cmake\n            - lib/cmake/Acts/Modules/FindTensorRT.cmake\n            - lib/cmake/Acts/Modules/FindZSTD.cmake\n            - lib/cmake/Acts/Modules/Findonnxruntime.cmake\n            - lib/cmake/Acts/ActsCoreTargets.cmake\n            - lib/cmake/Acts/ActsCoreDependencies.cmake\n          include:\n            - Acts/*\n          lib:\n            - ActsCore\n          bin:\n            - this_acts.sh\n            - this_acts_withdeps.sh\n\n  - package:\n      name: acts-plugin-root\n    inherit: acts-build\n    build:\n      string: cxx${{ root_cxx_standard }}_h${{ hash }}_${{ build_number }}\n      # Keep in sync with the files excluded from acts-core\n      files:\n        - lib/libActsPluginRoot*\n        - include/ActsPlugins/Root/**\n        - lib/cmake/Acts/ActsPluginRoot*.cmake\n      dynamic_linking:\n        overlinking_behavior: error\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('cxx') }}\n      host:\n        - ${{ pin_subpackage('acts-core', exact=True) }}\n        - root_base\n        - root_cxx_standard\n      run:\n        - ${{ pin_subpackage('acts-core', exact=True) }}\n\n    tests:\n      - package_contents:\n          files:\n            - lib/cmake/Acts/ActsPluginRootTargets.cmake\n            - lib/cmake/Acts/ActsPluginRootDependencies.cmake\n          include:\n            - ActsPlugins/Root/BlueprintBuilder.hpp\n            - ActsPlugins/Root/TGeoDetectorElement.hpp\n          lib:\n            - ActsPluginRoot\n      - files:\n          recipe:\n            - test-plugin-root/\n        requirements:\n          run:\n            # On macOS, root_base requires the libcxx-devel of the LLVM it\n            # was built with (for cling). This can be older than the default\n            # compiler, and there may be no cxx-compiler build for that LLVM\n            # version, so let the solver pick a matching clangxx.\n            - if: osx\n              then: clangxx_${{ target_platform }}\n              else: ${{ compiler('cxx') }}\n            - cmake\n            - make\n            - libboost-devel\n            - eigen\n        script:\n          - if: osx\n            then: export CXXFLAGS=\"${CXXFLAGS} -D_LIBCPP_DISABLE_AVAILABILITY\"\n          - cmake -S test-plugin-root -B test-build\n          - cmake --build test-build\n          - ./test-build/acts_plugin_root_test\n\nabout:\n  homepage: https://acts.readthedocs.io/\n  summary: |\n    ACTS is an experiment-independent toolkit for (charged) particle track\n    reconstruction in (high energy) physics experiments implemented in modern\n    C++.\n  description: |\n    The ACTS project provides high-level track reconstruction modules that can\n    be used for any tracking detector.\n    The tracking detector geometry description is optimized for efficient\n    navigation and fast extrapolation of tracks.\n    Converters for several common geometry description packages are available.\n    In addition to the algorithmic code, this project also provides an event data\n    model for the description of track parameters and measurements.\n  license: MPL-2.0\n  license_file: LICENSE\n  documentation: https://acts.readthedocs.io/\n  repository: https://github.com/acts-project/acts\n\nextra:\n  feedstock-name: acts\n  recipe-maintainers:\n    - matthewfeickert\n    - paulgessinger\n    - olantwin\n",
   "req": {
     "__set__": true,
     "elements": [
+      "acts-core",
       "c_stdlib_stub",
       "cmake",
       "cxx_compiler_stub",
@@ -875,6 +2456,8 @@
       "numpy",
       "particle",
       "python",
+      "root_base",
+      "root_cxx_standard",
       "sympy"
     ]
   },
@@ -896,22 +2479,36 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "c_stdlib_stub",
+        "clang-compiler-activation",
         "cxx_compiler_stub",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "c_stdlib_stub",
+        "clang-compiler-activation",
         "cxx_compiler_stub"
       ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "clangxx_osx-64",
+        "clangxx_osx-arm64",
+        "cmake",
+        "cxx_compiler_stub",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "strong_exports": false,
@@ -933,17 +2530,30 @@
     "host": {
       "__set__": true,
       "elements": [
+        "acts-core",
         "eigen",
-        "libboost-devel"
+        "libboost-devel",
+        "root_base",
+        "root_cxx_standard"
       ]
     },
     "run": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "acts-core"
+      ]
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "clangxx_osx-64",
+        "clangxx_osx-arm64",
+        "cmake",
+        "cxx_compiler_stub",
+        "eigen",
+        "libboost-devel",
+        "make"
+      ]
     }
   },
   "url": "https://github.com/acts-project/acts/archive/refs/tags/v48.5.0.tar.gz",
