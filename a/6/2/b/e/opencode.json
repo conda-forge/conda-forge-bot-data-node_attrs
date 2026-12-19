@@ -23,8 +23,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "3385fc775c35d0a64f81a13c2292b676757f28d4",
-  "feedstock_hash_ts": 1797671644,
+  "feedstock_hash": "d96df721df8dc29d5f7478cdc4e77ae3396dfea5",
+  "feedstock_hash_ts": 1797721672,
   "feedstock_name": "opencode",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -91,12 +91,12 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       }
     ],
     "package": {
       "name": "opencode",
-      "version": "2.6.3"
+      "version": "2.6.5"
     },
     "requirements": {
       "build": [
@@ -121,8 +121,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093",
-      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.3.tar.gz"
+      "sha256": "041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f",
+      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.5.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -223,12 +223,12 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       }
     ],
     "package": {
       "name": "opencode",
-      "version": "2.6.3"
+      "version": "2.6.5"
     },
     "requirements": {
       "build": [
@@ -253,8 +253,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093",
-      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.3.tar.gz"
+      "sha256": "041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f",
+      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.5.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -355,7 +355,7 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       },
       {
         "build": null,
@@ -397,7 +397,7 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       },
       {
         "build": null,
@@ -440,12 +440,12 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       }
     ],
     "package": {
       "name": "opencode",
-      "version": "2.6.3"
+      "version": "2.6.5"
     },
     "requirements": {
       "build": [
@@ -471,8 +471,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093",
-      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.3.tar.gz"
+      "sha256": "041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f",
+      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.5.tar.gz"
     }
   },
   "name": "opencode",
@@ -491,7 +491,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/opencode.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: opencode\n  version: \"2.6.3\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093\n\nbuild:\n  number: 0\n  skip:\n    # The conda-forge Bun package cannot compile standalone macOS executables yet.\n    - osx\n  script:\n    file: build.sh\n    interpreter: brush\n  dynamic_linking:\n    # bun --compile appends the app to the bun executable, patching it would\n    # corrupt that payload. bun already uses $ORIGIN/../lib as its rpath.\n    binary_relocation: false\n\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - brush\n    - bun >=1.4.4,<2\n    # Rune Web requires the upstream Rust toolchain and lockfile-matched glue generator.\n    - rust 1.99.1.*\n    - rust-std-wasm32-unknown-unknown 1.99.1.*\n    - wasm-bindgen-cli 0.2.129.*\n    - clang\n    - llvm-tools\n    - powershell\n    - if: win\n      then: m2-coreutils\n  host:\n    - bun >=1.4.4,<2\n  run:\n    # The opencode binary is a copy of bun with the app appended, so it links\n    # the same shared libraries as bun. Pinning the exact bun build lets the\n    # bun feedstock own that list through its run dependencies.\n    - ${{ pin_compatible('bun', exact=True) }}\n    # The build does not embed ripgrep; the binary resolves it from PATH at runtime.\n    - ripgrep\n\ntests:\n  - package_contents:\n      bin:\n        - opencode\n  - script:\n      - opencode --version\n      - opencode --help\n      # Actually start the server: this is the code path that broke when built\n      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named\n      # exports). stdio mode binds, prints {\"url\":...} and exits on stdin EOF; a\n      # broken build dies at import time with a non-zero exit code.\n      - if: win\n        then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL\n        else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null\n\nabout:\n  homepage: https://opencode.ai\n  summary: The open source coding agent\n  license: MIT\n  license_file:\n    - LICENSE\n    - third-party-licenses.txt\n    - packages/desktop/THIRD_PARTY_NOTICES.md\n  documentation: https://opencode.ai/docs\n  repository: https://github.com/anomalyco/opencode\n\nextra:\n  recipe-maintainers:\n    - killua156\n    - eunos-1128\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: opencode\n  version: \"2.6.5\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/anomalyco/opencode/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f\n\nbuild:\n  number: 0\n  skip:\n    # The conda-forge Bun package cannot compile standalone macOS executables yet.\n    - osx\n  script:\n    file: build.sh\n    interpreter: brush\n  dynamic_linking:\n    # bun --compile appends the app to the bun executable, patching it would\n    # corrupt that payload. bun already uses $ORIGIN/../lib as its rpath.\n    binary_relocation: false\n\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - brush\n    - bun >=1.4.4,<2\n    # Rune Web requires the upstream Rust toolchain and lockfile-matched glue generator.\n    - rust 1.99.1.*\n    - rust-std-wasm32-unknown-unknown 1.99.1.*\n    - wasm-bindgen-cli 0.2.129.*\n    - clang\n    - llvm-tools\n    - powershell\n    - if: win\n      then: m2-coreutils\n  host:\n    - bun >=1.4.4,<2\n  run:\n    # The opencode binary is a copy of bun with the app appended, so it links\n    # the same shared libraries as bun. Pinning the exact bun build lets the\n    # bun feedstock own that list through its run dependencies.\n    - ${{ pin_compatible('bun', exact=True) }}\n    # The build does not embed ripgrep; the binary resolves it from PATH at runtime.\n    - ripgrep\n\ntests:\n  - package_contents:\n      bin:\n        - opencode\n  - script:\n      - opencode --version\n      - opencode --help\n      # Actually start the server: this is the code path that broke when built\n      # against bun 1.4.2 (its built-in ws lacks the extension/subprotocol named\n      # exports). stdio mode binds, prints {\"url\":...} and exits on stdin EOF; a\n      # broken build dies at import time with a non-zero exit code.\n      - if: win\n        then: set OPENCODE_DISABLE_MODELS_FETCH=1&& opencode serve --stdio < NUL\n        else: OPENCODE_DISABLE_MODELS_FETCH=1 opencode serve --stdio < /dev/null\n\nabout:\n  homepage: https://opencode.ai\n  summary: The open source coding agent\n  license: MIT\n  license_file:\n    - LICENSE\n    - third-party-licenses.txt\n    - packages/desktop/THIRD_PARTY_NOTICES.md\n  documentation: https://opencode.ai/docs\n  repository: https://github.com/anomalyco/opencode\n\nextra:\n  recipe-maintainers:\n    - killua156\n    - eunos-1128\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -584,8 +584,8 @@
       "elements": []
     }
   },
-  "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.3.tar.gz",
-  "version": "2.6.3",
+  "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.5.tar.gz",
+  "version": "2.6.5",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/opencode.json"
   },
@@ -654,12 +654,12 @@
             ]
           }
         ],
-        "version": "2.6.3"
+        "version": "2.6.5"
       }
     ],
     "package": {
       "name": "opencode",
-      "version": "2.6.3"
+      "version": "2.6.5"
     },
     "requirements": {
       "build": [
@@ -685,8 +685,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "1974a10613c5fdc5e5ee2bda9f3f2cb765e2856cd31399ed2211240d78aec093",
-      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.3.tar.gz"
+      "sha256": "041fc07d28077f657c7d9350af017a7080d9a40fd640707c7e2a3c1577e1e63f",
+      "url": "https://github.com/anomalyco/opencode/archive/refs/tags/v2.6.5.tar.gz"
     }
   },
   "win_64_requirements": {
