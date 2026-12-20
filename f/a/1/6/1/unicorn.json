@@ -10,47 +10,50 @@
   },
   "conda-forge.yml": {
     "build_platform": {
-      "linux_ppc64le": "linux_64"
+      "linux_64": "linux_64",
+      "linux_aarch64": "linux_aarch64",
+      "linux_ppc64le": "linux_64",
+      "osx_64": "osx_64",
+      "osx_arm64": "osx_arm64",
+      "win_64": "win_64"
     },
-    "conda_build": {
-      "pkg_format": "2"
-    },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
     },
     "provider": {
-      "linux_aarch64": "default",
+      "linux_aarch64": "github_actions",
       "osx_arm64": "default",
       "win_64": "default"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "c82c20308d1bba8d0d9e71f5239e428f5547646f",
-  "feedstock_hash_ts": 1794090890,
+  "feedstock_hash": "58bd5982010b5418abdfe224961ad84ce5a8643f",
+  "feedstock_hash_ts": 1797774011,
   "feedstock_name": "unicorn",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -64,9 +67,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -76,15 +81,44 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -100,23 +134,212 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
           ],
-          "imports": [
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -126,12 +349,10 @@
         "pkgconf",
         "cmake",
         "make"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -167,30 +388,31 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
   "linux_aarch64_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -204,9 +426,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -216,18 +440,50 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -240,23 +496,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -266,12 +723,10 @@
         "pkgconf",
         "cmake",
         "make"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -283,8 +738,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_linux-aarch64",
         "make",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -307,30 +764,31 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
   "linux_ppc64le_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -344,9 +802,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -356,18 +816,50 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -380,23 +872,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -406,12 +1099,10 @@
         "pkgconf",
         "cmake",
         "make"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -423,8 +1114,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_linux-ppc64le",
         "make",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -447,30 +1140,31 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
   "meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -484,9 +1178,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -496,15 +1192,44 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -520,43 +1245,35 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
-          ],
-          "imports": [
-            "unicorn"
-          ],
-          "requires": [
-            "pip"
-          ]
-        }
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       },
       {
-        "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
-        },
-        "name": "unicorn",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "pkgconf",
-            "cmake",
-            "make"
-          ]
-        },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
-      },
-      {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -572,43 +1289,35 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
-          ],
-          "imports": [
-            "unicorn"
-          ],
-          "requires": [
-            "pip"
-          ]
-        }
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       },
       {
-        "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
-        },
-        "name": "unicorn",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "pkgconf",
-            "cmake",
-            "make"
-          ]
-        },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
-      },
-      {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -624,43 +1333,35 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
-          ],
-          "imports": [
-            "unicorn"
-          ],
-          "requires": [
-            "pip"
-          ]
-        }
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       },
       {
-        "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
-        },
-        "name": "unicorn",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "pkgconf",
-            "cmake",
-            "make"
-          ]
-        },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
-      },
-      {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -676,43 +1377,35 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
-          ],
-          "imports": [
-            "unicorn"
-          ],
-          "requires": [
-            "pip"
-          ]
-        }
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       },
       {
-        "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
-        },
-        "name": "unicorn",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "pkgconf",
-            "cmake",
-            "make"
-          ]
-        },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
-      },
-      {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
           "build": [],
@@ -728,25 +1421,1188 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
-          ],
-          "imports": [
-            "unicorn"
-          ],
-          "requires": [
-            "pip"
-          ]
-        }
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       },
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
+        },
+        "name": "unicorn",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
           ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-aarch64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
+        },
+        "name": "unicorn",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_linux-ppc64le"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
+        },
+        "name": "unicorn",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
+        },
+        "name": "unicorn",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -756,18 +2612,40 @@
             "pkgconf",
             "cmake",
             "ninja"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "if not exist %LIBRARY_BIN%\\\\unicorn.dll exit 1"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -780,23 +2658,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.bat",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -807,37 +2886,34 @@
         "cmake",
         "make",
         "ninja"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
   },
-  "name": "unicorn-split",
+  "name": "unicorn",
   "osx_64_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -851,9 +2927,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -863,18 +2941,50 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -887,23 +2997,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -913,12 +3224,10 @@
         "pkgconf",
         "cmake",
         "make"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -930,8 +3239,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_osx-64",
         "make",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -954,30 +3265,31 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
   "osx_arm64_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -991,9 +3303,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -1003,18 +3317,50 @@
             "pkgconf",
             "cmake",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libunicorn$SHLIB_EXT"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/unicorn/*.h",
+                "lib/libunicorn.*",
+                "lib/pkgconfig/unicorn.pc"
+              ],
+              "strict": true
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -1027,23 +3373,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.sh",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_osx-arm64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -1053,12 +3600,10 @@
         "pkgconf",
         "cmake",
         "make"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -1070,8 +3615,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_osx-arm64",
         "make",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -1094,7 +3641,9 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
@@ -1117,13 +3666,18 @@
   "pr_info": {
     "__lazy_json__": "pr_info/unicorn.json"
   },
-  "raw_meta_yaml": "{% set name = \"unicorn\" %}\n{% set version = \"2.1.4\" %}\n\npackage:\n  name: {{ name|lower }}-split\n  version: {{ version }}\n\nsource:\n  url: https://github.com/unicorn-engine/unicorn/archive/{{ version.replace(\"rc\", \"-rc\") }}.tar.gz\n  sha256: ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4\n  folder: source\n\nbuild:\n  number: 2\n  run_exports:\n    - {{ pin_subpackage('unicorn', max_pin='x.x.x') }}\n\nrequirements:\n  build:\n    - python                                 # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - pkgconf\n    - cmake\n    - make  # [unix]\n    - ninja  # [win]\n  host:\n\noutputs:\n  - name: unicorn\n    build:\n      script:\n        - cmake --install source/build\n    test:\n      commands:\n        - test -f $PREFIX/lib/libunicorn$SHLIB_EXT  # [unix]\n        - if not exist %LIBRARY_BIN%\\\\unicorn.dll exit 1  # [win]\n    requirements:\n      build:\n        - {{ compiler('c') }}\n        - {{ stdlib(\"c\") }}\n        - pkgconf\n        - cmake\n        - make  # [unix]\n        - ninja  # [win]\n\n  - name: python-unicorn\n    script: build_python_bindings.sh   # [not win]\n    script: build_python_bindings.bat  # [win]\n    requirements:\n      build:\n        - python                                 # [build_platform != target_platform]\n        - cross-python_{{ target_platform }}     # [build_platform != target_platform]\n      host:\n        - {{ pin_subpackage(\"unicorn\", exact=True) }}\n        - pip\n        - python\n        - setuptools\n        - setuptools-scm\n      run:\n        - python\n        - {{ pin_subpackage(\"unicorn\", exact=True) }}\n    test:\n      imports:\n        - unicorn\n      commands:\n        - pip check\n        - python -c \"from importlib.metadata import version; assert version('unicorn') == '{{ version }}'\"\n      requires:\n        - pip\n\nabout:\n  home: https://www.unicorn-engine.org/\n  license: LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later\n  license_file:\n    - source/COPYING\n    - source/COPYING_GLIB\n    - source/COPYING.LGPL2\n    - source/qemu/LICENSE\n  summary: Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)\n  description: |\n    Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\n    based on [QEMU](http://qemu.org).\n\n    Unicorn offers some unparalleled features:\n\n    - Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n    - Clean/simple/lightweight/intuitive architecture-neutral API\n    - Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n      Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n    - Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n    - High performance via Just-In-Time compilation\n    - Support for fine-grained instrumentation at various levels\n    - Thread-safety by design\n    - Distributed under free software license GPLv2\n  doc_url: https://www.unicorn-engine.org/docs/\n  dev_url: https://github.com/unicorn-engine/unicorn\n\nextra:\n  feedstock-name: unicorn\n  recipe-maintainers:\n    - chrisburr\n    - pavelzw\n    - '0xbe7a'\n    - GZTimeWalker\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"2.1.4\"\n\nrecipe:\n  name: unicorn-split\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/unicorn-engine/unicorn/archive/${{ version | replace(\"rc\", \"-rc\") }}.tar.gz\n  sha256: ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4\n  target_directory: source\n\nbuild:\n  number: 3\n\noutputs:\n  - package:\n      name: unicorn\n    build:\n      script: build\n      dynamic_linking:\n        overlinking_behavior: error\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - pkgconf\n        - cmake\n        - if: unix\n          then: make\n        - if: win\n          then: ninja\n      run_exports:\n        - ${{ pin_subpackage('unicorn', upper_bound='x.x.x') }}\n    tests:\n      - package_contents:\n          lib:\n            - unicorn\n          include:\n            - unicorn/unicorn.h\n      - if: unix\n        then:\n          package_contents:\n            strict: true\n            files:\n              - include/unicorn/*.h\n              - lib/libunicorn.*\n              - lib/pkgconfig/unicorn.pc\n      - script:\n          - pkg-config --exact-version=${{ version }} unicorn\n        requirements:\n          run:\n            - pkgconf\n\n  - package:\n      name: python-unicorn\n    build:\n      script: build_python_bindings\n    requirements:\n      build:\n        - if: build_platform != target_platform\n          then:\n            - python\n            - cross-python_${{ target_platform }}\n      host:\n        - ${{ pin_subpackage('unicorn', exact=True) }}\n        - pip\n        - python\n        - setuptools\n        - setuptools-scm\n      run:\n        - python\n        - ${{ pin_subpackage('unicorn', exact=True) }}\n    tests:\n      - python:\n          imports:\n            - unicorn\n          pip_check: true\n      - files:\n          recipe:\n            - tests/test_emulate.py\n        script:\n          - python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"\n          - python tests/test_emulate.py\n        requirements:\n          run:\n            - python\n\nabout:\n  homepage: https://www.unicorn-engine.org/\n  repository: https://github.com/unicorn-engine/unicorn\n  documentation: https://www.unicorn-engine.org/docs/\n  license: LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later\n  license_file:\n    - source/COPYING\n    - source/COPYING_GLIB\n    - source/COPYING.LGPL2\n    - source/qemu/LICENSE\n  summary: Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)\n  description: |\n    Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\n    based on [QEMU](http://qemu.org).\n\n    Unicorn offers some unparalleled features:\n\n    - Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n    - Clean/simple/lightweight/intuitive architecture-neutral API\n    - Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n      Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n    - Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n    - High performance via Just-In-Time compilation\n    - Support for fine-grained instrumentation at various levels\n    - Thread-safety by design\n    - Distributed under free software license GPLv2\n\nextra:\n  feedstock-name: unicorn\n  recipe-maintainers:\n    - chrisburr\n    - pavelzw\n    - \"0xbe7a\"\n    - GZTimeWalker\n",
   "req": {
     "__set__": true,
     "elements": [
       "c_compiler_stub",
       "c_stdlib_stub",
       "cmake",
+      "cross-python_linux-aarch64",
+      "cross-python_linux-ppc64le",
+      "cross-python_osx-64",
+      "cross-python_osx-arm64",
+      "cross-python_win-64",
       "make",
       "ninja",
       "pip",
@@ -1141,9 +3695,15 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_linux-aarch64",
+        "cross-python_linux-ppc64le",
+        "cross-python_osx-64",
+        "cross-python_osx-arm64",
+        "cross-python_win-64",
         "make",
         "ninja",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -1151,6 +3711,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cross-python",
         "pip",
         "python",
         "setuptools",
@@ -1163,6 +3724,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cross-python",
         "python",
         "unicorn"
       ]
@@ -1170,7 +3732,9 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
@@ -1182,9 +3746,15 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_linux-aarch64",
+        "cross-python_linux-ppc64le",
+        "cross-python_osx-64",
+        "cross-python_osx-arm64",
+        "cross-python_win-64",
         "make",
         "ninja",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -1207,7 +3777,9 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   },
@@ -1218,24 +3790,23 @@
   },
   "win_64_meta_yaml": {
     "about": {
-      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2\n",
+      "description": "Unicorn is a lightweight, multi-platform, multi-architecture CPU emulator framework\nbased on [QEMU](http://qemu.org).\n\nUnicorn offers some unparalleled features:\n\n- Multi-architecture: ARM, ARM64 (ARMv8), M68K, MIPS, SPARC, and X86 (16, 32, 64-bit)\n- Clean/simple/lightweight/intuitive architecture-neutral API\n- Implemented in pure C language, with bindings for Crystal, Clojure, Visual Basic, Perl,\n  Rust, Ruby, Python, Java, .NET, Go, Delphi/Free Pascal, Haskell, Pharo, and Lua.\n- Native support for Windows & *nix (with Mac OSX, Linux, *BSD & Solaris confirmed)\n- High performance via Just-In-Time compilation\n- Support for fine-grained instrumentation at various levels\n- Thread-safety by design\n- Distributed under free software license GPLv2",
       "dev_url": "https://github.com/unicorn-engine/unicorn",
       "doc_url": "https://www.unicorn-engine.org/docs/",
       "home": "https://www.unicorn-engine.org/",
       "license": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
-      "license_file": [
-        "source/COPYING",
-        "source/COPYING_GLIB",
-        "source/COPYING.LGPL2",
-        "source/qemu/LICENSE"
-      ],
+      "license_family": "LGPL-2.0-only AND GPL-2.0-only AND GPL-2.0-or-later",
+      "license_file": "source/COPYING",
       "summary": "Unicorn CPU emulator framework (ARM, AArch64, M68K, Mips, Sparc, X86)"
     },
     "build": {
-      "number": "2",
-      "run_exports": [
-        "unicorn"
-      ]
+      "number": "3",
+      "run_exports": {
+        "weak": [
+          "unicorn"
+        ]
+      },
+      "script": "build"
     },
     "extra": {
       "feedstock-name": "unicorn",
@@ -1249,9 +3820,11 @@
     "outputs": [
       {
         "build": {
-          "script": [
-            "cmake --install source/build"
-          ]
+          "run_exports": {
+            "weak": [
+              "unicorn"
+            ]
+          }
         },
         "name": "unicorn",
         "requirements": {
@@ -1261,18 +3834,40 @@
             "pkgconf",
             "cmake",
             "ninja"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "test": {
-          "commands": [
-            "if not exist %LIBRARY_BIN%\\\\unicorn.dll exit 1"
-          ]
-        }
+        "tests": [
+          {
+            "package_contents": {
+              "include": [
+                "unicorn/unicorn.h"
+              ],
+              "lib": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "pkgconf"
+              ]
+            },
+            "script": "pkg-config --exact-version=${{ version }} unicorn"
+          }
+        ],
+        "version": "2.1.4"
       },
       {
+        "build": null,
         "name": "python-unicorn",
         "requirements": {
-          "build": [],
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
           "host": [
             "unicorn",
             "pip",
@@ -1285,23 +3880,224 @@
             "unicorn"
           ]
         },
-        "script": "build_python_bindings.bat",
-        "test": {
-          "commands": [
-            "pip check",
-            "python -c \"from importlib.metadata import version; assert version('unicorn') == '2.1.4'\""
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
           ],
-          "imports": [
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
             "unicorn"
-          ],
-          "requires": [
-            "pip"
           ]
-        }
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
+      },
+      {
+        "build": null,
+        "name": "python-unicorn",
+        "requirements": {
+          "build": [
+            "python",
+            "cross-python_win-64"
+          ],
+          "host": [
+            "unicorn",
+            "pip",
+            "python",
+            "setuptools",
+            "setuptools-scm"
+          ],
+          "run": [
+            "python",
+            "unicorn"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "unicorn"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "tests/test_emulate.py"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "python -c \"from importlib.metadata import version; assert version('unicorn') == '${{ version }}'\"",
+              "python tests/test_emulate.py"
+            ]
+          }
+        ],
+        "version": "2.1.4"
       }
     ],
     "package": {
-      "name": "unicorn-split",
+      "name": "unicorn",
       "version": "2.1.4"
     },
     "requirements": {
@@ -1311,12 +4107,10 @@
         "pkgconf",
         "cmake",
         "ninja"
-      ],
-      "host": []
+      ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
-      "folder": "source",
       "sha256": "ea8863f095a0136388694e5a6063afd9bb7650e30243dd6251af59c5ce5601f4",
       "url": "https://github.com/unicorn-engine/unicorn/archive/2.1.4.tar.gz"
     }
@@ -1328,8 +4122,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cmake",
+        "cross-python_win-64",
         "ninja",
-        "pkgconf"
+        "pkgconf",
+        "python"
       ]
     },
     "host": {
@@ -1352,7 +4148,9 @@
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "pip",
+        "pkgconf",
+        "python"
       ]
     }
   }
