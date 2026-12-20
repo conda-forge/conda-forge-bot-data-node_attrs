@@ -1,41 +1,96 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '12'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\ncdt_name:\n- cos7\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-cos7-x86_64\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_stdlib_version\n  - cdt_name\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "bot": {
       "automerge": true
     },
-    "conda_build": {
-      "pkg_format": "2"
+    "build_platform": {
+      "linux_aarch64": "linux_aarch64"
     },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "linux_aarch64": "github_actions"
     }
   },
-  "feedstock_hash": "bc9f87e4bec612a2406196841a18cc62f125919f",
-  "feedstock_hash_ts": 1776857768,
+  "feedstock_hash": "411d63161f54a3d226cfe541afda512e24a0ae7d",
+  "feedstock_hash_ts": 1797774092,
   "feedstock_name": "nss_wrapper",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "There are projects that need to be able to create, modify, and delete Unix\nusers. Others just switch user IDs to interact with the system on behalf\nof another user (e.g. a user space file server). To be able to test\napplications like these, you need to grant privileges to modify the passwd\nand group files. With nss_wrapper it is possible to define your own passwd\nand group files to be used the software while it is under test. The\nnss_wrapper also allows you to create a hosts file to set up name\nresolution for the addresses you use with socket_wrapper.\n",
+      "description": "There are projects that need to be able to create, modify, and delete Unix\nusers. Others just switch user IDs to interact with the system on behalf\nof another user (e.g. a user space file server). To be able to test\napplications like these, you need to grant privileges to modify the passwd\nand group files. With nss_wrapper it is possible to define your own passwd\nand group files to be used the software while it is under test. The\nnss_wrapper also allows you to create a hosts file to set up name\nresolution for the addresses you use with socket_wrapper.",
+      "dev_url": "https://git.samba.org/?p=nss_wrapper.git",
       "home": "https://cwrap.org/nss_wrapper.html",
       "license": "BSD-3-Clause",
+      "license_family": "BSD-3-Clause",
       "license_file": "LICENSE",
       "summary": "A wrapper for the user, group and hosts NSS API"
     },
     "build": {
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "nss_wrapper",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "echo 'cfuser:x:4242:4343:CF User:/nonexistent:/bin/false' > passwd",
+              "echo 'cfgroup:x:4343:' > group",
+              "export NSS_WRAPPER_PASSWD=$PWD/passwd NSS_WRAPPER_GROUP=$PWD/group",
+              "LD_PRELOAD=$PREFIX/lib/libnss_wrapper.so python -c \"import pwd, grp; assert pwd.getpwnam('cfuser').pw_uid == 4242; assert grp.getgrgid(4343).gr_name == 'cfgroup'\"",
+              "! python -c \"import pwd; pwd.getpwnam('cfuser')\""
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "bin/nss_wrapper.pl",
+                "lib/libnss_wrapper.so*",
+                "lib/cmake/nss_wrapper/*.cmake",
+                "lib/pkgconfig/nss_wrapper.pc",
+                "share/man/man1/nss_wrapper.1"
+              ],
+              "lib": [
+                "nss_wrapper"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "1.1.16"
+      }
+    ],
     "package": {
       "name": "nss_wrapper",
       "version": "1.1.16"
@@ -48,15 +103,10 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "sha256": "dc79ab072779be4403b45b60cd044dd13780d4bb9675d27abf1932ada7c8a88d",
       "url": "https://ftp.samba.org/pub/cwrap/nss_wrapper-1.1.16.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "test -f $PREFIX/lib/libnss_wrapper.so"
-      ]
     }
   },
   "linux_64_requirements": {
@@ -79,25 +129,77 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "python"
+      ]
     }
   },
-  "meta_yaml": {
+  "linux_aarch64_meta_yaml": {
     "about": {
-      "description": "There are projects that need to be able to create, modify, and delete Unix\nusers. Others just switch user IDs to interact with the system on behalf\nof another user (e.g. a user space file server). To be able to test\napplications like these, you need to grant privileges to modify the passwd\nand group files. With nss_wrapper it is possible to define your own passwd\nand group files to be used the software while it is under test. The\nnss_wrapper also allows you to create a hosts file to set up name\nresolution for the addresses you use with socket_wrapper.\n",
+      "description": "There are projects that need to be able to create, modify, and delete Unix\nusers. Others just switch user IDs to interact with the system on behalf\nof another user (e.g. a user space file server). To be able to test\napplications like these, you need to grant privileges to modify the passwd\nand group files. With nss_wrapper it is possible to define your own passwd\nand group files to be used the software while it is under test. The\nnss_wrapper also allows you to create a hosts file to set up name\nresolution for the addresses you use with socket_wrapper.",
+      "dev_url": "https://git.samba.org/?p=nss_wrapper.git",
       "home": "https://cwrap.org/nss_wrapper.html",
       "license": "BSD-3-Clause",
+      "license_family": "BSD-3-Clause",
       "license_file": "LICENSE",
       "summary": "A wrapper for the user, group and hosts NSS API"
     },
     "build": {
-      "number": "0"
+      "number": "1"
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "nss_wrapper",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "echo 'cfuser:x:4242:4343:CF User:/nonexistent:/bin/false' > passwd",
+              "echo 'cfgroup:x:4343:' > group",
+              "export NSS_WRAPPER_PASSWD=$PWD/passwd NSS_WRAPPER_GROUP=$PWD/group",
+              "LD_PRELOAD=$PREFIX/lib/libnss_wrapper.so python -c \"import pwd, grp; assert pwd.getpwnam('cfuser').pw_uid == 4242; assert grp.getgrgid(4343).gr_name == 'cfgroup'\"",
+              "! python -c \"import pwd; pwd.getpwnam('cfuser')\""
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "bin/nss_wrapper.pl",
+                "lib/libnss_wrapper.so*",
+                "lib/cmake/nss_wrapper/*.cmake",
+                "lib/pkgconfig/nss_wrapper.pc",
+                "share/man/man1/nss_wrapper.1"
+              ],
+              "lib": [
+                "nss_wrapper"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "1.1.16"
+      }
+    ],
     "package": {
       "name": "nss_wrapper",
       "version": "1.1.16"
@@ -110,15 +212,165 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "sha256": "dc79ab072779be4403b45b60cd044dd13780d4bb9675d27abf1932ada7c8a88d",
       "url": "https://ftp.samba.org/pub/cwrap/nss_wrapper-1.1.16.tar.gz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "make"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": []
+    },
+    "run": {
+      "__set__": true,
+      "elements": []
     },
     "test": {
-      "commands": [
-        "test -f $PREFIX/lib/libnss_wrapper.so"
+      "__set__": true,
+      "elements": [
+        "python"
       ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "description": "There are projects that need to be able to create, modify, and delete Unix\nusers. Others just switch user IDs to interact with the system on behalf\nof another user (e.g. a user space file server). To be able to test\napplications like these, you need to grant privileges to modify the passwd\nand group files. With nss_wrapper it is possible to define your own passwd\nand group files to be used the software while it is under test. The\nnss_wrapper also allows you to create a hosts file to set up name\nresolution for the addresses you use with socket_wrapper.",
+      "dev_url": "https://git.samba.org/?p=nss_wrapper.git",
+      "home": "https://cwrap.org/nss_wrapper.html",
+      "license": "BSD-3-Clause",
+      "license_family": "BSD-3-Clause",
+      "license_file": "LICENSE",
+      "summary": "A wrapper for the user, group and hosts NSS API"
+    },
+    "build": {
+      "number": "1"
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "chrisburr"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "nss_wrapper",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "echo 'cfuser:x:4242:4343:CF User:/nonexistent:/bin/false' > passwd",
+              "echo 'cfgroup:x:4343:' > group",
+              "export NSS_WRAPPER_PASSWD=$PWD/passwd NSS_WRAPPER_GROUP=$PWD/group",
+              "LD_PRELOAD=$PREFIX/lib/libnss_wrapper.so python -c \"import pwd, grp; assert pwd.getpwnam('cfuser').pw_uid == 4242; assert grp.getgrgid(4343).gr_name == 'cfgroup'\"",
+              "! python -c \"import pwd; pwd.getpwnam('cfuser')\""
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "bin/nss_wrapper.pl",
+                "lib/libnss_wrapper.so*",
+                "lib/cmake/nss_wrapper/*.cmake",
+                "lib/pkgconfig/nss_wrapper.pc",
+                "share/man/man1/nss_wrapper.1"
+              ],
+              "lib": [
+                "nss_wrapper"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "1.1.16"
+      },
+      {
+        "build": null,
+        "name": "nss_wrapper",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "make"
+          ],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "python"
+              ]
+            },
+            "script": [
+              "echo 'cfuser:x:4242:4343:CF User:/nonexistent:/bin/false' > passwd",
+              "echo 'cfgroup:x:4343:' > group",
+              "export NSS_WRAPPER_PASSWD=$PWD/passwd NSS_WRAPPER_GROUP=$PWD/group",
+              "LD_PRELOAD=$PREFIX/lib/libnss_wrapper.so python -c \"import pwd, grp; assert pwd.getpwnam('cfuser').pw_uid == 4242; assert grp.getgrgid(4343).gr_name == 'cfgroup'\"",
+              "! python -c \"import pwd; pwd.getpwnam('cfuser')\""
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "bin/nss_wrapper.pl",
+                "lib/libnss_wrapper.so*",
+                "lib/cmake/nss_wrapper/*.cmake",
+                "lib/pkgconfig/nss_wrapper.pc",
+                "share/man/man1/nss_wrapper.1"
+              ],
+              "lib": [
+                "nss_wrapper"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "1.1.16"
+      }
+    ],
+    "package": {
+      "name": "nss_wrapper",
+      "version": "1.1.16"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cmake",
+        "make"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "dc79ab072779be4403b45b60cd044dd13780d4bb9675d27abf1932ada7c8a88d",
+      "url": "https://ftp.samba.org/pub/cwrap/nss_wrapper-1.1.16.tar.gz"
     }
   },
   "name": "nss_wrapper",
@@ -130,12 +382,13 @@
   },
   "parsing_error": false,
   "platforms": [
-    "linux_64"
+    "linux_64",
+    "linux_aarch64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/nss_wrapper.json"
   },
-  "raw_meta_yaml": "{% set version = \"1.1.16\" %}\n\npackage:\n  name: nss_wrapper\n  version: {{ version }}\n\nsource:\n  url: https://ftp.samba.org/pub/cwrap/nss_wrapper-{{ version }}.tar.gz\n  sha256: dc79ab072779be4403b45b60cd044dd13780d4bb9675d27abf1932ada7c8a88d\n\nbuild:\n  number: 0\n  skip: true  # [not linux]\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - cmake\n    - make\n\ntest:\n  commands:\n    - test -f $PREFIX/lib/libnss_wrapper.so\n\nabout:\n  home: https://cwrap.org/nss_wrapper.html\n  license: BSD-3-Clause\n  license_file: LICENSE\n  summary: A wrapper for the user, group and hosts NSS API\n  description: |\n    There are projects that need to be able to create, modify, and delete Unix\n    users. Others just switch user IDs to interact with the system on behalf\n    of another user (e.g. a user space file server). To be able to test\n    applications like these, you need to grant privileges to modify the passwd\n    and group files. With nss_wrapper it is possible to define your own passwd\n    and group files to be used the software while it is under test. The\n    nss_wrapper also allows you to create a hosts file to set up name\n    resolution for the addresses you use with socket_wrapper.\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"1.1.16\"\n\npackage:\n  name: nss_wrapper\n  version: ${{ version }}\n\nsource:\n  url: https://ftp.samba.org/pub/cwrap/nss_wrapper-${{ version }}.tar.gz\n  sha256: dc79ab072779be4403b45b60cd044dd13780d4bb9675d27abf1932ada7c8a88d\n\nbuild:\n  number: 1\n  skip: not linux\n  dynamic_linking:\n    overlinking_behavior: error\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n  # No run_exports: libnss_wrapper is only ever injected with LD_PRELOAD by\n  # test harnesses, nothing links against it, so a host dependency on it\n  # should not pin consumers at runtime.\n\ntests:\n  - script:\n      # Resolve a user and group that only exist in the wrapper's files.\n      - echo 'cfuser:x:4242:4343:CF User:/nonexistent:/bin/false' > passwd\n      - echo 'cfgroup:x:4343:' > group\n      - export NSS_WRAPPER_PASSWD=$PWD/passwd NSS_WRAPPER_GROUP=$PWD/group\n      - LD_PRELOAD=$PREFIX/lib/libnss_wrapper.so python -c \"import pwd, grp; assert pwd.getpwnam('cfuser').pw_uid == 4242; assert grp.getgrgid(4343).gr_name == 'cfgroup'\"\n      - \"! python -c \\\"import pwd; pwd.getpwnam('cfuser')\\\"\"\n    requirements:\n      run:\n        - python\n  - package_contents:\n      strict: true\n      lib:\n        - nss_wrapper\n      files:\n        - bin/nss_wrapper.pl\n        - lib/libnss_wrapper.so*\n        - lib/cmake/nss_wrapper/*.cmake\n        - lib/pkgconfig/nss_wrapper.pc\n        - share/man/man1/nss_wrapper.1\n\nabout:\n  license: BSD-3-Clause\n  license_file: LICENSE\n  summary: A wrapper for the user, group and hosts NSS API\n  description: |\n    There are projects that need to be able to create, modify, and delete Unix\n    users. Others just switch user IDs to interact with the system on behalf\n    of another user (e.g. a user space file server). To be able to test\n    applications like these, you need to grant privileges to modify the passwd\n    and group files. With nss_wrapper it is possible to define your own passwd\n    and group files to be used the software while it is under test. The\n    nss_wrapper also allows you to create a hosts file to set up name\n    resolution for the addresses you use with socket_wrapper.\n  homepage: https://cwrap.org/nss_wrapper.html\n  repository: https://git.samba.org/?p=nss_wrapper.git\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -171,7 +424,9 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "python"
+      ]
     }
   },
   "strong_exports": false,
@@ -195,7 +450,9 @@
     },
     "test": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "python"
+      ]
     }
   },
   "url": "https://ftp.samba.org/pub/cwrap/nss_wrapper-1.1.16.tar.gz",
