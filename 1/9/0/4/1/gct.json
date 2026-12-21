@@ -1,129 +1,203 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '12'\ncdt_name:\n- cos6\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '12'\ndocker_image:\n- quay.io/condaforge/linux-anvil-cos7-x86_64\nopenssl:\n- '3'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzlib:\n- '1.2'\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nlibedit:\n- '3.1'\nopenssl:\n- '3.5'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzlib:\n- '1'\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
-    "azure": {
-      "store_build_artifacts": true
-    },
     "build_platform": {
-      "linux_aarch64": "linux_64",
+      "linux_aarch64": "linux_aarch64",
       "linux_ppc64le": "linux_64",
-      "osx_arm64": "osx_64"
+      "osx_arm64": "osx_arm64"
     },
-    "conda_build": {
-      "pkg_format": "2"
-    },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
     },
     "provider": {
-      "linux_aarch64": "default",
-      "linux_ppc64le": "default"
+      "linux_aarch64": "github_actions",
+      "linux_ppc64le": "default",
+      "osx_arm64": "default"
     },
-    "test": "native_and_emulated"
+    "test": "native_and_emulated",
+    "workflow_settings": {
+      "store_build_artifacts": [
+        {
+          "provider": "azure",
+          "value": true
+        }
+      ]
+    }
   },
-  "feedstock_hash": "3f62a95e2da1a1e35d2b3f542548cc537735bdb9",
-  "feedstock_hash_ts": 1777022845,
+  "feedstock_hash": "96c5976f0b10dc0988e76ecb8196e5d438bd7ea0",
+  "feedstock_hash_ts": 1797838752,
   "feedstock_name": "gct",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
-        "libedit"
+        "libltdl",
+        "libedit",
+        "libxcrypt"
       ],
       "run": [
-        "perl",
-        "libtool"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -132,10 +206,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -143,7 +219,8 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
+        "libxcrypt",
         "openssl",
         "zlib"
       ]
@@ -151,7 +228,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "libtool",
         "perl"
       ]
     },
@@ -162,98 +238,167 @@
   },
   "linux_aarch64_meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
-        "libedit"
+        "libltdl",
+        "libedit",
+        "libxcrypt"
       ],
       "run": [
-        "perl",
-        "libtool"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -262,10 +407,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -273,7 +420,8 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
+        "libxcrypt",
         "openssl",
         "zlib"
       ]
@@ -281,7 +429,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "libtool",
         "perl"
       ]
     },
@@ -292,98 +439,167 @@
   },
   "linux_ppc64le_meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
-        "libedit"
+        "libltdl",
+        "libedit",
+        "libxcrypt"
       ],
       "run": [
-        "perl",
-        "libtool"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "linux_ppc64le_requirements": {
@@ -392,10 +608,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -403,7 +621,8 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
+        "libxcrypt",
         "openssl",
         "zlib"
       ]
@@ -411,7 +630,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "libtool",
         "perl"
       ]
     },
@@ -422,197 +640,733 @@
   },
   "meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit",
+            "libxcrypt"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
-        "libedit"
+        "libltdl",
+        "libedit",
+        "libxcrypt"
       ],
       "run": [
-        "perl",
-        "libtool",
-        "__osx >=11.0"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "name": "gct",
   "osx_64_meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
+        "libltdl",
         "libedit"
       ],
       "run": [
-        "perl",
-        "__osx >=11.0",
-        "libtool"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -621,10 +1375,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -632,7 +1388,7 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
         "openssl",
         "zlib"
       ]
@@ -640,8 +1396,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "__osx",
-        "libtool",
         "perl"
       ]
     },
@@ -652,98 +1406,165 @@
   },
   "osx_arm64_meta_yaml": {
     "about": {
-      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.\n",
+      "description": "The GCT is a nascent effort to provide community-based support for critical\nsoftware packages for grid computing.\n\nThe GCT is based on a fork of the Globus Toolkit but is not the Globus\nToolkit. If you are interested in the Globus Toolkit, you can find it at\nhttp://toolkit.globus.org.",
       "dev_url": "https://github.com/gridcf/gct/",
-      "home": "https://gridcf.org",
+      "home": "https://gridcf.org/",
       "license": "Apache-2.0",
-      "license_family": "Apache",
+      "license_family": "Apache-2.0",
       "license_file": "GLOBUS_LICENSE",
       "summary": "Grid Community Toolkit"
     },
     "build": {
       "number": "0",
-      "run_exports": [
-        "gct"
-      ]
+      "run_exports": {
+        "weak": [
+          "gct"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "gct"
+            ]
+          }
+        },
+        "name": "gct",
+        "requirements": {
+          "build": [
+            "gnuconfig",
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "cxx_compiler_stub",
+            "automake",
+            "libtool",
+            "make",
+            "pkgconf",
+            "sed"
+          ],
+          "host": [
+            "openssl",
+            "zlib",
+            "libltdl",
+            "libedit"
+          ],
+          "run": [
+            "perl"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "globus-url-copy",
+                "grid-proxy-init",
+                "gsissh"
+              ],
+              "files": [
+                "sbin/gsisshd"
+              ],
+              "include": [
+                "globus/globus_common.h",
+                "globus/globus_xio.h",
+                "globus/gssapi.h"
+              ],
+              "lib": [
+                "globus_common",
+                "globus_ftp_client",
+                "globus_gsi_credential",
+                "globus_gss_assist",
+                "globus_gssapi_gsi",
+                "globus_xio"
+              ]
+            }
+          },
+          {
+            "script": "grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\""
+          },
+          {
+            "script": [
+              "globus-version | grep -Fx \"${{ version }}\"",
+              "globus-domainname",
+              "globus-gass-cache -dirs",
+              "globus-job-status -help",
+              "globus-gass-cache-util -help",
+              "globus-gass-server -help",
+              "globus-gass-server-shutdown -version",
+              "globus-hostname",
+              "globus-job-cancel -help",
+              "globus-job-clean -help",
+              "globus-job-get-output -help",
+              "globus-job-get-output-helper -help",
+              "globus-job-run -help",
+              "globus-job-submit -help",
+              "globus-makefile-header -help",
+              "globus-sh-exec -version",
+              "globus-version",
+              "globus-xioperf -help",
+              "globusrun -help",
+              "grid-ca-create -help",
+              "grid-ca-package -help",
+              "grid-ca-sign -help",
+              "grid-cert-diagnostics",
+              "grid-cert-request -help",
+              "grid-change-pass-phrase -help",
+              "grid-proxy-destroy -help",
+              "grid-proxy-info -help",
+              "grid-proxy-init -help",
+              "echo \"gsiscp test\" > example_file",
+              "gsiscp example_file example_file_copy",
+              "cmp example_file example_file_copy",
+              "gsissh-keygen -q -t ed25519 -N \"\" -f examplekey",
+              "test -s examplekey && test -s examplekey.pub"
+            ]
+          }
+        ],
+        "version": "6.2.1794334659"
+      }
+    ],
     "package": {
       "name": "gct",
-      "version": "6.2.1705709074"
+      "version": "6.2.1794334659"
     },
     "requirements": {
       "build": [
         "gnuconfig",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "automake",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ],
       "host": [
         "openssl",
         "zlib",
-        "libtool",
+        "libltdl",
         "libedit"
       ],
       "run": [
-        "perl",
-        "libtool"
+        "perl"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "0003-Ignore-unhandled-PEM-sequences.patch",
-        "0001-Remove-openssl-fips.h.patch",
-        "0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch",
-        "0001-Disable-ssh-keycat.patch",
-        "0001-Add-missing-includes.patch"
+        "0001-Ignore-unhandled-PEM-sequences.patch",
+        "0002-gsi_openssh-do-not-include-openssl-fips.h.patch",
+        "0003-gsi_openssh-do-not-build-ssh-keycat.patch",
+        "0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch"
       ],
-      "sha256": "c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f",
-      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz"
-    },
-    "test": {
-      "commands": [
-        "ls -lah $PREFIX/bin",
-        "sleep 5",
-        "globus-domainname",
-        "globus-gass-cache -dirs",
-        "globus-job-status -help",
-        "globus-gass-cache-util -help",
-        "globus-gass-server -help",
-        "globus-gass-server-shutdown -version",
-        "globus-hostname",
-        "globus-job-cancel -help",
-        "globus-job-clean -help",
-        "globus-job-get-output -help",
-        "globus-job-get-output-helper -help",
-        "globus-job-run -help",
-        "globus-job-submit -help",
-        "globus-makefile-header -help",
-        "globus-sh-exec -version",
-        "globus-version",
-        "globus-xioperf -help",
-        "globusrun -help",
-        "grid-ca-create -help",
-        "grid-ca-package -help",
-        "grid-ca-sign -help",
-        "grid-cert-diagnostics",
-        "grid-cert-request -help",
-        "grid-change-pass-phrase -help",
-        "grid-proxy-destroy -help",
-        "grid-proxy-info -help",
-        "grid-proxy-init -help",
-        "touch /tmp/example_file",
-        "gsiscp /tmp/example_file /tmp/example_file_123456",
-        "rm /tmp/example_file /tmp/example_file_123456",
-        "gsissh-keygen -f /tmp/examplekey -P asdadasdas"
-      ]
+      "sha256": "87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d",
+      "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -752,10 +1573,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -763,7 +1586,7 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
         "openssl",
         "zlib"
       ]
@@ -771,7 +1594,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "libtool",
         "perl"
       ]
     },
@@ -797,21 +1619,23 @@
   "pr_info": {
     "__lazy_json__": "pr_info/gct.json"
   },
-  "raw_meta_yaml": "{% set name = \"gct\" %}\n{% set version = \"6.2.1705709074\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://repo.gridcf.org/gct6/sources/gct-{{ version }}.tar.gz\n  sha256: c64b2c5a53821a3631a689bc97b7982f3c0800bd60a314da9064d3f59f76c35f\n  patches:\n    - 0003-Ignore-unhandled-PEM-sequences.patch\n    - 0001-Remove-openssl-fips.h.patch\n    - 0002-Fix-use-of-connect_local_xsocket_path-on-macOS.patch\n    - 0001-Disable-ssh-keycat.patch\n    - 0001-Add-missing-includes.patch\n\nbuild:\n  number: 0\n  skip: true  # [win]\n  run_exports:\n    - {{ pin_subpackage('gct', max_pin='x.x.x') }}\n\nrequirements:\n  build:\n    - gnuconfig  # [unix]\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - automake\n    - make\n    - pkg-config\n    - sed\n  host:\n    - openssl\n    - zlib\n    - libtool\n    - libedit\n  run:\n    - perl\n    - __osx >={{ MACOSX_DEPLOYMENT_TARGET|default(\"10.9\") }}  # [osx and x86_64]\n    # Seems well behaved\n    # https://abi-laboratory.pro/?view=timeline&l=libtool\n    - {{ pin_compatible(\"libtool\") }}\n\ntest:\n  commands:\n    - ls -lah $PREFIX/bin\n    - sleep 5\n    - globus-domainname\n    - globus-gass-cache -dirs\n    # - which globus-gass-cache-destroy\n    - globus-job-status -help\n    - globus-gass-cache-util -help\n    - globus-gass-server -help\n    - globus-gass-server-shutdown -version\n    - globus-hostname\n    - globus-job-cancel -help\n    - globus-job-clean -help\n    - globus-job-get-output -help\n    - globus-job-get-output-helper -help\n    - globus-job-run -help\n    - globus-job-submit -help\n    - globus-makefile-header -help\n    - globus-sh-exec -version\n    # - which globus-url-copy\n    - globus-version\n    - globus-xioperf -help\n    - globusrun -help\n    - grid-ca-create -help\n    - grid-ca-package -help\n    - grid-ca-sign -help\n    - grid-cert-diagnostics\n    # - which grid-cert-info\n    - grid-cert-request -help\n    - grid-change-pass-phrase -help\n    - grid-proxy-destroy -help\n    - grid-proxy-info -help\n    - grid-proxy-init -help\n    - touch /tmp/example_file\n    - gsiscp /tmp/example_file /tmp/example_file_123456\n    - rm /tmp/example_file /tmp/example_file_123456\n    # - which gsisftp\n    # - which gsissh\n    # - which gsissh-add\n    # - which gsissh-agent\n    - gsissh-keygen -f /tmp/examplekey -P asdadasdas\n\nabout:\n  home: https://gridcf.org\n  license: Apache-2.0\n  license_family: Apache\n  license_file: GLOBUS_LICENSE\n  summary: 'Grid Community Toolkit'\n  description: |\n    The GCT is a nascent effort to provide community-based support for critical\n    software packages for grid computing.\n\n    The GCT is based on a fork of the Globus Toolkit but is not the Globus\n    Toolkit. If you are interested in the Globus Toolkit, you can find it at\n    http://toolkit.globus.org.\n  dev_url: https://github.com/gridcf/gct/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"6.2.1794334659\"\n\npackage:\n  name: gct\n  version: ${{ version }}\n\nsource:\n  url: https://repo.gridcf.org/gct6/sources/gct-${{ version }}.tar.gz\n  sha256: 87590d839bc7050c9290d2920d57e6ab2ee551962be0161775375c8b1f74627d\n  patches:\n    # Ignore PEM blocks with unknown labels when reading a proxy instead of\n    # failing on them. Upstream PR: gridcf/gct#220\n    - 0001-Ignore-unhandled-PEM-sequences.patch\n    # <openssl/fips.h> only exists in Fedora/RHEL's OpenSSL; FIPS_mode()\n    # comes from fips_mode_replacement.h. Not yet sent upstream.\n    - 0002-gsi_openssh-do-not-include-openssl-fips.h.patch\n    # ssh-keycat needs PAM, which is disabled in build.sh. conda-forge\n    # specific.\n    - 0003-gsi_openssh-do-not-build-ssh-keycat.patch\n    # The HPN-SSH MPTCP and Poly1305 EVP_MAC probes have no cross-compiling\n    # branch, so configure aborts when cross-compiling linux-ppc64le. Not yet\n    # sent upstream (also present in rapier1/hpn-ssh).\n    - 0004-gsi_openssh-do-not-run-HPN-probes-when-cross-compiling.patch\n\nbuild:\n  number: 0\n  skip: win\n  dynamic_linking:\n    # rattler-build 0.81.0 wrongly reports links to the package's own SONAME\n    # symlinks (e.g. lib/libglobus_common.so.0) as overlinking on linux, so\n    # keep the default there (only warns) until prefix-dev/rattler-build#2975\n    # is released.\n    overlinking_behavior: ${{ \"error\" if osx else \"ignore\" }}\n\nrequirements:\n  build:\n    - gnuconfig\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('cxx') }}\n    - automake\n    - libtool\n    - make\n    - pkgconf\n    - sed\n  host:\n    - openssl\n    - zlib\n    - libltdl\n    - libedit\n    # crypt() for password authentication in gsisshd\n    - if: linux\n      then: libxcrypt\n  run:\n    - perl\n  run_exports:\n    - ${{ pin_subpackage('gct', upper_bound='x.x.x') }}\n\ntests:\n  - package_contents:\n      lib:\n        - globus_common\n        - globus_ftp_client\n        - globus_gsi_credential\n        - globus_gss_assist\n        - globus_gssapi_gsi\n        - globus_xio\n      include:\n        - globus/globus_common.h\n        - globus/globus_xio.h\n        - globus/gssapi.h\n      bin:\n        - globus-url-copy\n        - grid-proxy-init\n        - gsissh\n      files:\n        - sbin/gsisshd\n  - script:\n      # The scripts must call the openssl from the environment, not one from\n      # the build environment.\n      - grep -Fx \"openssl=\\\"${PREFIX}/bin/openssl\\\"\" \"${PREFIX}/bin/grid-cert-request\"\n  - script:\n      - globus-version | grep -Fx \"${{ version }}\"\n      - globus-domainname\n      - globus-gass-cache -dirs\n      - globus-job-status -help\n      - globus-gass-cache-util -help\n      - globus-gass-server -help\n      - globus-gass-server-shutdown -version\n      - globus-hostname\n      - globus-job-cancel -help\n      - globus-job-clean -help\n      - globus-job-get-output -help\n      - globus-job-get-output-helper -help\n      - globus-job-run -help\n      - globus-job-submit -help\n      - globus-makefile-header -help\n      - globus-sh-exec -version\n      - globus-version\n      - globus-xioperf -help\n      - globusrun -help\n      - grid-ca-create -help\n      - grid-ca-package -help\n      - grid-ca-sign -help\n      - grid-cert-diagnostics\n      - grid-cert-request -help\n      - grid-change-pass-phrase -help\n      - grid-proxy-destroy -help\n      - grid-proxy-info -help\n      - grid-proxy-init -help\n      - echo \"gsiscp test\" > example_file\n      - gsiscp example_file example_file_copy\n      - cmp example_file example_file_copy\n      - gsissh-keygen -q -t ed25519 -N \"\" -f examplekey\n      - test -s examplekey && test -s examplekey.pub\n\nabout:\n  license: Apache-2.0\n  license_file: GLOBUS_LICENSE\n  summary: Grid Community Toolkit\n  description: |\n    The GCT is a nascent effort to provide community-based support for critical\n    software packages for grid computing.\n\n    The GCT is based on a fork of the Globus Toolkit but is not the Globus\n    Toolkit. If you are interested in the Globus Toolkit, you can find it at\n    http://toolkit.globus.org.\n  homepage: https://gridcf.org\n  repository: https://github.com/gridcf/gct/\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
   "req": {
     "__set__": true,
     "elements": [
-      "__osx",
       "automake",
       "c_compiler_stub",
+      "c_stdlib_stub",
       "cxx_compiler_stub",
       "gnuconfig",
       "libedit",
+      "libltdl",
       "libtool",
+      "libxcrypt",
       "make",
       "openssl",
       "perl",
-      "pkg-config",
+      "pkgconf",
       "sed",
       "zlib"
     ]
@@ -822,10 +1646,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -833,9 +1659,11 @@
       "__set__": true,
       "elements": [
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "libedit",
-        "libtool",
+        "libltdl",
+        "libxcrypt",
         "openssl",
         "zlib"
       ]
@@ -843,10 +1671,9 @@
     "run": {
       "__set__": true,
       "elements": [
-        "__osx",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
-        "libtool",
         "perl"
       ]
     },
@@ -862,10 +1689,12 @@
       "elements": [
         "automake",
         "c_compiler_stub",
+        "c_stdlib_stub",
         "cxx_compiler_stub",
         "gnuconfig",
+        "libtool",
         "make",
-        "pkg-config",
+        "pkgconf",
         "sed"
       ]
     },
@@ -873,7 +1702,8 @@
       "__set__": true,
       "elements": [
         "libedit",
-        "libtool",
+        "libltdl",
+        "libxcrypt",
         "openssl",
         "zlib"
       ]
@@ -881,8 +1711,6 @@
     "run": {
       "__set__": true,
       "elements": [
-        "__osx >=11.0",
-        "libtool",
         "perl"
       ]
     },
@@ -891,8 +1719,8 @@
       "elements": []
     }
   },
-  "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1705709074.tar.gz",
-  "version": "6.2.1705709074",
+  "url": "https://repo.gridcf.org/gct6/sources/gct-6.2.1794334659.tar.gz",
+  "version": "6.2.1794334659",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/gct.json"
   }
