@@ -1,17 +1,16 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_compiler:\n- gcc\nc_compiler_version:\n- '14'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "build_platform": {
       "linux_riscv64": "linux_64",
       "osx_arm64": "osx_64"
     },
-    "conda_build": {
-      "pkg_format": "2"
-    },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
@@ -22,22 +21,29 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "63e7223c0d4538d4bcda599937c6678dc4119b45",
-  "feedstock_hash_ts": 1786135181,
+  "feedstock_hash": "7c0a49c7cabc01239806cc5fc4e2c6658c9219d4",
+  "feedstock_hash_ts": 1797835833,
   "feedstock_name": "numactl",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.\n",
+      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.",
       "dev_url": "https://github.com/numactl/numactl",
       "doc_url": "https://linux.die.net/man/8/numactl",
       "home": "https://github.com/numactl/numactl",
       "license": "LGPL-2.1-only",
+      "license_family": "LGPL-2.1-only",
       "license_file": "LICENSE.LGPL2.1",
       "summary": "NUMA support for Linux"
     },
     "build": {
-      "number": "4"
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libnuma"
+        ]
+      },
+      "script": "install-libnuma.sh"
     },
     "extra": {
       "feedstock-name": "numactl",
@@ -50,9 +56,11 @@
     "outputs": [
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -63,29 +71,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -96,6 +125,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -107,18 +137,37 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": [
-            "numactl --show"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -129,29 +178,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -162,6 +232,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -173,15 +244,34 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       }
     ],
     "package": {
-      "name": "libnuma-split",
-      "version": "2.0.18"
+      "name": "libnuma",
+      "version": "2.0.19"
     },
     "requirements": {
       "build": [
@@ -197,13 +287,13 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
         "skip_failing_tests.patch"
       ],
-      "sha256": "b4fc0956317680579992d7815bc43d0538960dc73aa1dd8ca7e3806e30bc1274",
-      "url": "https://github.com/numactl/numactl/releases/download/v2.0.18/numactl-2.0.18.tar.gz"
+      "sha256": "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
+      "url": "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -241,16 +331,23 @@
   },
   "linux_aarch64_meta_yaml": {
     "about": {
-      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.\n",
+      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.",
       "dev_url": "https://github.com/numactl/numactl",
       "doc_url": "https://linux.die.net/man/8/numactl",
       "home": "https://github.com/numactl/numactl",
       "license": "LGPL-2.1-only",
+      "license_family": "LGPL-2.1-only",
       "license_file": "LICENSE.LGPL2.1",
       "summary": "NUMA support for Linux"
     },
     "build": {
-      "number": "4"
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libnuma"
+        ]
+      },
+      "script": "install-libnuma.sh"
     },
     "extra": {
       "feedstock-name": "numactl",
@@ -263,9 +360,11 @@
     "outputs": [
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -276,29 +375,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -309,6 +429,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -320,15 +441,34 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       }
     ],
     "package": {
-      "name": "libnuma-split",
-      "version": "2.0.18"
+      "name": "libnuma",
+      "version": "2.0.19"
     },
     "requirements": {
       "build": [
@@ -344,13 +484,13 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
         "skip_failing_tests.patch"
       ],
-      "sha256": "b4fc0956317680579992d7815bc43d0538960dc73aa1dd8ca7e3806e30bc1274",
-      "url": "https://github.com/numactl/numactl/releases/download/v2.0.18/numactl-2.0.18.tar.gz"
+      "sha256": "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
+      "url": "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -388,16 +528,23 @@
   },
   "linux_ppc64le_meta_yaml": {
     "about": {
-      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.\n",
+      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.",
       "dev_url": "https://github.com/numactl/numactl",
       "doc_url": "https://linux.die.net/man/8/numactl",
       "home": "https://github.com/numactl/numactl",
       "license": "LGPL-2.1-only",
+      "license_family": "LGPL-2.1-only",
       "license_file": "LICENSE.LGPL2.1",
       "summary": "NUMA support for Linux"
     },
     "build": {
-      "number": "4"
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libnuma"
+        ]
+      },
+      "script": "install-libnuma.sh"
     },
     "extra": {
       "feedstock-name": "numactl",
@@ -410,9 +557,11 @@
     "outputs": [
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -423,29 +572,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -456,6 +626,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -467,15 +638,34 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       }
     ],
     "package": {
-      "name": "libnuma-split",
-      "version": "2.0.18"
+      "name": "libnuma",
+      "version": "2.0.19"
     },
     "requirements": {
       "build": [
@@ -491,14 +681,13 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "skip_failing_tests.patch",
-        "fix_ppc64le_set_mempolicy_home_node.patch"
+        "skip_failing_tests.patch"
       ],
-      "sha256": "b4fc0956317680579992d7815bc43d0538960dc73aa1dd8ca7e3806e30bc1274",
-      "url": "https://github.com/numactl/numactl/releases/download/v2.0.18/numactl-2.0.18.tar.gz"
+      "sha256": "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
+      "url": "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz"
     }
   },
   "linux_ppc64le_requirements": {
@@ -536,16 +725,23 @@
   },
   "meta_yaml": {
     "about": {
-      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.\n",
+      "description": "Simple NUMA policy support. It consists of a numactl program to run other\nprograms with a specific NUMA policy and a libnuma shared library\n(\"NUMA API\") to set NUMA policy in applications.",
       "dev_url": "https://github.com/numactl/numactl",
       "doc_url": "https://linux.die.net/man/8/numactl",
       "home": "https://github.com/numactl/numactl",
       "license": "LGPL-2.1-only",
+      "license_family": "LGPL-2.1-only",
       "license_file": "LICENSE.LGPL2.1",
       "summary": "NUMA support for Linux"
     },
     "build": {
-      "number": "4"
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libnuma"
+        ]
+      },
+      "script": "install-libnuma.sh"
     },
     "extra": {
       "feedstock-name": "numactl",
@@ -558,9 +754,11 @@
     "outputs": [
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -571,29 +769,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -604,6 +823,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -615,18 +835,37 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": [
-            "numactl --show"
-          ]
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -637,29 +876,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -670,6 +930,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -681,16 +942,37 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -701,29 +983,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -734,6 +1037,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -745,16 +1049,37 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "libnuma",
         "requirements": {
@@ -765,29 +1090,50 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
-          ]
+          ],
+          "host": [],
+          "run": []
         },
-        "script": "install-libnuma.sh",
-        "test": {
-          "commands": [
-            "test -f $PREFIX/lib/libnuma.so",
-            "test ! -f $PREFIX/lib/libnuma.a",
-            "test -f $PREFIX/lib/pkgconfig/numa.pc"
-          ]
-        }
+        "tests": [
+          {
+            "script": [
+              "test -f $PREFIX/lib/libnuma.so",
+              "test ! -f $PREFIX/lib/libnuma.a",
+              "test -f $PREFIX/lib/pkgconfig/numa.pc"
+            ]
+          },
+          {
+            "package_contents": {
+              "files": [
+                "include/numa*.h",
+                "lib/libnuma.so*",
+                "lib/pkgconfig/numa.pc"
+              ],
+              "include": [
+                "numa.h",
+                "numacompat1.h",
+                "numaif.h"
+              ],
+              "lib": [
+                "numa"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       },
       {
-        "about": {
-          "license": "GPL-2.0-only",
-          "license_file": "LICENSE.GPL2"
-        },
         "build": {
-          "run_exports": [
-            "libnuma"
-          ]
+          "run_exports": {
+            "weak": [
+              "libnuma"
+            ]
+          }
         },
         "name": "numactl",
         "requirements": {
@@ -798,6 +1144,7 @@
             "grep",
             "libtool",
             "sed",
+            "gnuconfig",
             "c_compiler_stub",
             "c_stdlib_stub",
             "make"
@@ -809,15 +1156,34 @@
             "libnuma"
           ]
         },
-        "script": "install-numactl.sh",
-        "test": {
-          "commands": null
-        }
+        "tests": [
+          {
+            "script": "test \"$(numactl --version)\" = \"${{ version }}\""
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "memhog",
+                "migratepages",
+                "migspeed",
+                "numactl",
+                "numademo",
+                "numastat"
+              ],
+              "files": [
+                "bin/*",
+                "share/man/man*/*"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.0.19"
       }
     ],
     "package": {
-      "name": "libnuma-split",
-      "version": "2.0.18"
+      "name": "libnuma",
+      "version": "2.0.19"
     },
     "requirements": {
       "build": [
@@ -833,17 +1199,16 @@
         "make"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "patches": [
-        "skip_failing_tests.patch",
-        "fix_ppc64le_set_mempolicy_home_node.patch"
+        "skip_failing_tests.patch"
       ],
-      "sha256": "b4fc0956317680579992d7815bc43d0538960dc73aa1dd8ca7e3806e30bc1274",
-      "url": "https://github.com/numactl/numactl/releases/download/v2.0.18/numactl-2.0.18.tar.gz"
+      "sha256": "f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",
+      "url": "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz"
     }
   },
-  "name": "libnuma-split",
+  "name": "libnuma",
   "outputs_names": {
     "__set__": true,
     "elements": [
@@ -860,7 +1225,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/numactl.json"
   },
-  "raw_meta_yaml": "{% set version = \"2.0.18\" %}\n\npackage:\n  name: libnuma-split\n  version: {{ version }}\n\nsource:\n  url: https://github.com/numactl/numactl/releases/download/v{{ version }}/numactl-{{ version }}.tar.gz\n  sha256: b4fc0956317680579992d7815bc43d0538960dc73aa1dd8ca7e3806e30bc1274\n  patches:\n    # These tests require NUMA topology that is unavailable in some CI environments.\n    # https://github.com/conda-forge/numactl-feedstock/pull/1#issuecomment-1425000697\n    # https://github.com/numactl/numactl/issues/163\n    # https://github.com/numactl/numactl/issues/164\n    - skip_failing_tests.patch  # [aarch64 or ppc64le or riscv64]\n    - fix_ppc64le_set_mempolicy_home_node.patch  # [ppc64le]\n\nbuild:\n  number: 4\n  skip: true  # [not linux]\n\nrequirements:\n  build:\n    - automake\n    - autoconf\n    - coreutils\n    - grep\n    - libtool\n    - sed\n    - gnuconfig  # [unix]\n    - {{ compiler('c') }}\n    - {{ stdlib('c') }}\n    - make\n\noutputs:\n  - name: libnuma\n    script: install-libnuma.sh\n    build:\n      run_exports:\n        - {{ pin_subpackage('libnuma', max_pin='x') }}\n    requirements:\n      build:\n        - automake\n        - autoconf\n        - coreutils\n        - grep\n        - libtool\n        - sed\n        - {{ compiler('c') }}\n        - {{ stdlib('c') }}\n        - make\n    test:\n      commands:\n        - test -f $PREFIX/lib/libnuma.so\n        - test ! -f $PREFIX/lib/libnuma.a\n        - test -f $PREFIX/lib/pkgconfig/numa.pc\n\n  - name: numactl\n    build:\n      run_exports:\n        - {{ pin_subpackage('libnuma', max_pin='x') }}\n    script: install-numactl.sh\n    requirements:\n      build:\n        - automake\n        - autoconf\n        - coreutils\n        - grep\n        - libtool\n        - sed\n        - {{ compiler('c') }}\n        - {{ stdlib('c') }}\n        - make\n      host:\n        - libnuma\n      run:\n        - {{ pin_subpackage('libnuma', exact=True) }}\n    test:\n      commands:\n        - numactl --show  # [not aarch64 and not ppc64le and not riscv64]\n    about:\n      license: GPL-2.0-only\n      license_file: LICENSE.GPL2\n\nabout:\n  home: https://github.com/numactl/numactl\n  summary: NUMA support for Linux\n  description: |\n    Simple NUMA policy support. It consists of a numactl program to run other\n    programs with a specific NUMA policy and a libnuma shared library\n    (\"NUMA API\") to set NUMA policy in applications.\n  license: LGPL-2.1-only\n  license_file: LICENSE.LGPL2.1\n  dev_url: https://github.com/numactl/numactl\n  doc_url: https://linux.die.net/man/8/numactl\n\nextra:\n  feedstock-name: numactl\n  recipe-maintainers:\n    - kkraus14\n    - chrisburr\n    - zklaus\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"2.0.19\"\n\nrecipe:\n  name: libnuma-split\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/numactl/numactl/releases/download/v${{ version }}/numactl-${{ version }}.tar.gz\n  sha256: f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884\n  patches:\n    # These tests require NUMA topology, which the CI runners on every\n    # architecture now lack (\"no numa support in kernel\").\n    # https://github.com/conda-forge/numactl-feedstock/pull/1#issuecomment-1425000697\n    # https://github.com/numactl/numactl/issues/163\n    # https://github.com/numactl/numactl/issues/164\n    - skip_failing_tests.patch\n\nbuild:\n  number: 0\n  skip: not linux\n\noutputs:\n  - staging:\n      name: numactl-build\n    build:\n      script: build.sh\n    requirements:\n      build:\n        - automake\n        - autoconf\n        - coreutils\n        - grep\n        - libtool\n        - sed\n        - if: unix\n          then: gnuconfig\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - make\n\n  - package:\n      name: libnuma\n    inherit: numactl-build\n    build:\n      script: install-libnuma.sh\n    requirements:\n      build:\n        - automake\n        - autoconf\n        - coreutils\n        - grep\n        - libtool\n        - sed\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - make\n      run_exports:\n        - ${{ pin_subpackage('libnuma', upper_bound='x') }}\n    tests:\n      - script:\n          - test -f $PREFIX/lib/libnuma.so\n          - test ! -f $PREFIX/lib/libnuma.a\n          - test -f $PREFIX/lib/pkgconfig/numa.pc\n      - package_contents:\n          strict: true\n          lib:\n            - numa\n          include:\n            - numa.h\n            - numacompat1.h\n            - numaif.h\n          files:\n            - include/numa*.h\n            - lib/libnuma.so*\n            - lib/pkgconfig/numa.pc\n\n  - package:\n      name: numactl\n    inherit: numactl-build\n    build:\n      script: install-numactl.sh\n    requirements:\n      build:\n        - automake\n        - autoconf\n        - coreutils\n        - grep\n        - libtool\n        - sed\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - make\n      host:\n        - libnuma\n      run:\n        - ${{ pin_subpackage('libnuma', exact=True) }}\n      run_exports:\n        - ${{ pin_subpackage('libnuma', upper_bound='x') }}\n    tests:\n      # --show exits 1 on CI runners without NUMA; --version needs none\n      - script:\n          - test \"$(numactl --version)\" = \"${{ version }}\"\n      - package_contents:\n          strict: true\n          bin:\n            - memhog\n            - migratepages\n            - migspeed\n            - numactl\n            - numademo\n            - numastat\n          files:\n            - bin/*\n            - share/man/man*/*\n    about:\n      license: GPL-2.0-only\n      license_file: LICENSE.GPL2\n\nabout:\n  summary: NUMA support for Linux\n  description: |\n    Simple NUMA policy support. It consists of a numactl program to run other\n    programs with a specific NUMA policy and a libnuma shared library\n    (\"NUMA API\") to set NUMA policy in applications.\n  license: LGPL-2.1-only\n  license_file: LICENSE.LGPL2.1\n  homepage: https://github.com/numactl/numactl\n  repository: https://github.com/numactl/numactl\n  documentation: https://linux.die.net/man/8/numactl\n\nextra:\n  feedstock-name: numactl\n  recipe-maintainers:\n    - kkraus14\n    - chrisburr\n    - zklaus\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -948,8 +1313,8 @@
       "elements": []
     }
   },
-  "url": "https://github.com/numactl/numactl/releases/download/v2.0.18/numactl-2.0.18.tar.gz",
-  "version": "2.0.18",
+  "url": "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz",
+  "version": "2.0.19",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/numactl.json"
   }
