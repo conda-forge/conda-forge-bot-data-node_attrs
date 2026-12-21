@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_python3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nglib:\n- '2'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_python3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nglib:\n- '2'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\nzlib:\n- '1'\n",
   "ci_support_migrations": {
     "python315": {
       "migration_number": 1,
@@ -12,17 +12,22 @@
     "bot": {
       "automerge": true
     },
-    "conda_build": {
-      "pkg_format": "2"
+    "build_platform": {
+      "linux_aarch64": "linux_aarch64"
     },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "linux_aarch64": "github_actions"
     }
   },
-  "feedstock_hash": "f55908dd734c8df66487f0943b67d67425ee3845",
-  "feedstock_hash_ts": 1793998690,
+  "feedstock_hash": "7bb4e7e8359d1012d5fb61cdee9edfd6ce4ee0c7",
+  "feedstock_hash_ts": 1797856302,
   "feedstock_name": "libmodulemd",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -31,17 +36,375 @@
       "doc_url": "https://github.com/fedora-modularity/libmodulemd#libmodulemd",
       "home": "https://github.com/fedora-modularity/libmodulemd",
       "license": "MIT",
+      "license_family": "MIT",
       "license_file": "COPYING",
       "summary": "C Library for manipulating module metadata files"
     },
     "build": {
-      "number": "0"
+      "number": "1",
+      "run_exports": {
+        "weak": [
+          "libmodulemd"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      }
+    ],
     "package": {
       "name": "libmodulemd",
       "version": "2.15.4"
@@ -50,37 +413,30 @@
       "build": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkg-config",
+        "pkgconf",
         "ninja"
       ],
       "host": [
+        "meson",
+        "help2man",
         "python",
-        "file",
         "glib",
+        "zlib",
         "yaml",
         "rpm-tools",
         "gobject-introspection",
-        "pygobject",
-        "meson",
-        "help2man"
+        "pygobject"
       ],
       "run": [
         "python",
         "pygobject",
-        "six",
-        "rpm-tools",
-        "file"
+        "rpm-tools"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "sha256": "f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7",
       "url": "https://github.com/fedora-modularity/libmodulemd/releases/download/2.15.4/modulemd-2.15.4.tar.xz"
-    },
-    "test": {
-      "commands": [
-        "modulemd-validator --help"
-      ]
     }
   },
   "linux_64_requirements": {
@@ -90,13 +446,12 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "ninja",
-        "pkg-config"
+        "pkgconf"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "file",
         "glib",
         "gobject-introspection",
         "help2man",
@@ -104,17 +459,462 @@
         "pygobject",
         "python",
         "rpm-tools",
-        "yaml"
+        "yaml",
+        "zlib"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "file",
+        "pygobject",
+        "python",
+        "rpm-tools"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": []
+    }
+  },
+  "linux_aarch64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/fedora-modularity/libmodulemd",
+      "doc_url": "https://github.com/fedora-modularity/libmodulemd#libmodulemd",
+      "home": "https://github.com/fedora-modularity/libmodulemd",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "COPYING",
+      "summary": "C Library for manipulating module metadata files"
+    },
+    "build": {
+      "number": "1",
+      "run_exports": {
+        "weak": [
+          "libmodulemd"
+        ]
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "chrisburr"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      }
+    ],
+    "package": {
+      "name": "libmodulemd",
+      "version": "2.15.4"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "pkgconf",
+        "ninja"
+      ],
+      "host": [
+        "meson",
+        "help2man",
+        "python",
+        "glib",
+        "zlib",
+        "yaml",
+        "rpm-tools",
+        "gobject-introspection",
+        "pygobject"
+      ],
+      "run": [
+        "python",
+        "pygobject",
+        "rpm-tools"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7",
+      "url": "https://github.com/fedora-modularity/libmodulemd/releases/download/2.15.4/modulemd-2.15.4.tar.xz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "ninja",
+        "pkgconf"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "glib",
+        "gobject-introspection",
+        "help2man",
+        "meson",
         "pygobject",
         "python",
         "rpm-tools",
-        "six"
+        "yaml",
+        "zlib"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "pygobject",
+        "python",
+        "rpm-tools"
       ]
     },
     "test": {
@@ -128,17 +928,725 @@
       "doc_url": "https://github.com/fedora-modularity/libmodulemd#libmodulemd",
       "home": "https://github.com/fedora-modularity/libmodulemd",
       "license": "MIT",
+      "license_family": "MIT",
       "license_file": "COPYING",
       "summary": "C Library for manipulating module metadata files"
     },
     "build": {
-      "number": "0"
+      "number": "1",
+      "run_exports": {
+        "weak": [
+          "libmodulemd"
+        ]
+      }
     },
     "extra": {
       "recipe-maintainers": [
         "chrisburr"
       ]
     },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libmodulemd"
+            ]
+          }
+        },
+        "name": "libmodulemd",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "pkgconf",
+            "ninja"
+          ],
+          "host": [
+            "meson",
+            "help2man",
+            "python",
+            "glib",
+            "zlib",
+            "yaml",
+            "rpm-tools",
+            "gobject-introspection",
+            "pygobject"
+          ],
+          "run": [
+            "python",
+            "pygobject",
+            "rpm-tools"
+          ]
+        },
+        "tests": [
+          {
+            "script": [
+              "cat > test-module.yaml <<'EOF'\n---\ndocument: modulemd\nversion: 2\ndata:\n  name: cftest\n  stream: \"1.0\"\n  version: 20261220000000\n  context: c0ffee42\n  summary: conda-forge test module\n  description: A minimal module stream used to test libmodulemd.\n  license:\n    module:\n      - MIT\n  dependencies:\n    - buildrequires:\n        platform: [f42]\n      requires:\n        platform: [f42]\n  components:\n    rpms:\n      bash:\n        rationale: Shell\n        ref: f42\n...\nEOF\n",
+              "cat > test_modulemd.py <<'EOF'\nimport sys\n\nimport gi\n\ngi.require_version(\"Modulemd\", \"2.0\")\nfrom gi.repository import Modulemd  # noqa: E402\n\nidx = Modulemd.ModuleIndex.new()\nwith open(sys.argv[1]) as f:\n    ok, failures = idx.update_from_string(f.read(), True)\nassert ok, [f.get_gerror().message for f in failures]\nassert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\nstream = idx.get_module(\"cftest\").get_all_streams()[0]\nassert stream.get_stream_name() == \"1.0\"\nassert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n# Round-trip through the emitter\nassert \"cftest\" in idx.dump_to_string()\nprint(\"libmodulemd\", Modulemd.get_version(), \"OK\")\nEOF\n",
+              "modulemd-validator --version | grep -F '${{ version }}'",
+              "modulemd-validator test-module.yaml",
+              "python test_modulemd.py test-module.yaml"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "modulemd-validator"
+              ],
+              "files": [
+                "bin/modulemd-validator",
+                "include/modulemd-2.0/**",
+                "lib/libmodulemd.so*",
+                "lib/pkgconfig/modulemd-2.0.pc",
+                "lib/girepository-1.0/Modulemd-2.0.typelib",
+                "lib/python*/site-packages/gi/overrides/**",
+                "share/gir-1.0/Modulemd-2.0.gir",
+                "share/man/man1/modulemd-validator.1"
+              ],
+              "include": [
+                "modulemd-2.0/modulemd.h"
+              ],
+              "lib": [
+                "modulemd"
+              ],
+              "strict": true
+            }
+          }
+        ],
+        "version": "2.15.4"
+      }
+    ],
     "package": {
       "name": "libmodulemd",
       "version": "2.15.4"
@@ -147,37 +1655,30 @@
       "build": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "pkg-config",
+        "pkgconf",
         "ninja"
       ],
       "host": [
+        "meson",
+        "help2man",
         "python",
-        "file",
         "glib",
+        "zlib",
         "yaml",
         "rpm-tools",
         "gobject-introspection",
-        "pygobject",
-        "meson",
-        "help2man"
+        "pygobject"
       ],
       "run": [
         "python",
         "pygobject",
-        "six",
-        "rpm-tools",
-        "file"
+        "rpm-tools"
       ]
     },
-    "schema_version": 0,
+    "schema_version": 1,
     "source": {
       "sha256": "f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7",
       "url": "https://github.com/fedora-modularity/libmodulemd/releases/download/2.15.4/modulemd-2.15.4.tar.xz"
-    },
-    "test": {
-      "commands": [
-        "modulemd-validator --help"
-      ]
     }
   },
   "name": "libmodulemd",
@@ -189,29 +1690,29 @@
   },
   "parsing_error": false,
   "platforms": [
-    "linux_64"
+    "linux_64",
+    "linux_aarch64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/libmodulemd.json"
   },
-  "raw_meta_yaml": "{% set name = \"libmodulemd\" %}\n{% set version = \"2.15.4\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://github.com/fedora-modularity/libmodulemd/releases/download/{{ version }}/modulemd-{{ version }}.tar.xz\n  sha256: f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7\n\nbuild:\n  number: 0\n  skip: true  # [win or osx]\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - pkg-config\n    - ninja\n  host:\n    - python\n    - file\n    - glib\n    - yaml\n    - rpm-tools\n    - gobject-introspection\n    - pygobject\n    - meson\n    - help2man\n  run:\n    - python\n    - pygobject\n    - six\n    # https://abi-laboratory.pro/index.php?view=timeline&l=rpm\n    - {{ pin_compatible('rpm-tools', max_pin=\"x.x\") }}\n    - {{ pin_compatible('file') }}\n\ntest:\n  commands:\n    - modulemd-validator --help\n\nabout:\n  home: https://github.com/fedora-modularity/libmodulemd\n  license: MIT\n  license_file: COPYING\n  summary: C Library for manipulating module metadata files\n  doc_url: https://github.com/fedora-modularity/libmodulemd#libmodulemd\n  dev_url: https://github.com/fedora-modularity/libmodulemd\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"2.15.4\"\n\npackage:\n  name: libmodulemd\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/fedora-modularity/libmodulemd/releases/download/${{ version }}/modulemd-${{ version }}.tar.xz\n  sha256: f72adc9189eebc4861da1beb24330971e51b855898c913909d90ed57476be4f7\n\nbuild:\n  number: 1\n  # rpm-tools (librpmio) is only built for linux-64 and linux-aarch64\n  skip: not (linux and (x86_64 or aarch64))\n  # TODO: set dynamic_linking.overlinking_behavior: error once\n  # prefix-dev/rattler-build#3005 is fixed; rattler-build >=0.77 flags links\n  # to libraries shipped in this same package as overlinking.\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - pkgconf\n    - ninja\n  host:\n    # meson stays in host so that its python module finds the host python\n    # and installs the gi overrides into its site-packages\n    - meson\n    - help2man\n    - python\n    - glib\n    # gio-2.0.pc lists zlib in Requires.private; without zlib.pc g-ir-scanner\n    # cannot resolve the gio/gmodule flags and fails to link its dumper\n    - zlib\n    - yaml\n    - rpm-tools\n    - gobject-introspection\n    - pygobject\n  run:\n    - python\n    - pygobject\n    # rpm-tools has no run_exports; https://abi-laboratory.pro/index.php?view=timeline&l=rpm\n    - ${{ pin_compatible('rpm-tools', upper_bound='x.x') }}\n  ignore_run_exports:\n    from_package:\n      # only needed for gio-2.0.pc at build time, nothing links libz\n      - zlib\n  run_exports:\n    # SONAME is libmodulemd.so.2\n    - ${{ pin_subpackage('libmodulemd', upper_bound='x') }}\n\ntests:\n  - script:\n      - |\n        cat > test-module.yaml <<'EOF'\n        ---\n        document: modulemd\n        version: 2\n        data:\n          name: cftest\n          stream: \"1.0\"\n          version: 20261220000000\n          context: c0ffee42\n          summary: conda-forge test module\n          description: A minimal module stream used to test libmodulemd.\n          license:\n            module:\n              - MIT\n          dependencies:\n            - buildrequires:\n                platform: [f42]\n              requires:\n                platform: [f42]\n          components:\n            rpms:\n              bash:\n                rationale: Shell\n                ref: f42\n        ...\n        EOF\n      - |\n        cat > test_modulemd.py <<'EOF'\n        import sys\n\n        import gi\n\n        gi.require_version(\"Modulemd\", \"2.0\")\n        from gi.repository import Modulemd  # noqa: E402\n\n        idx = Modulemd.ModuleIndex.new()\n        with open(sys.argv[1]) as f:\n            ok, failures = idx.update_from_string(f.read(), True)\n        assert ok, [f.get_gerror().message for f in failures]\n        assert idx.get_module_names() == [\"cftest\"], idx.get_module_names()\n\n        stream = idx.get_module(\"cftest\").get_all_streams()[0]\n        assert stream.get_stream_name() == \"1.0\"\n        assert stream.get_rpm_component(\"bash\").get_ref() == \"f42\"\n        # Round-trip through the emitter\n        assert \"cftest\" in idx.dump_to_string()\n        print(\"libmodulemd\", Modulemd.get_version(), \"OK\")\n        EOF\n      - modulemd-validator --version | grep -F '${{ version }}'\n      - modulemd-validator test-module.yaml\n      - python test_modulemd.py test-module.yaml\n  - package_contents:\n      strict: true\n      lib:\n        - modulemd\n      include:\n        - modulemd-2.0/modulemd.h\n      bin:\n        - modulemd-validator\n      files:\n        - bin/modulemd-validator\n        - include/modulemd-2.0/**\n        - lib/libmodulemd.so*\n        - lib/pkgconfig/modulemd-2.0.pc\n        - lib/girepository-1.0/Modulemd-2.0.typelib\n        - lib/python*/site-packages/gi/overrides/**\n        - share/gir-1.0/Modulemd-2.0.gir\n        - share/man/man1/modulemd-validator.1\n\nabout:\n  license: MIT\n  license_file: COPYING\n  summary: C Library for manipulating module metadata files\n  homepage: https://github.com/fedora-modularity/libmodulemd\n  repository: https://github.com/fedora-modularity/libmodulemd\n  documentation: https://github.com/fedora-modularity/libmodulemd#libmodulemd\n\nextra:\n  recipe-maintainers:\n    - chrisburr\n",
   "req": {
     "__set__": true,
     "elements": [
       "c_compiler_stub",
       "c_stdlib_stub",
-      "file",
       "glib",
       "gobject-introspection",
       "help2man",
       "meson",
       "ninja",
-      "pkg-config",
+      "pkgconf",
       "pygobject",
       "python",
       "rpm-tools",
-      "six",
-      "yaml"
+      "yaml",
+      "zlib"
     ]
   },
   "requirements": {
@@ -221,7 +1722,7 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "ninja",
-        "pkg-config"
+        "pkgconf"
       ]
     },
     "host": {
@@ -229,7 +1730,6 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "file",
         "glib",
         "gobject-introspection",
         "help2man",
@@ -237,7 +1737,8 @@
         "pygobject",
         "python",
         "rpm-tools",
-        "yaml"
+        "yaml",
+        "zlib"
       ]
     },
     "run": {
@@ -245,11 +1746,9 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
-        "file",
         "pygobject",
         "python",
-        "rpm-tools",
-        "six"
+        "rpm-tools"
       ]
     },
     "test": {
@@ -265,13 +1764,12 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "ninja",
-        "pkg-config"
+        "pkgconf"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "file",
         "glib",
         "gobject-introspection",
         "help2man",
@@ -279,17 +1777,16 @@
         "pygobject",
         "python",
         "rpm-tools",
-        "yaml"
+        "yaml",
+        "zlib"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "file",
         "pygobject",
         "python",
-        "rpm-tools",
-        "six"
+        "rpm-tools"
       ]
     },
     "test": {
