@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "channel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngo_compiler:\n- go-nocgo\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {
     "go_macos": {
       "migration_number": 1,
@@ -13,47 +13,46 @@
       "automerge": true
     },
     "build_platform": {
-      "linux_ppc64le": "linux_64"
+      "linux_ppc64le": "linux_64",
+      "linux_riscv64": "linux_64"
     },
-    "conda_build": {
-      "error_overlinking": true
-    },
+    "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
     },
     "provider": {
       "linux_aarch64": "default",
-      "osx_arm64": "default"
+      "osx_arm64": "default",
+      "win_arm64": "default"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "afe98b8b8d8c802ff4dc90fee52e8645ad480158",
-  "feedstock_hash_ts": 1791295461,
+  "feedstock_hash": "7743cd9a81a1aa39830b2c86d6adb777a047e5d6",
+  "feedstock_hash_ts": 1797870353,
   "feedstock_name": "chart-testing",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache"
       ]
     },
     "extra": {
@@ -61,13 +60,105 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -75,25 +166,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -101,7 +177,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -126,23 +202,21 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache"
       ]
     },
     "extra": {
@@ -150,13 +224,60 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -164,25 +285,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -190,7 +296,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -215,23 +321,21 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache"
       ]
     },
     "extra": {
@@ -239,13 +343,60 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -253,25 +404,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "linux_ppc64le_requirements": {
@@ -279,7 +415,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -304,24 +440,28 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o %LIBRARY_BIN%\\ct.exe .\\ct"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache",
+        "if not exist \"%LIBRARY_BIN%\" (mkdir \"%LIBRARY_BIN%\" || exit /b 1)",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=%PKG_VERSION%\" -v -o \"%LIBRARY_BIN%\\ct.exe\" ./ct || exit /b 1",
+        "if not exist \"%PREFIX%\\etc\\conda\\activate.d\" (mkdir \"%PREFIX%\\etc\\conda\\activate.d\" || exit /b 1)",
+        "copy /Y \"etc\\*.yaml\" \"%PREFIX%\\etc\\\" || exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.sh\" echo export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\" #|| exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.bat\" echo set \"CT_CONFIG_DIR=%%CONDA_PREFIX%%\\etc\"|| exit /b 1",
+        "if errorlevel 1 exit /b 1"
       ]
     },
     "extra": {
@@ -329,13 +469,375 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      },
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -343,50 +845,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      },
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      },
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      },
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      },
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      },
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "name": "chart-testing",
@@ -394,23 +856,21 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache"
       ]
     },
     "extra": {
@@ -418,13 +878,60 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -432,25 +939,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -458,7 +950,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -483,23 +975,21 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o $PREFIX/bin/ct ./ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses",
-        "chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)"
+        "export GOMODCACHE=\"$SRC_DIR/.gomodcache\"",
+        "mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct",
+        "cp etc/*.yaml \"$PREFIX/etc/\"",
+        "printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"",
+        "printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"",
+        "go-licenses save ./ct --save_path library_licenses",
+        "go clean -modcache"
       ]
     },
     "extra": {
@@ -507,13 +997,60 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -521,25 +1058,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -547,7 +1069,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -581,17 +1103,18 @@
     "linux_ppc64le",
     "osx_64",
     "osx_arm64",
-    "win_64"
+    "win_64",
+    "win_arm64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/chart-testing.json"
   },
-  "raw_meta_yaml": "{% set goname = \"github.com/helm/chart-testing\" %}\n{% set version = \"3.15.0\" %}\n\n{% set name = goname.split('/')[-1] %}\n{% set pkg_src = ('src/'+goname).replace(\"/\",os.sep) %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version|replace(\"-\", \"_\") }}\n\nsource:\n  - folder: {{ pkg_src }}\n    url: https://{{ goname }}/archive/v{{ version }}.tar.gz\n    sha256: e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb\n\nbuild:\n  number: 0\n  script:\n    - pushd {{ pkg_src }}\n    - go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version={{ version }}\" -v -o $PREFIX/bin/ct ./ct  # [not win]\n    - go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version={{ version }}\" -v -o %LIBRARY_BIN%\\ct.exe .\\ct  # [win]\n    - bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"\n    - bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"\n    - bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"\n    - bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"\n    - go-licenses save ./ct --save_path ../../../../library_licenses\n    # Clear out cache to avoid file not removable warnings\n    - chmod -R u+w $(go env GOPATH) && rm -r $(go env GOPATH)  # [unix]\n\nrequirements:\n  build:\n    - {{ compiler('go') }}\n    - go-licenses\n  run:\n    - yamllint\n    - yamale\n\ntest:\n  requires:\n    - kubernetes-helm\n  commands:\n    - ct version\n    - ct --help\n    - ct lint --help\n    - helm create testchart\n    - ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false\n\nabout:\n  home: https://{{ goname }}\n  license: Apache-2.0\n  license_file:\n    - {{ pkg_src }}/LICENSE\n    - library_licenses/\n  summary: CLI tool for linting and testing Helm charts\n\nextra:\n  recipe-maintainers:\n    - dbast\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"3.15.0\"\n\npackage:\n  name: chart-testing\n  version: ${{ version | replace(\"-\", \"_\") }}\n\nsource:\n  url: https://github.com/helm/chart-testing/archive/v${{ version }}.tar.gz\n  sha256: e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb\n\nbuild:\n  number: 1\n  dynamic_linking:\n    overlinking_behavior: error\n  script:\n    - if: win\n      then:\n        - if not exist \"%LIBRARY_BIN%\" (mkdir \"%LIBRARY_BIN%\" || exit /b 1)\n        - go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=%PKG_VERSION%\" -v -o \"%LIBRARY_BIN%\\ct.exe\" ./ct || exit /b 1\n        - if not exist \"%PREFIX%\\etc\\conda\\activate.d\" (mkdir \"%PREFIX%\\etc\\conda\\activate.d\" || exit /b 1)\n        - copy /Y \"etc\\*.yaml\" \"%PREFIX%\\etc\\\" || exit /b 1\n        # A comment keeps cmd.exe's CRLF out of the value when Bash sources this file.\n        - >-\n          > \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.sh\" echo export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\" #|| exit /b 1\n        - >-\n          > \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.bat\" echo set \"CT_CONFIG_DIR=%%CONDA_PREFIX%%\\etc\"|| exit /b 1\n      else:\n        - export GOMODCACHE=\"$SRC_DIR/.gomodcache\"\n        - mkdir -p \"$PREFIX/bin\" \"$PREFIX/etc/conda/activate.d\"\n        - go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=$PKG_VERSION\" -v -o \"$PREFIX/bin/ct\" ./ct\n        - cp etc/*.yaml \"$PREFIX/etc/\"\n        - printf '%s\\n' 'export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.sh\"\n        - printf '%s\\r\\n' 'set \"CT_CONFIG_DIR=%CONDA_PREFIX%\\etc\"' > \"$PREFIX/etc/conda/activate.d/chart-testing.bat\"\n    - go-licenses save ./ct --save_path library_licenses\n    - if: win\n      then: if errorlevel 1 exit /b 1\n      else: go clean -modcache\n\nrequirements:\n  build:\n    - ${{ compiler('go-nocgo') }} >=1.27\n    - go-licenses\n  run:\n    - yamllint\n    - yamale\n\ntests:\n  - script:\n      - ct version\n      - ct --help\n      - ct lint --help\n      - helm create testchart\n      - ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false\n    requirements:\n      run:\n        - kubernetes-helm\n  - package_contents:\n      bin:\n        - ct\n      files:\n        - etc/chart_schema.yaml\n        - etc/lintconf.yaml\n        - etc/conda/activate.d/chart-testing.sh\n        - etc/conda/activate.d/chart-testing.bat\n\nabout:\n  homepage: https://github.com/helm/chart-testing\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - library_licenses/\n  summary: CLI tool for linting and testing Helm charts\n\nextra:\n  recipe-maintainers:\n    - dbast\n",
   "req": {
     "__set__": true,
     "elements": [
       "go-licenses",
-      "go_compiler_stub",
+      "go-nocgo_compiler_stub",
       "yamale",
       "yamllint"
     ]
@@ -601,7 +1124,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
@@ -628,7 +1151,7 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub >=1.27"
       ]
     },
     "host": {
@@ -658,22 +1181,21 @@
     "about": {
       "home": "https://github.com/helm/chart-testing",
       "license": "Apache-2.0",
-      "license_file": [
-        "src/github.com/helm/chart-testing/LICENSE",
-        "library_licenses/"
-      ],
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
       "summary": "CLI tool for linting and testing Helm charts"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
-        "pushd src/github.com/helm/chart-testing",
-        "go build -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=3.15.0\" -v -o %LIBRARY_BIN%\\ct.exe .\\ct",
-        "bash -c \"mkdir ${PREFIX}/etc; cp -v ./etc/* ${PREFIX}/etc/\"",
-        "bash -c \"mkdir -p ${PREFIX}/etc/conda/activate.d\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.sh ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.sh\"",
-        "bash -c \"cp ${RECIPE_DIR}/activate.bat ${PREFIX}/etc/conda/activate.d/${PKG_NAME}.bat\"",
-        "go-licenses save ./ct --save_path ../../../../library_licenses"
+        "if not exist \"%LIBRARY_BIN%\" (mkdir \"%LIBRARY_BIN%\" || exit /b 1)",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=%PKG_VERSION%\" -v -o \"%LIBRARY_BIN%\\ct.exe\" ./ct || exit /b 1",
+        "if not exist \"%PREFIX%\\etc\\conda\\activate.d\" (mkdir \"%PREFIX%\\etc\\conda\\activate.d\" || exit /b 1)",
+        "copy /Y \"etc\\*.yaml\" \"%PREFIX%\\etc\\\" || exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.sh\" echo export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\" #|| exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.bat\" echo set \"CT_CONFIG_DIR=%%CONDA_PREFIX%%\\etc\"|| exit /b 1",
+        "go-licenses save ./ct --save_path library_licenses",
+        "if errorlevel 1 exit /b 1"
       ]
     },
     "extra": {
@@ -681,13 +1203,60 @@
         "dbast"
       ]
     },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
     "package": {
       "name": "chart-testing",
       "version": "3.15.0"
     },
     "requirements": {
       "build": [
-        "go_compiler_stub",
+        "go-nocgo_compiler_stub >=1.27",
         "go-licenses"
       ],
       "run": [
@@ -695,25 +1264,10 @@
         "yamale"
       ]
     },
-    "schema_version": 0,
-    "source": [
-      {
-        "folder": "src/github.com/helm/chart-testing",
-        "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
-        "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
-      }
-    ],
-    "test": {
-      "commands": [
-        "ct version",
-        "ct --help",
-        "ct lint --help",
-        "helm create testchart",
-        "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
-      ],
-      "requires": [
-        "kubernetes-helm"
-      ]
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
     }
   },
   "win_64_requirements": {
@@ -721,7 +1275,126 @@
       "__set__": true,
       "elements": [
         "go-licenses",
-        "go_compiler_stub"
+        "go-nocgo_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": []
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "yamale",
+        "yamllint"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "kubernetes-helm"
+      ]
+    }
+  },
+  "win_arm64_meta_yaml": {
+    "about": {
+      "home": "https://github.com/helm/chart-testing",
+      "license": "Apache-2.0",
+      "license_family": "Apache-2.0",
+      "license_file": "LICENSE",
+      "summary": "CLI tool for linting and testing Helm charts"
+    },
+    "build": {
+      "number": "1",
+      "script": [
+        "if not exist \"%LIBRARY_BIN%\" (mkdir \"%LIBRARY_BIN%\" || exit /b 1)",
+        "go build -trimpath -ldflags \"-w -X github.com/helm/chart-testing/v3/ct/cmd.Version=%PKG_VERSION%\" -v -o \"%LIBRARY_BIN%\\ct.exe\" ./ct || exit /b 1",
+        "if not exist \"%PREFIX%\\etc\\conda\\activate.d\" (mkdir \"%PREFIX%\\etc\\conda\\activate.d\" || exit /b 1)",
+        "copy /Y \"etc\\*.yaml\" \"%PREFIX%\\etc\\\" || exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.sh\" echo export CT_CONFIG_DIR=\"$CONDA_PREFIX/etc\" #|| exit /b 1",
+        "> \"%PREFIX%\\etc\\conda\\activate.d\\chart-testing.bat\" echo set \"CT_CONFIG_DIR=%%CONDA_PREFIX%%\\etc\"|| exit /b 1",
+        "go-licenses save ./ct --save_path library_licenses",
+        "if errorlevel 1 exit /b 1"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "dbast"
+      ]
+    },
+    "outputs": [
+      {
+        "build": null,
+        "name": "chart-testing",
+        "requirements": {
+          "build": [
+            "go-nocgo_compiler_stub >=1.27",
+            "go-licenses"
+          ],
+          "host": [],
+          "run": [
+            "yamllint",
+            "yamale"
+          ]
+        },
+        "tests": [
+          {
+            "requirements": {
+              "run": [
+                "kubernetes-helm"
+              ]
+            },
+            "script": [
+              "ct version",
+              "ct --help",
+              "ct lint --help",
+              "helm create testchart",
+              "ct lint --charts ./testchart --validate-chart-schema=false --validate-maintainers=false"
+            ]
+          },
+          {
+            "package_contents": {
+              "bin": [
+                "ct"
+              ],
+              "files": [
+                "etc/chart_schema.yaml",
+                "etc/lintconf.yaml",
+                "etc/conda/activate.d/chart-testing.sh",
+                "etc/conda/activate.d/chart-testing.bat"
+              ]
+            }
+          }
+        ],
+        "version": "3.15.0"
+      }
+    ],
+    "package": {
+      "name": "chart-testing",
+      "version": "3.15.0"
+    },
+    "requirements": {
+      "build": [
+        "go-nocgo_compiler_stub >=1.27",
+        "go-licenses"
+      ],
+      "run": [
+        "yamllint",
+        "yamale"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "e601f63bc2b149b3318b51866a147fe124761f564b29f4096849601d702086cb",
+      "url": "https://github.com/helm/chart-testing/archive/v3.15.0.tar.gz"
+    }
+  },
+  "win_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "go-licenses",
+        "go-nocgo_compiler_stub"
       ]
     },
     "host": {
