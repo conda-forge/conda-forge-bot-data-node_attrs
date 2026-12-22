@@ -37,8 +37,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "209bc62d23d42860bbb56384464513814ef45c4b",
-  "feedstock_hash_ts": 1796961391,
+  "feedstock_hash": "7ff96c6b474a08bf24a1f1ddd7a667324329da27",
+  "feedstock_hash_ts": 1797913850,
   "feedstock_name": "python-suitesparse-graphblas",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -52,7 +52,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -484,7 +484,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -961,7 +961,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -1438,7 +1438,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -3697,7 +3697,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -4174,7 +4174,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
@@ -4658,7 +4658,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/python-suitesparse-graphblas.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"10.5.3.0\"\n  # The first three parts of the version are the SuiteSparse:GraphBLAS version\n  graphblas_version: ${{ (version | split(\".\"))[:3] | join(\".\") }}\n\npackage:\n  name: python-suitesparse-graphblas\n  version: ${{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/s/suitesparse_graphblas/suitesparse_graphblas-${{ version }}.tar.gz\n  sha256: 6956247d2ce3c790eec71ffc3d93b5485b84e225c3316cdae44111615179ca3d\n\nbuild:\n  number: 0\n  skip: match(python, \"<3.11\")\n  script:\n    # The sdist ships a utils.c that was cythonized against numpy 2.5 and only compiles\n    # with numpy >=2.5 headers; drop it so it is regenerated for the numpy used here.\n    - ${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"\n    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - cython\n        - numpy\n        - cffi\n    - ${{ compiler(\"c\") }}\n    - ${{ stdlib(\"c\") }}\n  host:\n    - python\n    - pip\n    - setuptools >=77\n    - setuptools-git-versioning\n    - cffi\n    - cython\n    - graphblas ${{ graphblas_version }}.*\n    - numpy\n  run:\n    - python\n    - cffi >=1.15\n    # graphblas' run_exports only pins x.x (>=10.5.2,<10.6), but the cffi extension\n    # bakes in the GraphBLAS.h it was compiled against, and upstream asserts that this\n    # matches the loaded library exactly (test_libgraphblas_version_matches_the_loaded_library).\n    - graphblas ${{ graphblas_version }}.*\n    - numpy >=1.24\n\ntests:\n  - python:\n      imports:\n        - suitesparse_graphblas\n      pip_check: true\n  - requirements:\n      run:\n        - pytest\n    script:\n      - python -c \"import platform ; print(platform.machine())\"\n      # Fail loudly if libgraphblas was built without OpenMP. GraphBLAS only\n      # warns at configure time and still builds a serial library, so this is\n      # otherwise invisible: graphblas 10.5.0 shipped that way on osx-arm64\n      # while still depending on llvm-openmp.\n      - python -c \"import suitesparse_graphblas as s; from suitesparse_graphblas import lib, ffi; s.initialize(); p = ffi.new('int32_t*'); assert lib.GrB_Global_get_INT32(lib.GrB_GLOBAL, p, lib.GxB_LIBRARY_OPENMP) == lib.GrB_SUCCESS; assert p[0], 'libgraphblas was built without OpenMP'\"\n      # Like upstream's wheel tests: warnings are errors, which catches e.g. the GIL\n      # being re-enabled on free-threaded builds\n      - pytest -v -W error --pyargs suitesparse_graphblas\n\nabout:\n  homepage: https://github.com/GraphBLAS/python-suitesparse-graphblas\n  repository: https://github.com/GraphBLAS/python-suitesparse-graphblas\n  license: Apache-2.0\n  license_file: LICENSE\n  summary: Python CFFI binding around SuiteSparse::GraphBLAS\n  description: |\n    Python CFFI binding around SuiteSparse::GraphBLAS. This is a base package that exposes\n    only the low level CFFI API bindings and symbols. This package is shared by the syntax\n    bindings pygraphblas and python-graphblas.\n\nextra:\n  recipe-maintainers:\n    - jim22k\n    - eriknw\n    - michelp\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"10.5.3.0\"\n  # The first three parts of the version are the SuiteSparse:GraphBLAS version\n  graphblas_version: ${{ (version | split(\".\"))[:3] | join(\".\") }}\n\npackage:\n  name: python-suitesparse-graphblas\n  version: ${{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/s/suitesparse_graphblas/suitesparse_graphblas-${{ version }}.tar.gz\n  sha256: 6956247d2ce3c790eec71ffc3d93b5485b84e225c3316cdae44111615179ca3d\n\nbuild:\n  number: 1\n  skip: match(python, \"<3.11\")\n  script:\n    # The sdist ships a utils.c that was cythonized against numpy 2.5 and only compiles\n    # with numpy >=2.5 headers; drop it so it is regenerated for the numpy used here.\n    - ${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"\n    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - cython\n        - numpy\n        - cffi\n    - ${{ compiler(\"c\") }}\n    - ${{ stdlib(\"c\") }}\n  host:\n    - python\n    - pip\n    - setuptools >=77\n    - setuptools-git-versioning\n    - cffi\n    - cython\n    - graphblas ${{ graphblas_version }}.*\n    - numpy\n  run:\n    - python\n    - cffi >=1.15\n    # graphblas' run_exports only pins x.x (>=10.5.2,<10.6), but the cffi extension\n    # bakes in the GraphBLAS.h it was compiled against, and upstream asserts that this\n    # matches the loaded library exactly (test_libgraphblas_version_matches_the_loaded_library).\n    - graphblas ${{ graphblas_version }}.*\n    - numpy >=1.24\n\ntests:\n  - python:\n      imports:\n        - suitesparse_graphblas\n      pip_check: true\n  - requirements:\n      run:\n        - pytest\n    script:\n      - python -c \"import platform ; print(platform.machine())\"\n      # Fail loudly if libgraphblas was built without OpenMP. GraphBLAS only\n      # warns at configure time and still builds a serial library, so this is\n      # otherwise invisible: graphblas 10.5.0 shipped that way on osx-arm64\n      # while still depending on llvm-openmp.\n      - python -c \"import suitesparse_graphblas as s; from suitesparse_graphblas import lib, ffi; s.initialize(); p = ffi.new('int32_t*'); assert lib.GrB_Global_get_INT32(lib.GrB_GLOBAL, p, lib.GxB_LIBRARY_OPENMP) == lib.GrB_SUCCESS; assert p[0], 'libgraphblas was built without OpenMP'\"\n      # Like upstream's wheel tests: warnings are errors, which catches e.g. the GIL\n      # being re-enabled on free-threaded builds\n      - pytest -v -W error --pyargs suitesparse_graphblas\n\nabout:\n  homepage: https://github.com/GraphBLAS/python-suitesparse-graphblas\n  repository: https://github.com/GraphBLAS/python-suitesparse-graphblas\n  license: Apache-2.0\n  license_file: LICENSE\n  summary: Python CFFI binding around SuiteSparse::GraphBLAS\n  description: |\n    Python CFFI binding around SuiteSparse::GraphBLAS. This is a base package that exposes\n    only the low level CFFI API bindings and symbols. This package is shared by the syntax\n    bindings pygraphblas and python-graphblas.\n\nextra:\n  recipe-maintainers:\n    - jim22k\n    - eriknw\n    - michelp\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -4796,7 +4796,7 @@
       "summary": "Python CFFI binding around SuiteSparse::GraphBLAS"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "script": [
         "${{ PYTHON }} -c \"import pathlib; pathlib.Path('suitesparse_graphblas/utils.c').unlink(missing_ok=True)\"",
         "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
