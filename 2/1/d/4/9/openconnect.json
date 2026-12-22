@@ -1,15 +1,16 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngettext:\n- '0.25'\ngnutls:\n- '3.8'\nkrb5:\n- '1.22'\nlibiconv:\n- '1'\nlibxml2_devel:\n- '2.15'\nlz4_c:\n- '1.11'\nnettle:\n- '3.10'\nopenssl:\n- '3.5'\np11_kit:\n- '0.26'\ntarget_platform:\n- linux-64\nzlib:\n- '1'\n",
-  "ci_support_migrations": {},
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngettext:\n- '1'\ngnutls:\n- '3.8'\nkrb5:\n- '1.22'\nlibiconv:\n- '1'\nlibxml2_devel:\n- '2.15'\nlz4_c:\n- '1.11'\nnettle:\n- '3.10'\nopenssl:\n- '3.5'\np11_kit:\n- '0.26'\ntarget_platform:\n- linux-64\nzlib:\n- '1'\n",
+  "ci_support_migrations": {
+    "libintl10": {
+      "migration_number": 1,
+      "migrator_ts": 1794642944.3773298
+    }
+  },
   "conda-forge.yml": {
     "bot": {
       "automerge": true
-    },
-    "build_platform": {
-      "linux_aarch64": "linux_64",
-      "osx_arm64": "osx_64"
     },
     "conda_build": {
       "pkg_format": "2"
@@ -20,12 +21,14 @@
       "tooling_branch_name": "main"
     },
     "provider": {
-      "linux_aarch64": "default"
+      "linux_aarch64": "default",
+      "osx_64": "github_actions",
+      "osx_arm64": "default"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "55d5159b51ce5fedec8513b67d141c067e4e5a92",
-  "feedstock_hash_ts": 1797622900,
+  "feedstock_hash": "6a509d51c05ac22dfde1a8110475e06fa682e476",
+  "feedstock_hash_ts": 1797903326,
   "feedstock_name": "openconnect",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -42,7 +45,7 @@
     },
     "build": {
       "missing_dso_whitelist": null,
-      "number": "0",
+      "number": "1",
       "skip_compile_pyc": null
     },
     "extra": {
@@ -172,7 +175,7 @@
     },
     "build": {
       "missing_dso_whitelist": null,
-      "number": "0",
+      "number": "1",
       "skip_compile_pyc": null
     },
     "extra": {
@@ -304,7 +307,7 @@
       "missing_dso_whitelist": [
         "/System/Library/Frameworks/PCSC.framework/**"
       ],
-      "number": "0",
+      "number": "1",
       "skip_compile_pyc": null
     },
     "extra": {
@@ -423,7 +426,7 @@
       "missing_dso_whitelist": [
         "/System/Library/Frameworks/PCSC.framework/**"
       ],
-      "number": "0",
+      "number": "1",
       "skip_compile_pyc": null
     },
     "extra": {
@@ -555,7 +558,7 @@
       "missing_dso_whitelist": [
         "/System/Library/Frameworks/PCSC.framework/**"
       ],
-      "number": "0",
+      "number": "1",
       "skip_compile_pyc": null
     },
     "extra": {
@@ -687,7 +690,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/openconnect.json"
   },
-  "raw_meta_yaml": "{% set name = \"openconnect\" %}\n{% set version = \"9.21\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: \"{{ version }}\"\n\nsource:\n  # OpenConnect source. Favor https source over ftp so as to let conda-forge bot pick up updates.\n  - url: https://www.infradead.org/openconnect/download/openconnect-{{ version }}.tar.gz\n    sha256: 5b32369467db6e5f317aa1ed12cfcbb81ed00bdbc765450b6bfcbdc300944a58\n    patches:\n      # see https://gitlab.com/openconnect/openconnect/-/issues/614\n      - fix_macOS_make_check.diff  # [osx]\n\n  # OpenConnect requires a configuration script to run.\n  # It is downloaded from a separate repo.\n  # See https://www.infradead.org/openconnect/vpnc-script.html\n  - git_url: https://gitlab.com/openconnect/vpnc-scripts.git\n    git_rev: ce9e961b\n    folder: vpnc-scripts\n\nbuild:\n  number: 0\n  skip: true  # [win]\n  missing_dso_whitelist:\n    - /System/Library/Frameworks/PCSC.framework/**    # [osx]\n  skip_compile_pyc:\n    - '*.py'  # [build_platform != target_platform]\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - libtool\n    - pkgconf\n    - make\n    - gnuconfig  # [unix]\n    - gettext\n  host:\n    - gettext\n    - gnutls\n    - libxml2-devel\n    - stoken\n    - zlib\n    - libiconv\n    - lz4-c\n    - krb5\n    - openssl\n    - nettle\n    - p11-kit\n    - pcsclite  # [linux]\n  run:\n    - gettext\n    - gnutls\n    - libxml2-devel\n    - stoken\n    - zlib\n    - libiconv\n    - lz4-c\n    - krb5\n\ntest:\n  commands:\n    - ${PREFIX}/bin/openconnect --version\n    - test -f ${PREFIX}/etc/openconnect/vpnc-script\n\nabout:\n  home: https://www.infradead.org/openconnect\n  license: LGPL-2.1-only\n  license_family: LGPL\n  license_file:\n    - COPYING.LGPL\n    - vpnc-scripts/COPYING\n  summary: OpenConnect is an SSL VPN client\n  description: |\n    OpenConnect is an SSL VPN client initially created to support Cisco's AnyConnect SSL VPN.\n    It has since been ported to support the Juniper SSL VPN (which is now known as\n    Pulse Connect Secure), and the Palo Alto Networks GlobalProtect SSL VPN.\n\n    An openconnect VPN server (ocserv), which implements an improved version of the Cisco AnyConnect\n    protocol, has also been written.\n\nextra:\n  recipe-maintainers:\n    - stuarteberg\n    - leofang\n",
+  "raw_meta_yaml": "{% set name = \"openconnect\" %}\n{% set version = \"9.21\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: \"{{ version }}\"\n\nsource:\n  # OpenConnect source. Favor https source over ftp so as to let conda-forge bot pick up updates.\n  - url: https://www.infradead.org/openconnect/download/openconnect-{{ version }}.tar.gz\n    sha256: 5b32369467db6e5f317aa1ed12cfcbb81ed00bdbc765450b6bfcbdc300944a58\n    patches:\n      # see https://gitlab.com/openconnect/openconnect/-/issues/614\n      - fix_macOS_make_check.diff  # [osx]\n\n  # OpenConnect requires a configuration script to run.\n  # It is downloaded from a separate repo.\n  # See https://www.infradead.org/openconnect/vpnc-script.html\n  - git_url: https://gitlab.com/openconnect/vpnc-scripts.git\n    git_rev: ce9e961b\n    folder: vpnc-scripts\n\nbuild:\n  number: 1\n  skip: true  # [win]\n  missing_dso_whitelist:\n    - /System/Library/Frameworks/PCSC.framework/**    # [osx]\n  skip_compile_pyc:\n    - '*.py'  # [build_platform != target_platform]\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ stdlib(\"c\") }}\n    - libtool\n    - pkgconf\n    - make\n    - gnuconfig  # [unix]\n    - gettext\n  host:\n    - gettext\n    - gnutls\n    - libxml2-devel\n    - stoken\n    - zlib\n    - libiconv\n    - lz4-c\n    - krb5\n    - openssl\n    - nettle\n    - p11-kit\n    - pcsclite  # [linux]\n  run:\n    - gettext\n    - gnutls\n    - libxml2-devel\n    - stoken\n    - zlib\n    - libiconv\n    - lz4-c\n    - krb5\n\ntest:\n  commands:\n    - ${PREFIX}/bin/openconnect --version\n    - test -f ${PREFIX}/etc/openconnect/vpnc-script\n\nabout:\n  home: https://www.infradead.org/openconnect\n  license: LGPL-2.1-only\n  license_family: LGPL\n  license_file:\n    - COPYING.LGPL\n    - vpnc-scripts/COPYING\n  summary: OpenConnect is an SSL VPN client\n  description: |\n    OpenConnect is an SSL VPN client initially created to support Cisco's AnyConnect SSL VPN.\n    It has since been ported to support the Juniper SSL VPN (which is now known as\n    Pulse Connect Secure), and the Palo Alto Networks GlobalProtect SSL VPN.\n\n    An openconnect VPN server (ocserv), which implements an improved version of the Cisco AnyConnect\n    protocol, has also been written.\n\nextra:\n  recipe-maintainers:\n    - stuarteberg\n    - leofang\n",
   "req": {
     "__set__": true,
     "elements": [
