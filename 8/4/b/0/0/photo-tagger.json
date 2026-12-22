@@ -14,13 +14,13 @@
       "tooling_branch_name": "main"
     }
   },
-  "feedstock_hash": "0bb7ef352bb49070965af125983ce07d91a6e4fe",
-  "feedstock_hash_ts": 1797974536,
+  "feedstock_hash": "fef6dccd7da4f5bb28ebc04c001e77682e63ee69",
+  "feedstock_hash_ts": 1797981730,
   "feedstock_name": "photo-tagger",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "Photo Tagger is a command-line helper that asks a vision-language model to\nanalyze your photos and writes Lightroom-compatible metadata. By default it\nkeeps your originals untouched by creating XMP sidecar files, but it can\nembed the updates directly into each photo with --embed-in-photo.\n\nIt requires a running Ollama or LM Studio server that hosts a vision-language\nmodel, and the ExifTool binary available on PATH. The optional photo-tagger-gui\npackage adds a PySide6 desktop frontend (the `photo-tagger gui` command).",
+      "description": "Photo Tagger is a command-line helper that asks a vision-language model to\nanalyze your photos and writes Lightroom-compatible metadata. By default it\nkeeps your originals untouched by creating XMP sidecar files, but it can\nembed the updates directly into each photo with --embed-in-photo.\n\nIt requires a running Ollama or LM Studio server that hosts a vision-language\nmodel, and the ExifTool binary available on PATH. The optional photo-tagger-gui\npackage adds a PySide6 desktop frontend (the `photo-tagger gui` command) and\nPyAV, which lets both the GUI and the CLI tag videos. To tag videos with the\nCLI alone, install `av` next to photo-tagger.",
       "dev_url": "https://github.com/jbsilva/photo-tagger",
       "doc_url": "https://docs.tagger.photo/",
       "home": "https://juliobs.com/projects/photo-tagger/",
@@ -31,7 +31,7 @@
     },
     "build": {
       "noarch": "python",
-      "number": "0",
+      "number": "1",
       "python": {
         "entry_points": [
           "photo-tagger = photo_tagger.main:main"
@@ -117,7 +117,8 @@
           "run": [
             "python >=3.15,<3.16",
             "photo-tagger",
-            "pyside6 >=6.12.1"
+            "pyside6 >=6.12.1",
+            "av >=19.1.0"
           ]
         },
         "tests": [
@@ -128,7 +129,10 @@
               ]
             },
             "script": {
-              "content": "python -c \"import photo_tagger.gui\"",
+              "content": [
+                "python -c \"import photo_tagger.gui\"",
+                "python -c \"from photo_tagger.video.support import video_support; s = video_support(); assert not s.missing_decoders, s\""
+              ],
               "env": {
                 "QT_QPA_PLATFORM": "offscreen"
               }
@@ -189,6 +193,7 @@
     "run": {
       "__set__": true,
       "elements": [
+        "av",
         "cyclopts",
         "exiftool",
         "filelock",
@@ -219,7 +224,7 @@
   },
   "meta_yaml": {
     "about": {
-      "description": "Photo Tagger is a command-line helper that asks a vision-language model to\nanalyze your photos and writes Lightroom-compatible metadata. By default it\nkeeps your originals untouched by creating XMP sidecar files, but it can\nembed the updates directly into each photo with --embed-in-photo.\n\nIt requires a running Ollama or LM Studio server that hosts a vision-language\nmodel, and the ExifTool binary available on PATH. The optional photo-tagger-gui\npackage adds a PySide6 desktop frontend (the `photo-tagger gui` command).",
+      "description": "Photo Tagger is a command-line helper that asks a vision-language model to\nanalyze your photos and writes Lightroom-compatible metadata. By default it\nkeeps your originals untouched by creating XMP sidecar files, but it can\nembed the updates directly into each photo with --embed-in-photo.\n\nIt requires a running Ollama or LM Studio server that hosts a vision-language\nmodel, and the ExifTool binary available on PATH. The optional photo-tagger-gui\npackage adds a PySide6 desktop frontend (the `photo-tagger gui` command) and\nPyAV, which lets both the GUI and the CLI tag videos. To tag videos with the\nCLI alone, install `av` next to photo-tagger.",
       "dev_url": "https://github.com/jbsilva/photo-tagger",
       "doc_url": "https://docs.tagger.photo/",
       "home": "https://juliobs.com/projects/photo-tagger/",
@@ -230,7 +235,7 @@
     },
     "build": {
       "noarch": "python",
-      "number": "0",
+      "number": "1",
       "python": {
         "entry_points": [
           "photo-tagger = photo_tagger.main:main"
@@ -316,7 +321,8 @@
           "run": [
             "python >=3.15,<3.16",
             "photo-tagger",
-            "pyside6 >=6.12.1"
+            "pyside6 >=6.12.1",
+            "av >=19.1.0"
           ]
         },
         "tests": [
@@ -327,7 +333,10 @@
               ]
             },
             "script": {
-              "content": "python -c \"import photo_tagger.gui\"",
+              "content": [
+                "python -c \"import photo_tagger.gui\"",
+                "python -c \"from photo_tagger.video.support import video_support; s = video_support(); assert not s.missing_decoders, s\""
+              ],
               "env": {
                 "QT_QPA_PLATFORM": "offscreen"
               }
@@ -387,10 +396,11 @@
   "pr_info": {
     "__lazy_json__": "pr_info/photo-tagger.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.12.0\"\n  # photo-tagger needs Python >= 3.15, higher than conda-forge's global\n  # python_min, so override it here and reference ${{ python_min }} below.\n  python_min: \"3.15\"\n\nrecipe:\n  name: photo-tagger\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/p/photo-tagger/photo_tagger-${{ version }}.tar.gz\n  sha256: 75ff36eb827cb03fedecca1741e159a904d08edd3a48256387651f3b03f7c8de\n\nbuild:\n  number: 0\n  noarch: python\n\noutputs:\n  - package:\n      name: photo-tagger\n    build:\n      script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n      python:\n        entry_points:\n          # 0.6.0 wraps the cyclopts app in main() so unhandled crashes can send an anonymous\n          # crash beacon before the traceback surfaces.\n          - photo-tagger = photo_tagger.main:main\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n        - uv-build >=0.14.0,<1.0.0\n        - pip\n      run:\n        - python >=${{ python_min }},<3.16\n        - cyclopts >=5.8.1\n        - filelock >=4.7.0\n        - httpx2 >=2.18.1\n        - loguru >=0.8.0\n        - numpy >=2.5.5\n        # photo-tagger talks to every backend through pydantic-ai's OpenAI model,\n        # which imports the `openai` package. The conda-forge `pydantic-ai` ships\n        # only the slim core (no model extras), so depend on `openai` explicitly.\n        # The floor tracks pydantic-ai's own `openai` extra, which wants >=3.70.0\n        # as of 2.83. `tiktoken` stays out: the OpenAI model does not import it.\n        - openai >=3.70.0\n        - pillow >=13.0.0\n        - pillow-heif >=1.9.0\n        - pydantic >=2.14.4\n        - pydantic-ai >=2.83.0\n        - pyexiftool >=0.5.6\n        - rawpy >=0.28.0\n        - rich >=15.0.0\n        - tomlkit >=0.15.3\n        # photo-tagger shells out to the `exiftool` binary at runtime to read/write\n        # metadata, so depend on it directly (not just via pyexiftool).\n        - exiftool\n    tests:\n      - python:\n          imports:\n            - photo_tagger\n          pip_check: true\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\"\n      - requirements:\n          run:\n            - python ${{ python_min }}.*\n        script:\n          - photo-tagger --help\n\n  - package:\n      name: photo-tagger-gui\n    build:\n      # Metapackage: the GUI code ships in the photo-tagger package; this output\n      # only pins it together with PySide6 (the `gui` extra) so `photo-tagger\n      # gui` works without a separate `pip install`. No build step of its own.\n      noarch: python\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n      run:\n        - python >=${{ python_min }},<3.16\n        - ${{ pin_subpackage(\"photo-tagger\", exact=true) }}\n        - pyside6 >=6.12.1\n    tests:\n      - requirements:\n          run:\n            - python ${{ python_min }}.*\n        script:\n          # Import the Qt frontend headlessly to prove PySide6 is wired up.\n          env:\n            QT_QPA_PLATFORM: offscreen\n          content:\n            - python -c \"import photo_tagger.gui\"\n\nabout:\n  summary: CLI tool to describe photos and add keywords using AI\n  description: |\n    Photo Tagger is a command-line helper that asks a vision-language model to\n    analyze your photos and writes Lightroom-compatible metadata. By default it\n    keeps your originals untouched by creating XMP sidecar files, but it can\n    embed the updates directly into each photo with --embed-in-photo.\n\n    It requires a running Ollama or LM Studio server that hosts a vision-language\n    model, and the ExifTool binary available on PATH. The optional photo-tagger-gui\n    package adds a PySide6 desktop frontend (the `photo-tagger gui` command).\n  license: MIT\n  license_file: LICENSE\n  homepage: https://juliobs.com/projects/photo-tagger/\n  repository: https://github.com/jbsilva/photo-tagger\n  documentation: https://docs.tagger.photo/\n\nextra:\n  recipe-maintainers:\n    - jbsilva\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"0.12.0\"\n  # photo-tagger needs Python >= 3.15, higher than conda-forge's global\n  # python_min, so override it here and reference ${{ python_min }} below.\n  python_min: \"3.15\"\n\nrecipe:\n  name: photo-tagger\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/p/photo-tagger/photo_tagger-${{ version }}.tar.gz\n  sha256: 75ff36eb827cb03fedecca1741e159a904d08edd3a48256387651f3b03f7c8de\n\nbuild:\n  number: 1\n  noarch: python\n\noutputs:\n  - package:\n      name: photo-tagger\n    build:\n      script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n      python:\n        entry_points:\n          # 0.6.0 wraps the cyclopts app in main() so unhandled crashes can send an anonymous\n          # crash beacon before the traceback surfaces.\n          - photo-tagger = photo_tagger.main:main\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n        - uv-build >=0.14.0,<1.0.0\n        - pip\n      run:\n        - python >=${{ python_min }},<3.16\n        - cyclopts >=5.8.1\n        - filelock >=4.7.0\n        - httpx2 >=2.18.1\n        - loguru >=0.8.0\n        - numpy >=2.5.5\n        # photo-tagger talks to every backend through pydantic-ai's OpenAI model,\n        # which imports the `openai` package. The conda-forge `pydantic-ai` ships\n        # only the slim core (no model extras), so depend on `openai` explicitly.\n        # The floor tracks pydantic-ai's own `openai` extra, which wants >=3.70.0\n        # as of 2.83. `tiktoken` stays out: the OpenAI model does not import it.\n        - openai >=3.70.0\n        - pillow >=13.0.0\n        - pillow-heif >=1.9.0\n        - pydantic >=2.14.4\n        - pydantic-ai >=2.83.0\n        - pyexiftool >=0.5.6\n        - rawpy >=0.28.0\n        - rich >=15.0.0\n        - tomlkit >=0.15.3\n        # photo-tagger shells out to the `exiftool` binary at runtime to read/write\n        # metadata, so depend on it directly (not just via pyexiftool).\n        - exiftool\n      run_constraints:\n        # Optional, for video tagging: the floor of the `video` extra.\n        - av >=19.1.0\n    tests:\n      - python:\n          imports:\n            - photo_tagger\n          pip_check: true\n          python_version:\n            - ${{ python_min }}.*\n            - \"*\"\n      - requirements:\n          run:\n            - python ${{ python_min }}.*\n        script:\n          - photo-tagger --help\n\n  - package:\n      name: photo-tagger-gui\n    build:\n      # Metapackage: the GUI code ships in the photo-tagger package; this output\n      # only pins it together with PySide6 (the `gui` extra) and PyAV (the `video`\n      # extra), so `photo-tagger gui` works, and tags videos, without a separate\n      # install. No build step of its own.\n      noarch: python\n    requirements:\n      host:\n        - python ${{ python_min }}.*\n      run:\n        - python >=${{ python_min }},<3.16\n        - ${{ pin_subpackage(\"photo-tagger\", exact=true) }}\n        - pyside6 >=6.12.1\n        - av >=19.1.0\n    tests:\n      - requirements:\n          run:\n            - python ${{ python_min }}.*\n        script:\n          # Import the Qt frontend headlessly to prove PySide6 is wired up.\n          env:\n            QT_QPA_PLATFORM: offscreen\n          content:\n            - python -c \"import photo_tagger.gui\"\n            # Load PyAV and its FFmpeg, and check that they decode the usual codecs.\n            - python -c \"from photo_tagger.video.support import video_support; s = video_support(); assert not s.missing_decoders, s\"\n\nabout:\n  summary: CLI tool to describe photos and add keywords using AI\n  description: |\n    Photo Tagger is a command-line helper that asks a vision-language model to\n    analyze your photos and writes Lightroom-compatible metadata. By default it\n    keeps your originals untouched by creating XMP sidecar files, but it can\n    embed the updates directly into each photo with --embed-in-photo.\n\n    It requires a running Ollama or LM Studio server that hosts a vision-language\n    model, and the ExifTool binary available on PATH. The optional photo-tagger-gui\n    package adds a PySide6 desktop frontend (the `photo-tagger gui` command) and\n    PyAV, which lets both the GUI and the CLI tag videos. To tag videos with the\n    CLI alone, install `av` next to photo-tagger.\n  license: MIT\n  license_file: LICENSE\n  homepage: https://juliobs.com/projects/photo-tagger/\n  repository: https://github.com/jbsilva/photo-tagger\n  documentation: https://docs.tagger.photo/\n\nextra:\n  recipe-maintainers:\n    - jbsilva\n",
   "req": {
     "__set__": true,
     "elements": [
+      "av",
       "cyclopts",
       "exiftool",
       "filelock",
@@ -429,6 +439,7 @@
     "run": {
       "__set__": true,
       "elements": [
+        "av",
         "cyclopts",
         "exiftool",
         "filelock",
@@ -474,6 +485,7 @@
     "run": {
       "__set__": true,
       "elements": [
+        "av >=19.1.0",
         "cyclopts >=5.8.1",
         "exiftool",
         "filelock >=4.7.0",
