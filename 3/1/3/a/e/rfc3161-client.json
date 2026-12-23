@@ -1,14 +1,18 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_python3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nopenssl:\n- '3.5'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_is_python_mintruepython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nis_abi3:\n- true\nis_python_min:\n- true\nopenssl:\n- '3.5'\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\nzip_keys:\n- - python\n  - is_python_min\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
+    "bot": {
+      "inspection": "hint"
+    },
     "conda_build": {
       "error_overlinking": true
     },
     "conda_build_tool": "rattler-build",
     "conda_forge_output_validation": true,
+    "conda_install_tool": "pixi",
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
@@ -20,8 +24,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "30630d49408504baae87e16abc1976481700f05c",
-  "feedstock_hash_ts": 1797101604,
+  "feedstock_hash": "ba9bcf9de9228f6318c96c783d64f4a24a930b80",
+  "feedstock_hash_ts": 1798055567,
   "feedstock_name": "rfc3161-client",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -35,13 +39,22 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"",
+          "chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"",
+          "export OPENSSL_DIR=${PREFIX}",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.sh",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -54,129 +67,64 @@
     },
     "outputs": [
       {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
+        "build": {
+          "python": {
+            "version_independent": true
           }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
             "cargo-bundle-licenses"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
               ]
-            }
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
@@ -189,25 +137,30 @@
     "requirements": {
       "build": [
         "c_compiler_stub",
-        "c_stdlib_stub",
         "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -216,6 +169,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "rust_compiler_stub"
       ]
@@ -226,20 +180,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -254,13 +212,22 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"",
+          "chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"",
+          "export OPENSSL_DIR=${PREFIX}",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.sh",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -273,141 +240,67 @@
     },
     "outputs": [
       {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
+        "build": {
+          "python": {
+            "version_independent": true
           }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_linux-aarch64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
               ]
-            }
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
@@ -419,29 +312,34 @@
     },
     "requirements": {
       "build": [
-        "python",
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
+        "cargo-bundle-licenses",
         "cross-python_linux-aarch64",
         "maturin >=1.7,<2.0",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "rust_compiler_stub",
-        "cargo-bundle-licenses"
+        "python"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -450,6 +348,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_linux-aarch64",
         "maturin",
@@ -463,20 +362,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -491,14 +394,24 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"",
+          "chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"",
+          "export OPENSSL_DIR=${PREFIX}",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
-          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\" && ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+          "copy \"%RECIPE_DIR%\\${{ cargo_wrapper }}\" \"%BUILD_PREFIX%\\Library\\bin\\\"",
+          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\""
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.bat",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -511,724 +424,394 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
             "cargo-bundle-licenses"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
       },
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
             "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_linux-aarch64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
       },
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
             "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_linux-aarch64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_osx-64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
       },
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
             "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_osx-arm64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
       },
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
             "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_win-64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"%SP_DIR%\\rfc3161_client\\_rust.pyd\""
           }
         ],
         "version": "1.0.9"
       },
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
             "c_compiler_stub",
-            "c_stdlib_stub",
             "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
             "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_win-arm64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.14.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.14",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.14.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.14.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"%SP_DIR%\\rfc3161_client\\_rust.pyd\""
           }
         ],
         "version": "1.0.9"
@@ -1241,12 +824,13 @@
     "requirements": {
       "build": [
         "c_compiler_stub",
-        "c_stdlib_stub",
         "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
-        "python",
         "cross-python_linux-aarch64",
         "maturin >=1.7,<2.0",
+        "python",
         "cross-python_osx-64",
         "cross-python_osx-arm64",
         "cross-python_win-64",
@@ -1256,17 +840,23 @@
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3",
+        "python 3.14.*"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3",
+        "python >=3.14"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "name": "rfc3161-client",
@@ -1281,13 +871,22 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"",
+          "chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"",
+          "export OPENSSL_DIR=${PREFIX}",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.sh",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -1300,141 +899,67 @@
     },
     "outputs": [
       {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
+        "build": {
+          "python": {
+            "version_independent": true
           }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_osx-64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
               ]
-            }
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
@@ -1446,29 +971,34 @@
     },
     "requirements": {
       "build": [
-        "python",
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
+        "cargo-bundle-licenses",
         "cross-python_osx-64",
         "maturin >=1.7,<2.0",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "rust_compiler_stub",
-        "cargo-bundle-licenses"
+        "python"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -1477,6 +1007,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_osx-64",
         "maturin",
@@ -1490,20 +1021,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -1518,13 +1053,22 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"",
+          "chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"",
+          "export OPENSSL_DIR=${PREFIX}",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.sh",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -1537,141 +1081,67 @@
     },
     "outputs": [
       {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
+        "build": {
+          "python": {
+            "version_independent": true
           }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_osx-arm64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-arm64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
               ]
-            }
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\""
           }
         ],
         "version": "1.0.9"
@@ -1683,29 +1153,34 @@
     },
     "requirements": {
       "build": [
-        "python",
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
+        "cargo-bundle-licenses",
         "cross-python_osx-arm64",
         "maturin >=1.7,<2.0",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "rust_compiler_stub",
-        "cargo-bundle-licenses"
+        "python"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -1714,6 +1189,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_osx-arm64",
         "maturin",
@@ -1727,20 +1203,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -1762,12 +1242,13 @@
   "pr_info": {
     "__lazy_json__": "pr_info/rfc3161-client.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"1.0.9\"\n\npackage:\n  name: rfc3161-client\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-${{ version }}.tar.gz\n  sha256: 66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4\n\nbuild:\n  number: 2\n  script:\n    env:\n      OPENSSL_NO_VENDOR: \"1\"\n    content:\n      - if: win\n        then: SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\" && ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n        else: OPENSSL_DIR=$PREFIX ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - maturin >=1.7,<2.0\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n  host:\n    - maturin >=1.7,<2.0\n    - openssl\n    - pip\n    - python\n  run:\n    - python\n    - cryptography >=43\n\ntests:\n  - python:\n      imports:\n        - rfc3161_client\n      pip_check: true\n\nabout:\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n  homepage: https://pypi.org/project/rfc3161-client\n  repository: https://github.com/trailofbits/rfc3161-client\n  documentation: https://trailofbits.github.io/rfc3161-client/\n  summary: |\n    rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161.\n\nextra:\n  recipe-maintainers:\n    - travishathaway\n    - jezdez\n",
+  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\nschema_version: 1\n\ncontext:\n  version: \"1.0.9\"\n  # can be removed to use `conda-forge-pinning`, which defines this as \"last-closed migration\"\n  python_check_max: \"3.15\"\n  # can be removed after https://github.com/conda-forge/cargo-auditable-feedstock/issues/9\n  cargo_wrapper: cargo-auditable-wrapper${{ \".bat\" if win else \".sh\" }}\n\npackage:\n  name: rfc3161-client\n  version: ${{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-${{ version }}.tar.gz\n  sha256: 66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4\n\nbuild:\n  number: 3\n  skip: is_abi3 and not is_python_min\n  python:\n    version_independent: ${{ is_abi3 }}\n  script:\n    env:\n      CARGO_PROFILE_RELEASE_LTO: fat\n      CARGO_PROFILE_RELEASE_STRIP: symbols\n      CARGO: ${{ cargo_wrapper }}\n      OPENSSL_NO_VENDOR: \"1\"\n    content:\n      - if: win\n        then:\n          - copy \"%RECIPE_DIR%\\${{ cargo_wrapper }}\" \"%BUILD_PREFIX%\\Library\\bin\\\"\n          - SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\"\n        else:\n          - cp \"${RECIPE_DIR}/cargo-auditable-wrapper.sh\" \"${BUILD_PREFIX}/bin/\"\n          - chmod 755 \"${BUILD_PREFIX}/bin/${{ cargo_wrapper }}\"\n          - export OPENSSL_DIR=${PREFIX}\n      - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies\n      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ compiler('rust') }}\n    - ${{ stdlib('c') }}\n    - cargo-auditable\n    - cargo-bundle-licenses\n    - if: build_platform != target_platform\n      then:\n        - cross-python_${{ target_platform }}\n        - maturin >=1.7,<2.0\n        - python\n  host:\n    - maturin >=1.7,<2.0\n    - openssl\n    - pip\n    - python\n    - if: is_abi3\n      then:\n        - python ${{ python_min }}.*\n        - python-abi3\n      else:\n        - python\n  run:\n    - cryptography >=43\n    - python\n    - if: is_abi3\n      then:\n        - python >=${{ python_min }}\n        - python-abi3\n\ntests:\n  - package_contents:\n      strict: true\n      site_packages:\n        - rfc3161_client/**\n        - rfc3161_client-${{ version }}.dist-info/**\n  - python:\n      imports: rfc3161_client\n      pip_check: true\n      python_version:\n        - if: is_abi3\n          then:\n            - ${{ python_min }}.*\n            - ${{ python_check_max }}.*\n          else:\n            - \"*\"\n  - if: is_abi3\n    then:\n      - requirements:\n          run:\n            - python ${{ python_min }}.*\n            - abi3audit\n        script:\n          - if: win\n            then: abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"%SP_DIR%\\rfc3161_client\\_rust.pyd\"\n            else: abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"${SP_DIR}/rfc3161_client/_rust.abi3.so\"\n\nabout:\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n  homepage: https://pypi.org/project/rfc3161-client\n  repository: https://github.com/trailofbits/rfc3161-client\n  documentation: https://trailofbits.github.io/rfc3161-client/\n  summary: |\n    rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161.\n\nextra:\n  recipe-maintainers:\n    - travishathaway\n    - jezdez\n",
   "req": {
     "__set__": true,
     "elements": [
       "c_compiler_stub",
       "c_stdlib_stub",
+      "cargo-auditable",
       "cargo-bundle-licenses",
       "cross-python_linux-aarch64",
       "cross-python_osx-64",
@@ -1779,6 +1260,7 @@
       "openssl",
       "pip",
       "python",
+      "python-abi3",
       "rust_compiler_stub"
     ]
   },
@@ -1788,6 +1270,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_linux-aarch64",
         "cross-python_osx-64",
@@ -1808,7 +1291,8 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
@@ -1818,13 +1302,16 @@
         "c_stdlib_stub",
         "cross-python",
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -1835,6 +1322,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_linux-aarch64",
         "cross-python_osx-64",
@@ -1852,24 +1340,33 @@
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python 3.14.*",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography >=43",
-        "python"
+        "python",
+        "python >=3.11",
+        "python >=3.14",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python 3.11.*",
+        "python 3.14.*"
       ]
     }
   },
-  "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz",
+  "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz",
   "version": "1.0.9",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/rfc3161-client.json"
@@ -1885,13 +1382,21 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\" && ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "copy \"%RECIPE_DIR%\\${{ cargo_wrapper }}\" \"%BUILD_PREFIX%\\Library\\bin\\\"",
+          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\"",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.bat",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -1904,141 +1409,67 @@
     },
     "outputs": [
       {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
-            }
+        "build": {
+          "python": {
+            "version_independent": true
           }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_win-64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.11.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.11",
+            "python-abi3"
           ]
         },
         "tests": [
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
-              ]
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.11.*",
+                "3.15.*"
               ]
             }
-          }
-        ],
-        "version": "1.0.9"
-      },
-      {
-        "build": null,
-        "name": "rfc3161-client",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
-          ],
-          "host": [
-            "maturin >=1.7,<2.0",
-            "openssl",
-            "pip",
-            "python"
-          ],
-          "run": [
-            "python",
-            "cryptography >=43"
-          ]
-        },
-        "tests": [
+          },
           {
-            "python": {
-              "imports": [
-                "rfc3161_client"
+            "requirements": {
+              "run": [
+                "python 3.11.*",
+                "abi3audit"
               ]
-            }
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"%SP_DIR%\\rfc3161_client\\_rust.pyd\""
           }
         ],
         "version": "1.0.9"
@@ -2050,29 +1481,34 @@
     },
     "requirements": {
       "build": [
-        "python",
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
+        "cargo-bundle-licenses",
         "cross-python_win-64",
         "maturin >=1.7,<2.0",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "rust_compiler_stub",
-        "cargo-bundle-licenses"
+        "python"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.11.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.11",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "win_64_requirements": {
@@ -2081,6 +1517,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_win-64",
         "maturin",
@@ -2094,20 +1531,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   },
@@ -2122,13 +1563,21 @@
       "summary": "rfc3161-client is a Python library implementing the Time-Stamp Protocol (TSP) described in RFC 3161."
     },
     "build": {
-      "number": "2",
+      "number": "3",
+      "python": {
+        "version_independent": true
+      },
       "script": {
         "content": [
-          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\" && ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation",
+          "copy \"%RECIPE_DIR%\\${{ cargo_wrapper }}\" \"%BUILD_PREFIX%\\Library\\bin\\\"",
+          "SET \"OPENSSL_DIR=%LIBRARY_PREFIX%\"",
+          "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --check-build-dependencies",
           "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml"
         ],
         "env": {
+          "CARGO": "cargo-auditable-wrapper.bat",
+          "CARGO_PROFILE_RELEASE_LTO": "fat",
+          "CARGO_PROFILE_RELEASE_STRIP": "symbols",
           "OPENSSL_NO_VENDOR": "1"
         }
       }
@@ -2141,36 +1590,67 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "rfc3161-client",
         "requirements": {
           "build": [
-            "python",
+            "c_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "cargo-auditable",
+            "cargo-bundle-licenses",
             "cross-python_win-arm64",
             "maturin >=1.7,<2.0",
-            "c_compiler_stub",
-            "c_stdlib_stub",
-            "rust_compiler_stub",
-            "cargo-bundle-licenses"
+            "python"
           ],
           "host": [
             "maturin >=1.7,<2.0",
             "openssl",
             "pip",
-            "python"
+            "python",
+            "python 3.14.*",
+            "python-abi3"
           ],
           "run": [
+            "cryptography >=43",
             "python",
-            "cryptography >=43"
+            "python >=3.14",
+            "python-abi3"
           ]
         },
         "tests": [
           {
+            "package_contents": {
+              "site_packages": [
+                "rfc3161_client/**",
+                "rfc3161_client-1.0.9.dist-info/**"
+              ],
+              "strict": true
+            }
+          },
+          {
             "python": {
               "imports": [
                 "rfc3161_client"
+              ],
+              "python_version": [
+                "3.14.*",
+                "3.15.*"
               ]
             }
+          },
+          {
+            "requirements": {
+              "run": [
+                "python 3.14.*",
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit -s -v --assume-minimum-abi3 ${{ python_min }} \"%SP_DIR%\\rfc3161_client\\_rust.pyd\""
           }
         ],
         "version": "1.0.9"
@@ -2182,29 +1662,34 @@
     },
     "requirements": {
       "build": [
-        "python",
+        "c_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-auditable",
+        "cargo-bundle-licenses",
         "cross-python_win-arm64",
         "maturin >=1.7,<2.0",
-        "c_compiler_stub",
-        "c_stdlib_stub",
-        "rust_compiler_stub",
-        "cargo-bundle-licenses"
+        "python"
       ],
       "host": [
         "maturin >=1.7,<2.0",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python 3.14.*",
+        "python-abi3"
       ],
       "run": [
+        "cryptography >=43",
         "python",
-        "cryptography >=43"
+        "python >=3.14",
+        "python-abi3"
       ]
     },
     "schema_version": 1,
     "source": {
       "sha256": "66997415086d2c6e5d57a2d315157b32a9c3f4f1312877ca8eb55e2e0ddf8ce4",
-      "url": "https://pypi.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
+      "url": "https://files.pythonhosted.org/packages/source/r/rfc3161-client/rfc3161_client-1.0.9.tar.gz"
     }
   },
   "win_arm64_requirements": {
@@ -2213,6 +1698,7 @@
       "elements": [
         "c_compiler_stub",
         "c_stdlib_stub",
+        "cargo-auditable",
         "cargo-bundle-licenses",
         "cross-python_win-arm64",
         "maturin",
@@ -2226,20 +1712,24 @@
         "maturin",
         "openssl",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "cryptography",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
-        "pip"
+        "abi3audit",
+        "pip",
+        "python"
       ]
     }
   }
