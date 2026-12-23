@@ -18,8 +18,8 @@
       "osx_arm64": "github_actions"
     }
   },
-  "feedstock_hash": "babb08ad16dbd87598302f399a46922242f3cb87",
-  "feedstock_hash_ts": 1794068395,
+  "feedstock_hash": "da6ca35a68176e7c8e8848e537b7ea864a4a3178",
+  "feedstock_hash_ts": 1798015594,
   "feedstock_name": "apple-container",
   "hash_type": "sha256",
   "meta_yaml": {
@@ -37,8 +37,8 @@
       "number": "0",
       "script": {
         "env": {
-          "GIT_COMMIT": "1.7.1",
-          "RELEASE_VERSION": "1.7.1"
+          "GIT_COMMIT": "1.8.0",
+          "RELEASE_VERSION": "1.8.0"
         },
         "file": "build.sh",
         "interpreter": "bash"
@@ -93,12 +93,12 @@
             }
           }
         ],
-        "version": "1.7.1"
+        "version": "1.8.0"
       }
     ],
     "package": {
       "name": "apple-container",
-      "version": "1.7.1"
+      "version": "1.8.0"
     },
     "requirements": {
       "build": [
@@ -108,8 +108,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "ef497b524624048ee45d57b0f7fdd675d6d420fcb30ab4a039779d752d9dea66",
-      "url": "https://github.com/apple/container/archive/refs/tags/1.7.1.tar.gz"
+      "sha256": "888c93c085adc9da5284508b7fac9a9b94b12db95d3def8e2bedcc609a339644",
+      "url": "https://github.com/apple/container/archive/refs/tags/1.8.0.tar.gz"
     }
   },
   "name": "apple-container",
@@ -128,8 +128,8 @@
       "number": "0",
       "script": {
         "env": {
-          "GIT_COMMIT": "1.7.1",
-          "RELEASE_VERSION": "1.7.1"
+          "GIT_COMMIT": "1.8.0",
+          "RELEASE_VERSION": "1.8.0"
         },
         "file": "build.sh",
         "interpreter": "bash"
@@ -184,12 +184,12 @@
             }
           }
         ],
-        "version": "1.7.1"
+        "version": "1.8.0"
       }
     ],
     "package": {
       "name": "apple-container",
-      "version": "1.7.1"
+      "version": "1.8.0"
     },
     "requirements": {
       "build": [
@@ -199,8 +199,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "ef497b524624048ee45d57b0f7fdd675d6d420fcb30ab4a039779d752d9dea66",
-      "url": "https://github.com/apple/container/archive/refs/tags/1.7.1.tar.gz"
+      "sha256": "888c93c085adc9da5284508b7fac9a9b94b12db95d3def8e2bedcc609a339644",
+      "url": "https://github.com/apple/container/archive/refs/tags/1.8.0.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -237,7 +237,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/apple-container.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"1.7.1\"\n\npackage:\n  name: apple-container\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/apple/container/archive/refs/tags/${{ version }}.tar.gz\n  sha256: ef497b524624048ee45d57b0f7fdd675d6d420fcb30ab4a039779d752d9dea66\n\nbuild:\n  number: 0\n  # Apple silicon only: the tool creates Linux VMs via the Virtualization framework\n  # on macOS 26 (Apple silicon).\n  skip:\n    - not (osx and arm64)\n  dynamic_linking:\n    # The binaries link only against system libraries and embed no prefix. Relinking\n    # would drop the `/usr/lib/swift` rpath (needed for e.g.\n    # `libswiftCompatibilitySpan.dylib`) and re-sign the binaries ad hoc, discarding\n    # the entitlements applied in build.sh.\n    binary_relocation: false\n  script:\n    file: build.sh\n    env:\n      # The Makefile derives these from `git`, which is unavailable when building\n      # from the release tarball. Embed the package version instead.\n      RELEASE_VERSION: ${{ version }}\n      GIT_COMMIT: ${{ version }}\n\nrequirements:\n  build:\n    # Only for the `__osx` run export; the binaries are built with the system\n    # Swift toolchain (Xcode 26 / Swift 6.2), which conda-forge does not ship.\n    - ${{ stdlib('c') }}\n    # Swift Package Manager uses git to resolve the pinned dependencies.\n    - git\n  # No host/run conda dependencies: the binaries are self-contained Swift\n  # executables that link only against system frameworks (and the Swift runtime\n  # shipped with macOS 26).\n\ntests:\n  - script:\n      - container --version\n      - container --help\n      # Fails if the package or its installation modified a signed binary.\n      - for f in $PREFIX/bin/container $PREFIX/bin/container-apiserver $PREFIX/libexec/container/plugins/*/bin/*; do codesign --verify --strict \"$f\"; done\n      # The runtime and network plugins need the virtualization entitlement.\n      - codesign -d --entitlements - --xml $PREFIX/libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux | grep -q com.apple.security.virtualization\n      - codesign -d --entitlements - --xml $PREFIX/libexec/container/plugins/container-network-vmnet/bin/container-network-vmnet | grep -q com.apple.security.virtualization\n  - package_contents:\n      files:\n        - bin/container\n        - bin/container-apiserver\n        - libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux\n        - libexec/container/plugins/container-network-vmnet/bin/container-network-vmnet\n        - libexec/container/plugins/container-core-images/bin/container-core-images\n        - libexec/container/plugins/container-core-clusters/bin/container-core-clusters\n        - libexec/container/plugins/machine-apiserver/bin/machine-apiserver\n        - libexec/container/plugins/machine-apiserver/resources/init\n        - libexec/container/plugins/cluster/bin/cluster\n        - libexec/container/plugins/cluster/resources/kindnet.yaml\n        - libexec/container/plugins/cluster-hoststore/bin/cluster-hoststore\n        - libexec/container/plugins/build/bin/build\n        - libexec/container/plugins/builder/bin/builder\n\nabout:\n  homepage: https://github.com/apple/container\n  summary: Create and run Linux containers as lightweight virtual machines on macOS (Apple silicon)\n  description: |\n    `container` is a tool to create and run Linux containers as lightweight\n    virtual machines on Apple silicon Macs. It is written in Swift, consumes and\n    produces OCI-compatible container images, and is supported on macOS 26.\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - NOTICE.md\n  documentation: https://apple.github.io/container/documentation/\n  repository: https://github.com/apple/container\n\nextra:\n  feedstock-name: apple-container\n  recipe-maintainers:\n    - cbourjau\n    - xhochy\n",
+  "raw_meta_yaml": "context:\n  version: \"1.8.0\"\n\npackage:\n  name: apple-container\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/apple/container/archive/refs/tags/${{ version }}.tar.gz\n  sha256: 888c93c085adc9da5284508b7fac9a9b94b12db95d3def8e2bedcc609a339644\n\nbuild:\n  number: 0\n  # Apple silicon only: the tool creates Linux VMs via the Virtualization framework\n  # on macOS 26 (Apple silicon).\n  skip:\n    - not (osx and arm64)\n  dynamic_linking:\n    # The binaries link only against system libraries and embed no prefix. Relinking\n    # would drop the `/usr/lib/swift` rpath (needed for e.g.\n    # `libswiftCompatibilitySpan.dylib`) and re-sign the binaries ad hoc, discarding\n    # the entitlements applied in build.sh.\n    binary_relocation: false\n  script:\n    file: build.sh\n    env:\n      # The Makefile derives these from `git`, which is unavailable when building\n      # from the release tarball. Embed the package version instead.\n      RELEASE_VERSION: ${{ version }}\n      GIT_COMMIT: ${{ version }}\n\nrequirements:\n  build:\n    # Only for the `__osx` run export; the binaries are built with the system\n    # Swift toolchain (Xcode 26 / Swift 6.2), which conda-forge does not ship.\n    - ${{ stdlib('c') }}\n    # Swift Package Manager uses git to resolve the pinned dependencies.\n    - git\n  # No host/run conda dependencies: the binaries are self-contained Swift\n  # executables that link only against system frameworks (and the Swift runtime\n  # shipped with macOS 26).\n\ntests:\n  - script:\n      - container --version\n      - container --help\n      # Fails if the package or its installation modified a signed binary.\n      - for f in $PREFIX/bin/container $PREFIX/bin/container-apiserver $PREFIX/libexec/container/plugins/*/bin/*; do codesign --verify --strict \"$f\"; done\n      # The runtime and network plugins need the virtualization entitlement.\n      - codesign -d --entitlements - --xml $PREFIX/libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux | grep -q com.apple.security.virtualization\n      - codesign -d --entitlements - --xml $PREFIX/libexec/container/plugins/container-network-vmnet/bin/container-network-vmnet | grep -q com.apple.security.virtualization\n  - package_contents:\n      files:\n        - bin/container\n        - bin/container-apiserver\n        - libexec/container/plugins/container-runtime-linux/bin/container-runtime-linux\n        - libexec/container/plugins/container-network-vmnet/bin/container-network-vmnet\n        - libexec/container/plugins/container-core-images/bin/container-core-images\n        - libexec/container/plugins/container-core-clusters/bin/container-core-clusters\n        - libexec/container/plugins/machine-apiserver/bin/machine-apiserver\n        - libexec/container/plugins/machine-apiserver/resources/init\n        - libexec/container/plugins/cluster/bin/cluster\n        - libexec/container/plugins/cluster/resources/kindnet.yaml\n        - libexec/container/plugins/cluster-hoststore/bin/cluster-hoststore\n        - libexec/container/plugins/build/bin/build\n        - libexec/container/plugins/builder/bin/builder\n\nabout:\n  homepage: https://github.com/apple/container\n  summary: Create and run Linux containers as lightweight virtual machines on macOS (Apple silicon)\n  description: |\n    `container` is a tool to create and run Linux containers as lightweight\n    virtual machines on Apple silicon Macs. It is written in Swift, consumes and\n    produces OCI-compatible container images, and is supported on macOS 26.\n  license: Apache-2.0\n  license_file:\n    - LICENSE\n    - NOTICE.md\n  documentation: https://apple.github.io/container/documentation/\n  repository: https://github.com/apple/container\n\nextra:\n  feedstock-name: apple-container\n  recipe-maintainers:\n    - cbourjau\n    - xhochy\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -292,8 +292,8 @@
       "elements": []
     }
   },
-  "url": "https://github.com/apple/container/archive/refs/tags/1.7.1.tar.gz",
-  "version": "1.7.1",
+  "url": "https://github.com/apple/container/archive/refs/tags/1.8.0.tar.gz",
+  "version": "1.8.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/apple-container.json"
   }
