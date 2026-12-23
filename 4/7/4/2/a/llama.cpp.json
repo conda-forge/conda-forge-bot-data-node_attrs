@@ -38,8 +38,8 @@
       "free_disk_space": "quick"
     }
   },
-  "feedstock_hash": "fe9266417fe1e99c092fb97a42ce33c0da36d3cf",
-  "feedstock_hash_ts": 1797489126,
+  "feedstock_hash": "f99016f792c56b572b8f7d9c761b4b74592b5939",
+  "feedstock_hash_ts": 1797988943,
   "feedstock_name": "llama.cpp",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -52,7 +52,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "3",
+      "number": "0",
       "script": "# This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n# https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n# The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n{%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux %}\nROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\npatch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n{%- endif %}\n\necho hello\nLLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n{%- macro llama_args(value) %}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n{%- endmacro %}\n\n{%- macro cmake_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n{%- if osx and arm64 %}\n${{ ggml_args(\"NATIVE=OFF\") }}\n${{ ggml_args(\"AVX=OFF\") }}\n${{ ggml_args(\"AVX2=OFF\") }}\n${{ ggml_args(\"FMA=OFF\") }}\n${{ ggml_args(\"F16C=OFF\") }}\n${{ ggml_args(\"METAL=ON\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if osx and x86_64 %}\n${{ ggml_args(\"METAL=OFF\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if target_platform == \"linux-riscv64\" %}\n# These default to ON and would require more than the rv64gc baseline\n${{ ggml_args(\"RVV=OFF\") }}\n${{ ggml_args(\"RV_ZFH=OFF\") }}\n${{ ggml_args(\"RV_ZVFH=OFF\") }}\n${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n{%- endif %}\n\n# Vulkan is only useful on Linux, as on macOS\n# metal is used\n{%- if linux %}\n${{ ggml_args(\"VULKAN=ON\") }}\n{%- endif %}\n\n{%- if build_platform != target_platform %}\n# Vulkan support requires host compilers to be set in cross-compilation, see\n# https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n# CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n# name into a path relative to the working directory, so pass full paths\n${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n{%- endif %}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n# As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n# we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n# Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n# variable, but we set it explicitly for clarity\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n{%- endif %}\n\n{%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\necho $LLAMA_ARGS\ncmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -173,7 +173,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -292,7 +292,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -401,7 +401,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -518,12 +518,12 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -563,8 +563,8 @@
       "patches": [
         "patches/0001-vulkan-disable-spirv-opt-for-cm2-ocp.patch"
       ],
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "linux_64_requirements": {
@@ -623,7 +623,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "203",
+      "number": "200",
       "script": "# This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n# https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n# The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n{%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux %}\nROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\npatch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n{%- endif %}\n\necho hello\nLLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n{%- macro llama_args(value) %}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n{%- endmacro %}\n\n{%- macro cmake_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n{%- if osx and arm64 %}\n${{ ggml_args(\"NATIVE=OFF\") }}\n${{ ggml_args(\"AVX=OFF\") }}\n${{ ggml_args(\"AVX2=OFF\") }}\n${{ ggml_args(\"FMA=OFF\") }}\n${{ ggml_args(\"F16C=OFF\") }}\n${{ ggml_args(\"METAL=ON\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if osx and x86_64 %}\n${{ ggml_args(\"METAL=OFF\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if target_platform == \"linux-riscv64\" %}\n# These default to ON and would require more than the rv64gc baseline\n${{ ggml_args(\"RVV=OFF\") }}\n${{ ggml_args(\"RV_ZFH=OFF\") }}\n${{ ggml_args(\"RV_ZVFH=OFF\") }}\n${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n{%- endif %}\n\n# Vulkan is only useful on Linux, as on macOS\n# metal is used\n{%- if linux %}\n${{ ggml_args(\"VULKAN=ON\") }}\n{%- endif %}\n\n{%- if build_platform != target_platform %}\n# Vulkan support requires host compilers to be set in cross-compilation, see\n# https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n# CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n# name into a path relative to the working directory, so pass full paths\n${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n{%- endif %}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n# As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n# we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n# Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n# variable, but we set it explicitly for clarity\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n{%- endif %}\n\n{%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\necho $LLAMA_ARGS\ncmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -745,7 +745,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -855,7 +855,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -965,7 +965,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1075,12 +1075,12 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -1120,8 +1120,8 @@
       "patches": [
         "patches/0001-vulkan-disable-spirv-opt-for-cm2-ocp.patch"
       ],
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "linux_aarch64_requirements": {
@@ -1179,7 +1179,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "3",
+      "number": "0",
       "script": "echo hello\nset LLAMA_ARGS=-DLLAMA_BUILD_TESTS=OFF\n\n{% macro llama_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -DLLAMA_${{ value }}\n{%- endmacro %}\n\n{% macro cmake_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -D${{ value }}\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -DGGML_${{ value }}\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n${{ ggml_args(\"NATIVE=OFF\") }}\n\n${{ ggml_args(\"VULKAN=ON\") }}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=%CUDAARCHS%\") }}\nrem Silence all NVCC warnings on Windows to keep CI logs small enough for the runner disk.\nset \"NVCC_APPEND_FLAGS=-w\"\n\n{%- else %}\n\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\nset LLAMA_ARGS\ncmake -S . -B build -G Ninja %CMAKE_ARGS% %LLAMA_ARGS%\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -1300,7 +1300,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1419,7 +1419,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1528,7 +1528,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1645,7 +1645,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1755,7 +1755,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1865,7 +1865,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -1975,7 +1975,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2085,7 +2085,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2182,7 +2182,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2279,7 +2279,7 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2314,7 +2314,7 @@
           ]
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2349,7 +2349,7 @@
           ]
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -2377,12 +2377,12 @@
           "run": []
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -2425,8 +2425,8 @@
       "patches": [
         "patches/0001-vulkan-disable-spirv-opt-for-cm2-ocp.patch"
       ],
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "name": "llama.cpp",
@@ -2440,7 +2440,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "3",
+      "number": "0",
       "script": "# This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n# https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n# The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n{%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux %}\nROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\npatch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n{%- endif %}\n\necho hello\nLLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n{%- macro llama_args(value) %}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n{%- endmacro %}\n\n{%- macro cmake_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n{%- if osx and arm64 %}\n${{ ggml_args(\"NATIVE=OFF\") }}\n${{ ggml_args(\"AVX=OFF\") }}\n${{ ggml_args(\"AVX2=OFF\") }}\n${{ ggml_args(\"FMA=OFF\") }}\n${{ ggml_args(\"F16C=OFF\") }}\n${{ ggml_args(\"METAL=ON\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if osx and x86_64 %}\n${{ ggml_args(\"METAL=OFF\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if target_platform == \"linux-riscv64\" %}\n# These default to ON and would require more than the rv64gc baseline\n${{ ggml_args(\"RVV=OFF\") }}\n${{ ggml_args(\"RV_ZFH=OFF\") }}\n${{ ggml_args(\"RV_ZVFH=OFF\") }}\n${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n{%- endif %}\n\n# Vulkan is only useful on Linux, as on macOS\n# metal is used\n{%- if linux %}\n${{ ggml_args(\"VULKAN=ON\") }}\n{%- endif %}\n\n{%- if build_platform != target_platform %}\n# Vulkan support requires host compilers to be set in cross-compilation, see\n# https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n# CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n# name into a path relative to the working directory, so pass full paths\n${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n{%- endif %}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n# As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n# we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n# Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n# variable, but we set it explicitly for clarity\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n{%- endif %}\n\n{%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\necho $LLAMA_ARGS\ncmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -2549,12 +2549,12 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -2574,8 +2574,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "osx_64_requirements": {
@@ -2618,7 +2618,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "3",
+      "number": "0",
       "script": "# This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n# https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n# The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n{%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\nCCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n{%- endif %}\n\n{%- if match(cuda_compiler_version, \"12.*\") and linux %}\nROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\npatch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n{%- endif %}\n\necho hello\nLLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n{%- macro llama_args(value) %}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n{%- endmacro %}\n\n{%- macro cmake_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nLLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n{%- if osx and arm64 %}\n${{ ggml_args(\"NATIVE=OFF\") }}\n${{ ggml_args(\"AVX=OFF\") }}\n${{ ggml_args(\"AVX2=OFF\") }}\n${{ ggml_args(\"FMA=OFF\") }}\n${{ ggml_args(\"F16C=OFF\") }}\n${{ ggml_args(\"METAL=ON\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if osx and x86_64 %}\n${{ ggml_args(\"METAL=OFF\") }}\n${{ ggml_args(\"ACCELERATE=ON\") }}\n{%- endif %}\n\n{%- if target_platform == \"linux-riscv64\" %}\n# These default to ON and would require more than the rv64gc baseline\n${{ ggml_args(\"RVV=OFF\") }}\n${{ ggml_args(\"RV_ZFH=OFF\") }}\n${{ ggml_args(\"RV_ZVFH=OFF\") }}\n${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n{%- endif %}\n\n# Vulkan is only useful on Linux, as on macOS\n# metal is used\n{%- if linux %}\n${{ ggml_args(\"VULKAN=ON\") }}\n{%- endif %}\n\n{%- if build_platform != target_platform %}\n# Vulkan support requires host compilers to be set in cross-compilation, see\n# https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n# CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n# name into a path relative to the working directory, so pass full paths\n${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n{%- endif %}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n# As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n# we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n# Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n# variable, but we set it explicitly for clarity\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n{%- endif %}\n\n{%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\necho $LLAMA_ARGS\ncmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -2727,12 +2727,12 @@
             ]
           }
         ],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -2752,8 +2752,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "osx_arm64_requirements": {
@@ -2803,7 +2803,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/llama.cpp.json"
   },
-  "raw_meta_yaml": "context:\n  name: llama.cpp\n  version: \"13209\"\n  build: 3\n  # ensure arm_variant_type gets detected as a used variable\n  touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else \"None\" }}\n\npackage:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/ggml-org/${{ name }}/archive/b${{ version ~ \"\" | split(\".\") | list | last }}.tar.gz\n  sha256: d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3\n  patches:\n    - if: linux\n      then:\n        - patches/0001-vulkan-disable-spirv-opt-for-cm2-ocp.patch\n\nbuild:\n  # See https://conda-forge.org/docs/user/tipsandtricks/#installing-cuda-enabled-packages-like-tensorflow-and-pytorch\n  # Similar to https://github.com/conda-forge/jaxlib-feedstock/blob/4471f8d7b0096942f228a9c5a4324bfa75139e22/recipe/recipe.yaml#L22\n  number: ${{ build if cuda_compiler_version == \"None\" else build + 200 }}\n  string: '{%- if cuda_compiler_version != \"None\" -%}cuda${{ cuda_compiler_version | replace(\".\", \"\") }}_h${{ hash }}_${{ build }}{%- elif (osx and x86_64) or cuda_compiler_version == \"None\" -%}cpu_${{ blas_impl }}_h${{ hash }}_${{ build }}{%- elif osx and arm64 -%}mps_h${{ hash }}_${{ build }}{%- endif -%}'\n\n  script:\n    - if: unix\n      then: |\n        # This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n        # https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n        # The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux %}\n        ROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\n        patch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n        {%- endif %}\n\n        echo hello\n        LLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n        {%- macro llama_args(value) %}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n        {%- endmacro %}\n\n        {%- macro cmake_args(value) -%}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n        {%- endmacro %}\n\n        {% macro ggml_args(value) -%}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n        {%- endmacro %}\n\n        ${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n        ${{ llama_args(\"CURL=ON\") }}\n\n        {%- if osx and arm64 %}\n        ${{ ggml_args(\"NATIVE=OFF\") }}\n        ${{ ggml_args(\"AVX=OFF\") }}\n        ${{ ggml_args(\"AVX2=OFF\") }}\n        ${{ ggml_args(\"FMA=OFF\") }}\n        ${{ ggml_args(\"F16C=OFF\") }}\n        ${{ ggml_args(\"METAL=ON\") }}\n        ${{ ggml_args(\"ACCELERATE=ON\") }}\n        {%- endif %}\n\n        {%- if osx and x86_64 %}\n        ${{ ggml_args(\"METAL=OFF\") }}\n        ${{ ggml_args(\"ACCELERATE=ON\") }}\n        {%- endif %}\n\n        {%- if target_platform == \"linux-riscv64\" %}\n        # These default to ON and would require more than the rv64gc baseline\n        ${{ ggml_args(\"RVV=OFF\") }}\n        ${{ ggml_args(\"RV_ZFH=OFF\") }}\n        ${{ ggml_args(\"RV_ZVFH=OFF\") }}\n        ${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n        ${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n        {%- endif %}\n\n        # Vulkan is only useful on Linux, as on macOS\n        # metal is used\n        {%- if linux %}\n        ${{ ggml_args(\"VULKAN=ON\") }}\n        {%- endif %}\n\n        {%- if build_platform != target_platform %}\n        # Vulkan support requires host compilers to be set in cross-compilation, see\n        # https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n        # CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n        # name into a path relative to the working directory, so pass full paths\n        ${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n        ${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n        {%- endif %}\n\n        {%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n        ${{ ggml_args(\"CUDA=ON\") }}\n        # As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n        # we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n        # Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n        # variable, but we set it explicitly for clarity\n        ${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n        {%- endif %}\n\n        {%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n        ${{ ggml_args(\"BLAS=ON\") }}\n\n        {%- if blas_impl == \"mkl\" %}\n        ${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n        {%- endif %}\n\n        {%- endif %}\n\n        echo $LLAMA_ARGS\n        cmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\n        cmake --build build\n        cmake --install build\n    - if: win\n      then: |\n        echo hello\n        set LLAMA_ARGS=-DLLAMA_BUILD_TESTS=OFF\n\n        {% macro llama_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -DLLAMA_${{ value }}\n        {%- endmacro %}\n\n        {% macro cmake_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -D${{ value }}\n        {%- endmacro %}\n\n        {% macro ggml_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -DGGML_${{ value }}\n        {%- endmacro %}\n\n        ${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n        ${{ llama_args(\"CURL=ON\") }}\n\n        ${{ ggml_args(\"NATIVE=OFF\") }}\n\n        ${{ ggml_args(\"VULKAN=ON\") }}\n\n        {%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n        ${{ ggml_args(\"CUDA=ON\") }}\n        ${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=%CUDAARCHS%\") }}\n        rem Silence all NVCC warnings on Windows to keep CI logs small enough for the runner disk.\n        set \"NVCC_APPEND_FLAGS=-w\"\n\n        {%- else %}\n\n        ${{ ggml_args(\"BLAS=ON\") }}\n\n        {%- if blas_impl == \"mkl\" %}\n        ${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n        {%- endif %}\n\n        {%- endif %}\n\n        set LLAMA_ARGS\n        cmake -S . -B build -G Ninja %CMAKE_ARGS% %LLAMA_ARGS%\n        cmake --build build\n        cmake --install build\n  dynamic_linking:\n    missing_dso_allowlist:\n      - if: win\n        then:\n          - \"*/nvcuda.dll\"\n      - if: linux\n        then:\n          - \"*/libcuda.so.1\"\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('cxx') }}\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - ${{ compiler('cuda') }}\n    - if: cuda_compiler_version != \"None\" and linux and aarch64\n      then:\n        - arm-variant * ${{ arm_variant_type }}\n    - cmake\n    - git\n    - ninja\n    - pkgconfig\n  host:\n    - libcurl\n    - openssl\n    - if: linux or win\n      then:\n        - libvulkan-headers\n        - libvulkan-loader\n        - shaderc\n        - spirv-headers\n    - if: cuda_compiler_version != \"None\"\n      then:\n        # NOTE: Without cuda-version, we are installing cuda-toolkit 11.8 instead of 11.2!\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - cuda-cudart-dev\n        - libcublas-dev\n        # nvml.h header; libnvidia-ml is dlopen-ed at runtime (ggml-cuda.cu)\n        - cuda-nvml-dev\n\n    - if: (not osx) and (cuda_compiler_version == \"None\") and (blas_impl == \"mkl\")\n      then:\n        - blas-devel * *_${{ blas_impl }}\n        - mkl-devel ${{ mkl }}.*\n    - if: osx\n      then:\n        - llvm-openmp\n  run:\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - __cuda\n        - cuda-nvcc-tools\n  run_constraints:\n    # whisper.cpp also vendors ggml\n    - whisper.cpp <0.0.0a0\n\ntests:\n  # Test for presence of header files, libraries, and configuration files\n  - if: unix\n    then:\n      - script:\n        # Define function to check file existence with verbose output\n          - |\n            check_file() {\n              local file=\"$1\"\n              local description=\"$2\"\n              if test -f \"$file\"; then\n                echo \"\u2713 Found: $description\"\n              else\n                echo \"\u2717 Missing: $description\"\n                return 1\n              fi\n            }\n\n        # Check binaries\n          - echo \"Checking binary files...\"\n          - check_file \"$PREFIX/bin/llama\" \"llama\"\n          - check_file \"$PREFIX/bin/llama-batched\" \"llama-batched\"\n          - check_file \"$PREFIX/bin/llama-batched-bench\" \"llama-batched-bench\"\n          - check_file \"$PREFIX/bin/llama-bench\" \"llama-bench\"\n          - check_file \"$PREFIX/bin/llama-cli\" \"llama-cli\"\n          - check_file \"$PREFIX/bin/llama-convert-llama2c-to-ggml\" \"llama-convert-llama2c-to-ggml\"\n          - check_file \"$PREFIX/bin/llama-cvector-generator\" \"llama-cvector-generator\"\n          - check_file \"$PREFIX/bin/llama-embedding\" \"llama-embedding\"\n          - check_file \"$PREFIX/bin/llama-diffusion-cli\" \"llama-diffusion-cli\"\n          - check_file \"$PREFIX/bin/llama-eval-callback\" \"llama-eval-callback\"\n          - check_file \"$PREFIX/bin/llama-export-lora\" \"llama-export-lora\"\n          - check_file \"$PREFIX/bin/llama-finetune\" \"llama-finetune\"\n          - check_file \"$PREFIX/bin/llama-gen-docs\" \"llama-gen-docs\"\n          - check_file \"$PREFIX/bin/llama-gguf\" \"llama-gguf\"\n          - check_file \"$PREFIX/bin/llama-gguf-hash\" \"llama-gguf-hash\"\n          - check_file \"$PREFIX/bin/llama-gguf-split\" \"llama-gguf-split\"\n          - check_file \"$PREFIX/bin/llama-imatrix\" \"llama-imatrix\"\n          - check_file \"$PREFIX/bin/llama-lookahead\" \"llama-lookahead\"\n          - check_file \"$PREFIX/bin/llama-lookup\" \"llama-lookup\"\n          - check_file \"$PREFIX/bin/llama-lookup-create\" \"llama-lookup-create\"\n          - check_file \"$PREFIX/bin/llama-lookup-merge\" \"llama-lookup-merge\"\n          - check_file \"$PREFIX/bin/llama-lookup-stats\" \"llama-lookup-stats\"\n          - check_file \"$PREFIX/bin/llama-mtmd-cli\" \"llama-mtmd-cli\"\n          - check_file \"$PREFIX/bin/llama-parallel\" \"llama-parallel\"\n          - check_file \"$PREFIX/bin/llama-passkey\" \"llama-passkey\"\n          - check_file \"$PREFIX/bin/llama-perplexity\" \"llama-perplexity\"\n          - check_file \"$PREFIX/bin/llama-quantize\" \"llama-quantize\"\n          - check_file \"$PREFIX/bin/llama-retrieval\" \"llama-retrieval\"\n          - check_file \"$PREFIX/bin/llama-server\" \"llama-server\"\n          - check_file \"$PREFIX/bin/llama-simple\" \"llama-simple\"\n          - check_file \"$PREFIX/bin/llama-simple-chat\" \"llama-simple-chat\"\n          - check_file \"$PREFIX/bin/llama-speculative\" \"llama-speculative\"\n          - check_file \"$PREFIX/bin/llama-speculative-simple\" \"llama-speculative-simple\"\n          - check_file \"$PREFIX/bin/llama-tokenize\" \"llama-tokenize\"\n          - check_file \"$PREFIX/bin/llama-tts\" \"llama-tts\"\n\n        # Check header files\n          - echo \"Checking header files...\"\n          - check_file \"$PREFIX/include/ggml-alloc.h\" \"ggml-alloc.h\"\n          - check_file \"$PREFIX/include/ggml-backend.h\" \"ggml-backend.h\"\n          - check_file \"$PREFIX/include/ggml-blas.h\" \"ggml-blas.h\"\n          - check_file \"$PREFIX/include/ggml-cann.h\" \"ggml-cann.h\"\n          - check_file \"$PREFIX/include/ggml-cpp.h\" \"ggml-cpp.h\"\n          - check_file \"$PREFIX/include/ggml-cpu.h\" \"ggml-cpu.h\"\n          - check_file \"$PREFIX/include/ggml-cuda.h\" \"ggml-cuda.h\"\n          - check_file \"$PREFIX/include/ggml-metal.h\" \"ggml-metal.h\"\n          - check_file \"$PREFIX/include/ggml-opt.h\" \"ggml-opt.h\"\n          - check_file \"$PREFIX/include/ggml-rpc.h\" \"ggml-rpc.h\"\n          - check_file \"$PREFIX/include/ggml-sycl.h\" \"ggml-sycl.h\"\n          - check_file \"$PREFIX/include/ggml-vulkan.h\" \"ggml-vulkan.h\"\n          - check_file \"$PREFIX/include/ggml-webgpu.h\" \"ggml-webgpu.h\"\n          - check_file \"$PREFIX/include/ggml.h\" \"ggml.h\"\n          - check_file \"$PREFIX/include/gguf.h\" \"gguf.h\"\n          - check_file \"$PREFIX/include/llama-cpp.h\" \"llama-cpp.h\"\n          - check_file \"$PREFIX/include/llama.h\" \"llama.h\"\n\n        # Check CMake configuration files\n          - echo \"Checking CMake configuration files...\"\n          - check_file \"$PREFIX/lib/cmake/ggml/ggml-config.cmake\" \"ggml-config.cmake\"\n          - check_file \"$PREFIX/lib/cmake/ggml/ggml-config-version.cmake\" \"ggml-config-version.cmake\"\n          - check_file \"$PREFIX/lib/cmake/llama/llama-config.cmake\" \"llama-config.cmake\"\n          - check_file \"$PREFIX/lib/cmake/llama/llama-config-version.cmake\" \"llama-config-version.cmake\"\n\n        # Check libraries\n          - echo \"Checking library files...\"\n          - check_file \"$PREFIX/lib/libggml-base${SHLIB_EXT}\" \"libggml-base${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libggml-cpu${SHLIB_EXT}\" \"libggml-cpu${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libggml${SHLIB_EXT}\" \"libggml${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libllama${SHLIB_EXT}\" \"libllama${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libmtmd${SHLIB_EXT}\" \"libmtmd${SHLIB_EXT}\"\n\n        # CUDA libraries\n          - if: cuda_compiler_version != \"None\"\n            then:\n              - check_file \"$PREFIX/lib/libggml-cuda${SHLIB_EXT}\" \"libggml-cuda${SHLIB_EXT}\"\n\n        # Packaged everywhere but for CUDA builds and on non-x86_64 linux\n          - if: (x86_64 or not linux) and (cuda_compiler_version == \"None\")\n            then:\n              - check_file \"$PREFIX/lib/libggml-blas${SHLIB_EXT}\" \"libggml-blas${SHLIB_EXT}\"\n\n        # Check pkg-config file\n          - echo \"Checking pkg-config file...\"\n          - check_file \"$PREFIX/lib/pkgconfig/llama.pc\" \"llama.pc\"\n\n  # Run a tiny model, also in emulation, to catch builds that crash in the CPU kernels\n  - if: linux and (cuda_compiler_version == \"None\")\n    then:\n      - script:\n          - curl -fL --retry 3 -o stories260K.gguf https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf\n          - llama-simple -m stories260K.gguf -ngl 0 -n 16 \"Once upon a time\"\n        requirements:\n          run:\n            - curl\n\n  - if: (build_platform == target_platform) and (cuda_compiler_version == \"None\")\n    then:\n      - script:\n          - llama-cli --help\n          - llama-server --help\n        requirements:\n          run:\n            - if: cuda_compiler_version != \"None\"\n              then:\n                - cuda-version ${{ cuda_compiler_version }}\n\nabout:\n  homepage: https://github.com/ggml-org/llama.cpp\n  repository: https://github.com/ggml-org/llama.cpp\n  summary: Port of Facebook's LLaMA model in C/C++\n  license: MIT\n  license_file: LICENSE\n\nextra:\n  recipe-maintainers:\n    - traversaro\n    - jjerphan\n    - jonashaag\n    - frankier\n    - pavelzw\n    - xhochy\n",
+  "raw_meta_yaml": "context:\n  name: llama.cpp\n  version: \"13636\"\n  build: 0\n  # ensure arm_variant_type gets detected as a used variable\n  touch_arm_variant_type: ${{ arm_variant_type if (linux and aarch64) else \"None\" }}\n\npackage:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/ggml-org/${{ name }}/archive/b${{ version ~ \"\" | split(\".\") | list | last }}.tar.gz\n  sha256: 7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3\n  patches:\n    - if: linux\n      then:\n        - patches/0001-vulkan-disable-spirv-opt-for-cm2-ocp.patch\n\nbuild:\n  # See https://conda-forge.org/docs/user/tipsandtricks/#installing-cuda-enabled-packages-like-tensorflow-and-pytorch\n  # Similar to https://github.com/conda-forge/jaxlib-feedstock/blob/4471f8d7b0096942f228a9c5a4324bfa75139e22/recipe/recipe.yaml#L22\n  number: ${{ build if cuda_compiler_version == \"None\" else build + 200 }}\n  string: '{%- if cuda_compiler_version != \"None\" -%}cuda${{ cuda_compiler_version | replace(\".\", \"\") }}_h${{ hash }}_${{ build }}{%- elif (osx and x86_64) or cuda_compiler_version == \"None\" -%}cpu_${{ blas_impl }}_h${{ hash }}_${{ build }}{%- elif osx and arm64 -%}mps_h${{ hash }}_${{ build }}{%- endif -%}'\n\n  script:\n    - if: unix\n      then: |\n        # This is a hotfix for https://github.com/NVIDIA/cccl/issues/4967, backporting\n        # https://github.com/NVIDIA/cccl/pull/4972 on the fly for the installed headers\n        # The fix is not necessary anymore for cccl >= 3.0.0 and CUDA >= 13.0\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and x86_64 %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/x86_64-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"sbsa\" %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/sbsa-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux and aarch64 and arm_variant_type == \"tegra\" %}\n        CCCL_PREPROCESSOR_H_TO_PATCH=\"$PREFIX/targets/aarch64-linux/include/cuda/std/__cccl/preprocessor.h\"\n        {%- endif %}\n\n        {%- if match(cuda_compiler_version, \"12.*\") and linux %}\n        ROOT_DIR=\"$(dirname \"${CCCL_PREPROCESSOR_H_TO_PATCH}\")/../../../..\"\n        patch -p1 -d \"${ROOT_DIR}\" -i \"${RECIPE_DIR}/cuda12_cccl_arch_all.patch\"\n        {%- endif %}\n\n        echo hello\n        LLAMA_ARGS=\"-DLLAMA_BUILD_TESTS=OFF\"\n\n        {%- macro llama_args(value) %}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -DLLAMA_${{ value }}\"\n        {%- endmacro %}\n\n        {%- macro cmake_args(value) -%}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -D${{ value }}\"\n        {%- endmacro %}\n\n        {% macro ggml_args(value) -%}\n        LLAMA_ARGS=\"${LLAMA_ARGS} -DGGML_${{ value }}\"\n        {%- endmacro %}\n\n        ${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n        ${{ llama_args(\"CURL=ON\") }}\n\n        {%- if osx and arm64 %}\n        ${{ ggml_args(\"NATIVE=OFF\") }}\n        ${{ ggml_args(\"AVX=OFF\") }}\n        ${{ ggml_args(\"AVX2=OFF\") }}\n        ${{ ggml_args(\"FMA=OFF\") }}\n        ${{ ggml_args(\"F16C=OFF\") }}\n        ${{ ggml_args(\"METAL=ON\") }}\n        ${{ ggml_args(\"ACCELERATE=ON\") }}\n        {%- endif %}\n\n        {%- if osx and x86_64 %}\n        ${{ ggml_args(\"METAL=OFF\") }}\n        ${{ ggml_args(\"ACCELERATE=ON\") }}\n        {%- endif %}\n\n        {%- if target_platform == \"linux-riscv64\" %}\n        # These default to ON and would require more than the rv64gc baseline\n        ${{ ggml_args(\"RVV=OFF\") }}\n        ${{ ggml_args(\"RV_ZFH=OFF\") }}\n        ${{ ggml_args(\"RV_ZVFH=OFF\") }}\n        ${{ ggml_args(\"RV_ZICBOP=OFF\") }}\n        ${{ ggml_args(\"RV_ZIHINTPAUSE=OFF\") }}\n        {%- endif %}\n\n        # Vulkan is only useful on Linux, as on macOS\n        # metal is used\n        {%- if linux %}\n        ${{ ggml_args(\"VULKAN=ON\") }}\n        {%- endif %}\n\n        {%- if build_platform != target_platform %}\n        # Vulkan support requires host compilers to be set in cross-compilation, see\n        # https://github.com/ggml-org/llama.cpp/blob/b8354/ggml/src/ggml-vulkan/CMakeLists.txt#L16-L26\n        # CC_FOR_BUILD may be a bare program name; CMake turns an untyped bare\n        # name into a path relative to the working directory, so pass full paths\n        ${{ cmake_args(\"HOST_C_COMPILER=$(command -v $CC_FOR_BUILD)\") }}\n        ${{ cmake_args(\"HOST_CXX_COMPILER=$(command -v $CXX_FOR_BUILD)\") }}\n        {%- endif %}\n\n        {%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n        ${{ ggml_args(\"CUDA=ON\") }}\n        # As depending on CUDA 12, 13 or tegra the architecture that make sense are different\n        # we used them as set cuda cuda-nvcc with $CUDAARCHS, instead of hardcoding it to all\n        # Technically CUDAARCHS is automatically used by CMake for initializing the CMAKE_CUDA_ARCHITECTURES\n        # variable, but we set it explicitly for clarity\n        ${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=$CUDAARCHS\") }}\n        {%- endif %}\n\n        {%- if linux and x86_64 and cuda_compiler_version == \"None\" %}\n        ${{ ggml_args(\"BLAS=ON\") }}\n\n        {%- if blas_impl == \"mkl\" %}\n        ${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n        {%- endif %}\n\n        {%- endif %}\n\n        echo $LLAMA_ARGS\n        cmake -S . -B build -G Ninja ${CMAKE_ARGS} ${LLAMA_ARGS}\n        cmake --build build\n        cmake --install build\n    - if: win\n      then: |\n        echo hello\n        set LLAMA_ARGS=-DLLAMA_BUILD_TESTS=OFF\n\n        {% macro llama_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -DLLAMA_${{ value }}\n        {%- endmacro %}\n\n        {% macro cmake_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -D${{ value }}\n        {%- endmacro %}\n\n        {% macro ggml_args(value) -%}\n        set LLAMA_ARGS=%LLAMA_ARGS% -DGGML_${{ value }}\n        {%- endmacro %}\n\n        ${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n        ${{ llama_args(\"CURL=ON\") }}\n\n        ${{ ggml_args(\"NATIVE=OFF\") }}\n\n        ${{ ggml_args(\"VULKAN=ON\") }}\n\n        {%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n        ${{ ggml_args(\"CUDA=ON\") }}\n        ${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=%CUDAARCHS%\") }}\n        rem Silence all NVCC warnings on Windows to keep CI logs small enough for the runner disk.\n        set \"NVCC_APPEND_FLAGS=-w\"\n\n        {%- else %}\n\n        ${{ ggml_args(\"BLAS=ON\") }}\n\n        {%- if blas_impl == \"mkl\" %}\n        ${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n        {%- endif %}\n\n        {%- endif %}\n\n        set LLAMA_ARGS\n        cmake -S . -B build -G Ninja %CMAKE_ARGS% %LLAMA_ARGS%\n        cmake --build build\n        cmake --install build\n  dynamic_linking:\n    missing_dso_allowlist:\n      - if: win\n        then:\n          - \"*/nvcuda.dll\"\n      - if: linux\n        then:\n          - \"*/libcuda.so.1\"\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('cxx') }}\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - ${{ compiler('cuda') }}\n    - if: cuda_compiler_version != \"None\" and linux and aarch64\n      then:\n        - arm-variant * ${{ arm_variant_type }}\n    - cmake\n    - git\n    - ninja\n    - pkgconfig\n  host:\n    - libcurl\n    - openssl\n    - if: linux or win\n      then:\n        - libvulkan-headers\n        - libvulkan-loader\n        - shaderc\n        - spirv-headers\n    - if: cuda_compiler_version != \"None\"\n      then:\n        # NOTE: Without cuda-version, we are installing cuda-toolkit 11.8 instead of 11.2!\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - cuda-cudart-dev\n        - libcublas-dev\n        # nvml.h header; libnvidia-ml is dlopen-ed at runtime (ggml-cuda.cu)\n        - cuda-nvml-dev\n\n    - if: (not osx) and (cuda_compiler_version == \"None\") and (blas_impl == \"mkl\")\n      then:\n        - blas-devel * *_${{ blas_impl }}\n        - mkl-devel ${{ mkl }}.*\n    - if: osx\n      then:\n        - llvm-openmp\n  run:\n    - if: cuda_compiler_version != \"None\"\n      then:\n        - cuda-version ${{ cuda_compiler_version }}.*\n        - __cuda\n        - cuda-nvcc-tools\n  run_constraints:\n    # whisper.cpp also vendors ggml\n    - whisper.cpp <0.0.0a0\n\ntests:\n  # Test for presence of header files, libraries, and configuration files\n  - if: unix\n    then:\n      - script:\n        # Define function to check file existence with verbose output\n          - |\n            check_file() {\n              local file=\"$1\"\n              local description=\"$2\"\n              if test -f \"$file\"; then\n                echo \"\u2713 Found: $description\"\n              else\n                echo \"\u2717 Missing: $description\"\n                return 1\n              fi\n            }\n\n        # Check binaries\n          - echo \"Checking binary files...\"\n          - check_file \"$PREFIX/bin/llama\" \"llama\"\n          - check_file \"$PREFIX/bin/llama-batched\" \"llama-batched\"\n          - check_file \"$PREFIX/bin/llama-batched-bench\" \"llama-batched-bench\"\n          - check_file \"$PREFIX/bin/llama-bench\" \"llama-bench\"\n          - check_file \"$PREFIX/bin/llama-cli\" \"llama-cli\"\n          - check_file \"$PREFIX/bin/llama-convert-llama2c-to-ggml\" \"llama-convert-llama2c-to-ggml\"\n          - check_file \"$PREFIX/bin/llama-cvector-generator\" \"llama-cvector-generator\"\n          - check_file \"$PREFIX/bin/llama-embedding\" \"llama-embedding\"\n          - check_file \"$PREFIX/bin/llama-diffusion-cli\" \"llama-diffusion-cli\"\n          - check_file \"$PREFIX/bin/llama-eval-callback\" \"llama-eval-callback\"\n          - check_file \"$PREFIX/bin/llama-export-lora\" \"llama-export-lora\"\n          - check_file \"$PREFIX/bin/llama-finetune\" \"llama-finetune\"\n          - check_file \"$PREFIX/bin/llama-gen-docs\" \"llama-gen-docs\"\n          - check_file \"$PREFIX/bin/llama-gguf\" \"llama-gguf\"\n          - check_file \"$PREFIX/bin/llama-gguf-hash\" \"llama-gguf-hash\"\n          - check_file \"$PREFIX/bin/llama-gguf-split\" \"llama-gguf-split\"\n          - check_file \"$PREFIX/bin/llama-imatrix\" \"llama-imatrix\"\n          - check_file \"$PREFIX/bin/llama-lookahead\" \"llama-lookahead\"\n          - check_file \"$PREFIX/bin/llama-lookup\" \"llama-lookup\"\n          - check_file \"$PREFIX/bin/llama-lookup-create\" \"llama-lookup-create\"\n          - check_file \"$PREFIX/bin/llama-lookup-merge\" \"llama-lookup-merge\"\n          - check_file \"$PREFIX/bin/llama-lookup-stats\" \"llama-lookup-stats\"\n          - check_file \"$PREFIX/bin/llama-mtmd-cli\" \"llama-mtmd-cli\"\n          - check_file \"$PREFIX/bin/llama-parallel\" \"llama-parallel\"\n          - check_file \"$PREFIX/bin/llama-passkey\" \"llama-passkey\"\n          - check_file \"$PREFIX/bin/llama-perplexity\" \"llama-perplexity\"\n          - check_file \"$PREFIX/bin/llama-quantize\" \"llama-quantize\"\n          - check_file \"$PREFIX/bin/llama-retrieval\" \"llama-retrieval\"\n          - check_file \"$PREFIX/bin/llama-server\" \"llama-server\"\n          - check_file \"$PREFIX/bin/llama-simple\" \"llama-simple\"\n          - check_file \"$PREFIX/bin/llama-simple-chat\" \"llama-simple-chat\"\n          - check_file \"$PREFIX/bin/llama-speculative\" \"llama-speculative\"\n          - check_file \"$PREFIX/bin/llama-speculative-simple\" \"llama-speculative-simple\"\n          - check_file \"$PREFIX/bin/llama-tokenize\" \"llama-tokenize\"\n          - check_file \"$PREFIX/bin/llama-tts\" \"llama-tts\"\n\n        # Check header files\n          - echo \"Checking header files...\"\n          - check_file \"$PREFIX/include/ggml-alloc.h\" \"ggml-alloc.h\"\n          - check_file \"$PREFIX/include/ggml-backend.h\" \"ggml-backend.h\"\n          - check_file \"$PREFIX/include/ggml-blas.h\" \"ggml-blas.h\"\n          - check_file \"$PREFIX/include/ggml-cann.h\" \"ggml-cann.h\"\n          - check_file \"$PREFIX/include/ggml-cpp.h\" \"ggml-cpp.h\"\n          - check_file \"$PREFIX/include/ggml-cpu.h\" \"ggml-cpu.h\"\n          - check_file \"$PREFIX/include/ggml-cuda.h\" \"ggml-cuda.h\"\n          - check_file \"$PREFIX/include/ggml-metal.h\" \"ggml-metal.h\"\n          - check_file \"$PREFIX/include/ggml-opt.h\" \"ggml-opt.h\"\n          - check_file \"$PREFIX/include/ggml-rpc.h\" \"ggml-rpc.h\"\n          - check_file \"$PREFIX/include/ggml-sycl.h\" \"ggml-sycl.h\"\n          - check_file \"$PREFIX/include/ggml-vulkan.h\" \"ggml-vulkan.h\"\n          - check_file \"$PREFIX/include/ggml-webgpu.h\" \"ggml-webgpu.h\"\n          - check_file \"$PREFIX/include/ggml.h\" \"ggml.h\"\n          - check_file \"$PREFIX/include/gguf.h\" \"gguf.h\"\n          - check_file \"$PREFIX/include/llama-cpp.h\" \"llama-cpp.h\"\n          - check_file \"$PREFIX/include/llama.h\" \"llama.h\"\n\n        # Check CMake configuration files\n          - echo \"Checking CMake configuration files...\"\n          - check_file \"$PREFIX/lib/cmake/ggml/ggml-config.cmake\" \"ggml-config.cmake\"\n          - check_file \"$PREFIX/lib/cmake/ggml/ggml-config-version.cmake\" \"ggml-config-version.cmake\"\n          - check_file \"$PREFIX/lib/cmake/llama/llama-config.cmake\" \"llama-config.cmake\"\n          - check_file \"$PREFIX/lib/cmake/llama/llama-config-version.cmake\" \"llama-config-version.cmake\"\n\n        # Check libraries\n          - echo \"Checking library files...\"\n          - check_file \"$PREFIX/lib/libggml-base${SHLIB_EXT}\" \"libggml-base${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libggml-cpu${SHLIB_EXT}\" \"libggml-cpu${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libggml${SHLIB_EXT}\" \"libggml${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libllama${SHLIB_EXT}\" \"libllama${SHLIB_EXT}\"\n          - check_file \"$PREFIX/lib/libmtmd${SHLIB_EXT}\" \"libmtmd${SHLIB_EXT}\"\n\n        # CUDA libraries\n          - if: cuda_compiler_version != \"None\"\n            then:\n              - check_file \"$PREFIX/lib/libggml-cuda${SHLIB_EXT}\" \"libggml-cuda${SHLIB_EXT}\"\n\n        # Packaged everywhere but for CUDA builds and on non-x86_64 linux\n          - if: (x86_64 or not linux) and (cuda_compiler_version == \"None\")\n            then:\n              - check_file \"$PREFIX/lib/libggml-blas${SHLIB_EXT}\" \"libggml-blas${SHLIB_EXT}\"\n\n        # Check pkg-config file\n          - echo \"Checking pkg-config file...\"\n          - check_file \"$PREFIX/lib/pkgconfig/llama.pc\" \"llama.pc\"\n\n  # Run a tiny model, also in emulation, to catch builds that crash in the CPU kernels\n  - if: linux and (cuda_compiler_version == \"None\")\n    then:\n      - script:\n          - curl -fL --retry 3 -o stories260K.gguf https://huggingface.co/ggml-org/models-moved/resolve/499bc8821c6b12b4e53c5bffcb21ec206f212d81/tinyllamas/stories260K.gguf\n          - llama-simple -m stories260K.gguf -ngl 0 -n 16 \"Once upon a time\"\n        requirements:\n          run:\n            - curl\n\n  - if: (build_platform == target_platform) and (cuda_compiler_version == \"None\")\n    then:\n      - script:\n          - llama-cli --help\n          - llama-server --help\n        requirements:\n          run:\n            - if: cuda_compiler_version != \"None\"\n              then:\n                - cuda-version ${{ cuda_compiler_version }}\n\nabout:\n  homepage: https://github.com/ggml-org/llama.cpp\n  repository: https://github.com/ggml-org/llama.cpp\n  summary: Port of Facebook's LLaMA model in C/C++\n  license: MIT\n  license_file: LICENSE\n\nextra:\n  recipe-maintainers:\n    - traversaro\n    - jjerphan\n    - jonashaag\n    - frankier\n    - pavelzw\n    - xhochy\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -2945,8 +2945,8 @@
       ]
     }
   },
-  "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz",
-  "version": "13209",
+  "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz",
+  "version": "13636",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/llama.cpp.json"
   },
@@ -2960,7 +2960,7 @@
       "summary": "Port of Facebook's LLaMA model in C/C++"
     },
     "build": {
-      "number": "3",
+      "number": "0",
       "script": "echo hello\nset LLAMA_ARGS=-DLLAMA_BUILD_TESTS=OFF\n\n{% macro llama_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -DLLAMA_${{ value }}\n{%- endmacro %}\n\n{% macro cmake_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -D${{ value }}\n{%- endmacro %}\n\n{% macro ggml_args(value) -%}\nset LLAMA_ARGS=%LLAMA_ARGS% -DGGML_${{ value }}\n{%- endmacro %}\n\n${{ cmake_args(\"BUILD_SHARED_LIBS=ON\") }}\n${{ llama_args(\"CURL=ON\") }}\n\n${{ ggml_args(\"NATIVE=OFF\") }}\n\n${{ ggml_args(\"VULKAN=ON\") }}\n\n{%- if cuda_compiler_version | default(\"None\") != \"None\" %}\n${{ ggml_args(\"CUDA=ON\") }}\n${{ cmake_args(\"CMAKE_CUDA_ARCHITECTURES=%CUDAARCHS%\") }}\nrem Silence all NVCC warnings on Windows to keep CI logs small enough for the runner disk.\nset \"NVCC_APPEND_FLAGS=-w\"\n\n{%- else %}\n\n${{ ggml_args(\"BLAS=ON\") }}\n\n{%- if blas_impl == \"mkl\" %}\n${{ ggml_args(\"BLAS_VENDOR=Intel10_64_dyn\") }}\n{%- endif %}\n\n{%- endif %}\n\nset LLAMA_ARGS\ncmake -S . -B build -G Ninja %CMAKE_ARGS% %LLAMA_ARGS%\ncmake --build build\ncmake --install build\n"
     },
     "extra": {
@@ -3007,7 +3007,7 @@
           ]
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -3042,7 +3042,7 @@
           ]
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       },
       {
         "build": null,
@@ -3070,12 +3070,12 @@
           "run": []
         },
         "tests": [],
-        "version": "13209"
+        "version": "13636"
       }
     ],
     "package": {
       "name": "llama.cpp",
-      "version": "13209"
+      "version": "13636"
     },
     "requirements": {
       "build": [
@@ -3112,8 +3112,8 @@
     },
     "schema_version": 1,
     "source": {
-      "sha256": "d8d0f74cd33a7f45ae6f3af2a8faadedaa9a0b855572d1947680298f9e2115d3",
-      "url": "https://github.com/ggml-org/llama.cpp/archive/b13209.tar.gz"
+      "sha256": "7a5f9e2874bec9f21715406c3d04a04d861fd4cd14f9281c8f88d6e08441fbd3",
+      "url": "https://github.com/ggml-org/llama.cpp/archive/b13636.tar.gz"
     }
   },
   "win_64_requirements": {
