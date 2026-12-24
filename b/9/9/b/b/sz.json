@@ -1,13 +1,16 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhdf5:\n- 1.14.6\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzstd:\n- '1.5'\n",
-  "ci_support_migrations": {},
+  "ci_support_linux_64_hdf51.14.6.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nhdf5:\n- 1.14.6\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\nzstd:\n- '1.5'\n",
+  "ci_support_migrations": {
+    "hdf52": {
+      "migration_number": 1,
+      "migrator_ts": 1774274234.55363
+    }
+  },
   "conda-forge.yml": {
     "build_platform": {
-      "linux_aarch64": "linux_64",
-      "linux_ppc64le": "linux_64",
-      "osx_arm64": "osx_64"
+      "linux_ppc64le": "linux_64"
     },
     "conda_build": {
       "error_overlinking": true
@@ -20,12 +23,13 @@
     },
     "provider": {
       "linux_aarch64": "default",
-      "linux_ppc64le": "default"
+      "linux_ppc64le": "default",
+      "osx_arm64": "default"
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "618a5345b0e9480981351671de18d01053f8046f",
-  "feedstock_hash_ts": 1796408518,
+  "feedstock_hash": "e9033fdf1bb87843420ecfb03b65a9c573780f6c",
+  "feedstock_hash_ts": 1798092016,
   "feedstock_name": "sz",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -40,7 +44,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -58,6 +62,158 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
       {
         "build": {
           "run_exports": {
@@ -282,7 +438,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -300,6 +456,158 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
       {
         "build": {
           "run_exports": {
@@ -524,7 +832,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -562,7 +870,8 @@
           ],
           "host": [
             "zstd",
-            "hdf5"
+            "hdf5",
+            "zlib"
           ],
           "run": []
         },
@@ -648,7 +957,8 @@
           ],
           "host": [
             "zstd",
-            "hdf5"
+            "hdf5",
+            "zlib"
           ],
           "run": [
             "sz"
@@ -686,7 +996,163 @@
                 "c_compiler_stub",
                 "cxx_compiler_stub",
                 "cmake",
+                "ninja",
+                "zlib"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
                 "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja",
+                "zlib"
               ]
             },
             "script": "bash test/hdf5-plugin/run_test.sh"
@@ -710,7 +1176,8 @@
       ],
       "host": [
         "zstd",
-        "hdf5"
+        "hdf5",
+        "zlib"
       ]
     },
     "schema_version": 1,
@@ -735,6 +1202,7 @@
       "__set__": true,
       "elements": [
         "hdf5",
+        "zlib",
         "zstd"
       ]
     },
@@ -750,7 +1218,8 @@
         "c_compiler_stub",
         "cmake",
         "cxx_compiler_stub",
-        "ninja"
+        "ninja",
+        "zlib"
       ]
     }
   },
@@ -766,7 +1235,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -1207,6 +1676,780 @@
                 "exists": [
                   "lib/cmake/SZ3/HDF5SZ3.cmake",
                   "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja",
+                "zlib"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "zlib"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.so"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja",
+                "zlib"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.dylib"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.dylib"
                 ],
                 "not_exists": [
                   "**/SZ3Config.cmake",
@@ -1702,6 +2945,157 @@
           }
         ],
         "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "Library/lib/cmake/SZ3/SZ3Config.cmake",
+                  "Library/lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "Library/lib/cmake/SZ3/SZ3Targets.cmake",
+                  "Library/lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a"
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "call test\\sz\\run_test.bat"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "Library/lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/hdf5sz3.dll"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "call test\\hdf5-plugin\\run_test.bat"
+          }
+        ],
+        "version": "3.4.0"
       }
     ],
     "package": {
@@ -1721,6 +3115,7 @@
       "host": [
         "zstd",
         "hdf5",
+        "zlib",
         "llvm-openmp"
       ]
     },
@@ -1743,7 +3138,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -1761,6 +3156,162 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.dylib"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
       {
         "build": {
           "run_exports": {
@@ -1993,7 +3544,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -2011,6 +3562,162 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/SZ3Config.cmake",
+                  "lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "lib/cmake/SZ3/SZ3Targets.cmake",
+                  "lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a",
+              "grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\""
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/sz/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config",
+            "llvm-openmp"
+          ],
+          "host": [
+            "zstd",
+            "hdf5",
+            "llvm-openmp"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/libhdf5sz3.dylib"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "bash test/hdf5-plugin/run_test.sh"
+          }
+        ],
+        "version": "3.4.0"
+      },
       {
         "build": {
           "run_exports": {
@@ -2250,7 +3957,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/sz.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"3.4.0\"\n  build_number: 0\n\nrecipe:\n  name: sz\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/szcompressor/SZ3/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 4e1559d291cd0b892350bd74ddb749ad4aa4d6fbba170e588eb54f325a529e0d\n\nbuild:\n  number: ${{ build_number }}\n\noutputs:\n  # SZ3 is configured, built and installed once, with the HDF5 filter; the outputs below split the install.\n  - staging:\n      name: sz-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n        - cmake\n        - ninja\n        - pkg-config\n        - if: osx\n          then: llvm-openmp\n      host:\n        - zstd\n        - hdf5\n        - if: osx\n          then: llvm-openmp\n    build:\n      script:\n        file: build\n\n  - package:\n      name: sz\n    # Not hdf5's run_exports: only sz-hdf5-plugin links HDF5.\n    inherit:\n      from: sz-build\n      run_exports: false\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n        - if: osx\n          then: llvm-openmp\n      host:\n        - zstd\n        # OpenMP for the sz3 tools and libSZ3c; on Linux, libgcc brings libgomp.\n        - if: osx\n          then: llvm-openmp\n      run_exports:\n        # libSZ3c carries a major.minor SOVERSION.\n        - ${{ pin_subpackage('sz', upper_bound='x.x') }}\n    build:\n      files:\n        include:\n          - include/SZ3/**\n          - include/SZ3c/**\n          - lib/libSZ3c*\n          - lib/cmake/SZ3/**\n          - bin/sz3\n          - bin/sz3_smoke_test\n          - Library/include/SZ3/**\n          - Library/include/SZ3c/**\n          - Library/bin/SZ3c.dll\n          - Library/lib/SZ3c.lib\n          - Library/lib/cmake/SZ3/**\n          - Library/bin/sz3.exe\n          - Library/bin/sz3_smoke_test.exe\n        exclude:\n          - lib/cmake/SZ3/HDF5SZ3*\n          - Library/lib/cmake/SZ3/HDF5SZ3*\n    tests:\n      - package_contents:\n          include:\n            - SZ3/api/sz.hpp\n            - SZ3/version.hpp\n            - SZ3c/sz3c.h\n          lib:\n            - SZ3c\n          bin:\n            - sz3\n            - sz3_smoke_test\n          files:\n            exists:\n              - if: unix\n                then:\n                  - lib/cmake/SZ3/SZ3Config.cmake\n                  - lib/cmake/SZ3/SZ3ConfigVersion.cmake\n                  - lib/cmake/SZ3/SZ3Targets.cmake\n                  - lib/cmake/SZ3/SZ3c.cmake\n                else:\n                  - Library/lib/cmake/SZ3/SZ3Config.cmake\n                  - Library/lib/cmake/SZ3/SZ3ConfigVersion.cmake\n                  - Library/lib/cmake/SZ3/SZ3Targets.cmake\n                  - Library/lib/cmake/SZ3/SZ3c.cmake\n            # These belong to sz-hdf5-plugin.\n            not_exists:\n              - \"**/HDF5SZ3*.cmake\"\n              - \"**/*hdf5sz3*\"\n              - \"**/hdf5_sz3/**\"\n      - files:\n          source:\n            - tools/sz3/testfloat_8_8_128.dat\n        script:\n          - sz3_smoke_test\n          - sz3 -v\n          - sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a\n          - if: unix\n            then:\n              # Built against conda-forge's zstd, not the copy bundled in tools/zstd.\n              - grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\"\n      - files:\n          recipe:\n            - test/sz/\n        requirements:\n          run:\n            - ${{ compiler('c') }}\n            - ${{ compiler('cxx') }}\n            - cmake\n            - ninja\n        script:\n          - if: unix\n            then: bash test/sz/run_test.sh\n            else: call test\\sz\\run_test.bat\n    about:\n      summary: SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI\n      description: |\n        SZ3 is a modular error-bounded lossy compressor for floating-point and\n        integer scientific data. This package provides the header-only C++17\n        library with its CMake package (SZ3::SZ3core, SZ3::SZ3, SZ3::SZ3c),\n        the C API library libSZ3c, and the sz3 command-line tool. It does not\n        depend on HDF5; the H5Z-SZ3 HDF5 filter is in sz-hdf5-plugin.\n\n  - package:\n      name: sz-hdf5-plugin\n    inherit:\n      from: sz-build\n      run_exports: false\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n      host:\n        - zstd\n        - hdf5\n      run:\n        # Its CMake targets use SZ3::SZ3core and its header includes SZ3's.\n        - ${{ pin_subpackage('sz', exact=True) }}\n      run_exports:\n        # libhdf5sz3 carries a major.minor SOVERSION.\n        - ${{ pin_subpackage('sz-hdf5-plugin', upper_bound='x.x') }}\n    build:\n      files:\n        include:\n          - lib/libhdf5sz3*\n          - include/hdf5_sz3/**\n          - lib/cmake/SZ3/HDF5SZ3*\n          - lib/hdf5/plugin/*hdf5sz3*\n          - Library/bin/hdf5sz3.dll\n          - Library/lib/hdf5sz3.lib\n          - Library/include/hdf5_sz3/**\n          - Library/lib/cmake/SZ3/HDF5SZ3*\n    tests:\n      - package_contents:\n          include:\n            - hdf5_sz3/H5Z_SZ3.hpp\n          lib:\n            - hdf5sz3\n          files:\n            exists:\n              - if: unix\n                then:\n                  - lib/cmake/SZ3/HDF5SZ3.cmake\n                  - lib/hdf5/plugin/libhdf5sz3${{ \".dylib\" if osx else \".so\" }}\n                else:\n                  - Library/lib/cmake/SZ3/HDF5SZ3.cmake\n                  - lib/hdf5/plugin/hdf5sz3.dll\n            # These belong to sz.\n            not_exists:\n              - \"**/SZ3Config.cmake\"\n              - \"**/SZ3/api/sz.hpp\"\n      - files:\n          recipe:\n            - test/hdf5-plugin/\n        requirements:\n          run:\n            - ${{ compiler('c') }}\n            - ${{ compiler('cxx') }}\n            - cmake\n            - ninja\n        script:\n          - if: unix\n            then: bash test/hdf5-plugin/run_test.sh\n            else: call test\\hdf5-plugin\\run_test.bat\n    about:\n      summary: H5Z-SZ3, the HDF5 filter (id 32024) for the SZ3 error-bounded lossy compressor\n      description: |\n        H5Z-SZ3 is the HDF5 filter (filter id 32024) for SZ3, a modular\n        error-bounded lossy compressor for scientific data. This package\n        provides the filter library libhdf5sz3 with its header and CMake\n        targets (find_package(SZ3 COMPONENTS hdf5sz3) gives SZ3::hdf5sz3),\n        and a copy of the filter in HDF5's default plugin directory, so HDF5\n        applications and tools read and write SZ3-compressed datasets with\n        no HDF5_PLUGIN_PATH set.\n\nabout:\n  homepage: https://github.com/szcompressor/SZ3\n  summary: SZ3, an error-bounded lossy compressor for scientific data, and its HDF5 filter\n  license: LicenseRef-SZ3-BSD\n  license_file:\n    - copyright-and-BSD-license.txt\n  documentation: https://github.com/szcompressor/SZ3/blob/master/docs/advanced-guide.md\n  repository: https://github.com/szcompressor/SZ3\n\nextra:\n  recipe-maintainers:\n    - ayzk\n    - robertu94\n    - disheng222\n",
+  "raw_meta_yaml": "context:\n  version: \"3.4.0\"\n  build_number: 1\n\nrecipe:\n  name: sz\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/szcompressor/SZ3/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 4e1559d291cd0b892350bd74ddb749ad4aa4d6fbba170e588eb54f325a529e0d\n\nbuild:\n  number: ${{ build_number }}\n\noutputs:\n  # SZ3 is configured, built and installed once, with the HDF5 filter; the outputs below split the install.\n  - staging:\n      name: sz-build\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n        - cmake\n        - ninja\n        - pkg-config\n        - if: osx\n          then: llvm-openmp\n      host:\n        - zstd\n        - hdf5\n        # conda-forge stopped building hdf5 for ppc64le at 2.1.0 build 102, whose CMake config still\n        # needs zlib's headers (fixed for the other platforms in conda-forge/hdf5-feedstock#302).\n        - if: ppc64le\n          then: zlib\n        - if: osx\n          then: llvm-openmp\n    build:\n      script:\n        file: build\n\n  - package:\n      name: sz\n    # Not hdf5's run_exports: only sz-hdf5-plugin links HDF5.\n    inherit:\n      from: sz-build\n      run_exports: false\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n        - if: osx\n          then: llvm-openmp\n      host:\n        - zstd\n        # OpenMP for the sz3 tools and libSZ3c; on Linux, libgcc brings libgomp.\n        - if: osx\n          then: llvm-openmp\n      run_exports:\n        # libSZ3c carries a major.minor SOVERSION.\n        - ${{ pin_subpackage('sz', upper_bound='x.x') }}\n    build:\n      files:\n        include:\n          - include/SZ3/**\n          - include/SZ3c/**\n          - lib/libSZ3c*\n          - lib/cmake/SZ3/**\n          - bin/sz3\n          - bin/sz3_smoke_test\n          - Library/include/SZ3/**\n          - Library/include/SZ3c/**\n          - Library/bin/SZ3c.dll\n          - Library/lib/SZ3c.lib\n          - Library/lib/cmake/SZ3/**\n          - Library/bin/sz3.exe\n          - Library/bin/sz3_smoke_test.exe\n        exclude:\n          - lib/cmake/SZ3/HDF5SZ3*\n          - Library/lib/cmake/SZ3/HDF5SZ3*\n    tests:\n      - package_contents:\n          include:\n            - SZ3/api/sz.hpp\n            - SZ3/version.hpp\n            - SZ3c/sz3c.h\n          lib:\n            - SZ3c\n          bin:\n            - sz3\n            - sz3_smoke_test\n          files:\n            exists:\n              - if: unix\n                then:\n                  - lib/cmake/SZ3/SZ3Config.cmake\n                  - lib/cmake/SZ3/SZ3ConfigVersion.cmake\n                  - lib/cmake/SZ3/SZ3Targets.cmake\n                  - lib/cmake/SZ3/SZ3c.cmake\n                else:\n                  - Library/lib/cmake/SZ3/SZ3Config.cmake\n                  - Library/lib/cmake/SZ3/SZ3ConfigVersion.cmake\n                  - Library/lib/cmake/SZ3/SZ3Targets.cmake\n                  - Library/lib/cmake/SZ3/SZ3c.cmake\n            # These belong to sz-hdf5-plugin.\n            not_exists:\n              - \"**/HDF5SZ3*.cmake\"\n              - \"**/*hdf5sz3*\"\n              - \"**/hdf5_sz3/**\"\n      - files:\n          source:\n            - tools/sz3/testfloat_8_8_128.dat\n        script:\n          - sz3_smoke_test\n          - sz3 -v\n          - sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a\n          - if: unix\n            then:\n              # Built against conda-forge's zstd, not the copy bundled in tools/zstd.\n              - grep -q 'if(NOT \"OFF\")' \"${PREFIX}/lib/cmake/SZ3/SZ3Config.cmake\"\n      - files:\n          recipe:\n            - test/sz/\n        requirements:\n          run:\n            - ${{ compiler('c') }}\n            - ${{ compiler('cxx') }}\n            - cmake\n            - ninja\n        script:\n          - if: unix\n            then: bash test/sz/run_test.sh\n            else: call test\\sz\\run_test.bat\n    about:\n      summary: SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI\n      description: |\n        SZ3 is a modular error-bounded lossy compressor for floating-point and\n        integer scientific data. This package provides the header-only C++17\n        library with its CMake package (SZ3::SZ3core, SZ3::SZ3, SZ3::SZ3c),\n        the C API library libSZ3c, and the sz3 command-line tool. It does not\n        depend on HDF5; the H5Z-SZ3 HDF5 filter is in sz-hdf5-plugin.\n\n  - package:\n      name: sz-hdf5-plugin\n    inherit:\n      from: sz-build\n      run_exports: false\n    requirements:\n      build:\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ stdlib('c') }}\n      host:\n        - zstd\n        - hdf5\n      run:\n        # Its CMake targets use SZ3::SZ3core and its header includes SZ3's.\n        - ${{ pin_subpackage('sz', exact=True) }}\n      run_exports:\n        # libhdf5sz3 carries a major.minor SOVERSION.\n        - ${{ pin_subpackage('sz-hdf5-plugin', upper_bound='x.x') }}\n    build:\n      files:\n        include:\n          - lib/libhdf5sz3*\n          - include/hdf5_sz3/**\n          - lib/cmake/SZ3/HDF5SZ3*\n          - lib/hdf5/plugin/*hdf5sz3*\n          - Library/bin/hdf5sz3.dll\n          - Library/lib/hdf5sz3.lib\n          - Library/include/hdf5_sz3/**\n          - Library/lib/cmake/SZ3/HDF5SZ3*\n    tests:\n      - package_contents:\n          include:\n            - hdf5_sz3/H5Z_SZ3.hpp\n          lib:\n            - hdf5sz3\n          files:\n            exists:\n              - if: unix\n                then:\n                  - lib/cmake/SZ3/HDF5SZ3.cmake\n                  - lib/hdf5/plugin/libhdf5sz3${{ \".dylib\" if osx else \".so\" }}\n                else:\n                  - Library/lib/cmake/SZ3/HDF5SZ3.cmake\n                  - lib/hdf5/plugin/hdf5sz3.dll\n            # These belong to sz.\n            not_exists:\n              - \"**/SZ3Config.cmake\"\n              - \"**/SZ3/api/sz.hpp\"\n      - files:\n          recipe:\n            - test/hdf5-plugin/\n        requirements:\n          run:\n            - ${{ compiler('c') }}\n            - ${{ compiler('cxx') }}\n            - cmake\n            - ninja\n            # find_package(HDF5) needs it with ppc64le's hdf5 2.1.0; see sz-build.\n            - if: ppc64le\n              then: zlib\n        script:\n          - if: unix\n            then: bash test/hdf5-plugin/run_test.sh\n            else: call test\\hdf5-plugin\\run_test.bat\n    about:\n      summary: H5Z-SZ3, the HDF5 filter (id 32024) for the SZ3 error-bounded lossy compressor\n      description: |\n        H5Z-SZ3 is the HDF5 filter (filter id 32024) for SZ3, a modular\n        error-bounded lossy compressor for scientific data. This package\n        provides the filter library libhdf5sz3 with its header and CMake\n        targets (find_package(SZ3 COMPONENTS hdf5sz3) gives SZ3::hdf5sz3),\n        and a copy of the filter in HDF5's default plugin directory, so HDF5\n        applications and tools read and write SZ3-compressed datasets with\n        no HDF5_PLUGIN_PATH set.\n\nabout:\n  homepage: https://github.com/szcompressor/SZ3\n  summary: SZ3, an error-bounded lossy compressor for scientific data, and its HDF5 filter\n  license: LicenseRef-SZ3-BSD\n  license_file:\n    - copyright-and-BSD-license.txt\n  documentation: https://github.com/szcompressor/SZ3/blob/master/docs/advanced-guide.md\n  repository: https://github.com/szcompressor/SZ3\n\nextra:\n  recipe-maintainers:\n    - ayzk\n    - robertu94\n    - disheng222\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -2263,6 +3970,7 @@
       "ninja",
       "pkg-config",
       "sz",
+      "zlib",
       "zstd"
     ]
   },
@@ -2288,6 +3996,7 @@
         "hdf5",
         "llvm-openmp",
         "openmp",
+        "zlib",
         "zstd"
       ]
     },
@@ -2307,7 +4016,8 @@
         "c_compiler_stub",
         "cmake",
         "cxx_compiler_stub",
-        "ninja"
+        "ninja",
+        "zlib"
       ]
     }
   },
@@ -2330,6 +4040,7 @@
       "elements": [
         "hdf5",
         "llvm-openmp",
+        "zlib",
         "zstd"
       ]
     },
@@ -2345,7 +4056,8 @@
         "c_compiler_stub",
         "cmake",
         "cxx_compiler_stub",
-        "ninja"
+        "ninja",
+        "zlib"
       ]
     }
   },
@@ -2366,7 +4078,7 @@
       "summary": "SZ3, an error-bounded lossy compressor for scientific data, with its C API and CLI"
     },
     "build": {
-      "number": "0",
+      "number": "1",
       "run_exports": {
         "weak": [
           "sz"
@@ -2384,6 +4096,157 @@
       ]
     },
     "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz"
+            ]
+          }
+        },
+        "name": "sz",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "sz3",
+                "sz3_smoke_test"
+              ],
+              "files": {
+                "exists": [
+                  "Library/lib/cmake/SZ3/SZ3Config.cmake",
+                  "Library/lib/cmake/SZ3/SZ3ConfigVersion.cmake",
+                  "Library/lib/cmake/SZ3/SZ3Targets.cmake",
+                  "Library/lib/cmake/SZ3/SZ3c.cmake"
+                ],
+                "not_exists": [
+                  "**/HDF5SZ3*.cmake",
+                  "**/*hdf5sz3*",
+                  "**/hdf5_sz3/**"
+                ]
+              },
+              "include": [
+                "SZ3/api/sz.hpp",
+                "SZ3/version.hpp",
+                "SZ3c/sz3c.h"
+              ],
+              "lib": [
+                "SZ3c"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "tools/sz3/testfloat_8_8_128.dat"
+              ]
+            },
+            "script": [
+              "sz3_smoke_test",
+              "sz3 -v",
+              "sz3 -f -i tools/sz3/testfloat_8_8_128.dat -z out.sz -o out.f32 -3 8 8 128 -M ABS 1e-3 -a"
+            ]
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/sz/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "call test\\sz\\run_test.bat"
+          }
+        ],
+        "version": "3.4.0"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "sz-hdf5-plugin"
+            ]
+          }
+        },
+        "name": "sz-hdf5-plugin",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "c_stdlib_stub",
+            "cmake",
+            "ninja",
+            "pkg-config"
+          ],
+          "host": [
+            "zstd",
+            "hdf5"
+          ],
+          "run": [
+            "sz"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": {
+                "exists": [
+                  "Library/lib/cmake/SZ3/HDF5SZ3.cmake",
+                  "lib/hdf5/plugin/hdf5sz3.dll"
+                ],
+                "not_exists": [
+                  "**/SZ3Config.cmake",
+                  "**/SZ3/api/sz.hpp"
+                ]
+              },
+              "include": [
+                "hdf5_sz3/H5Z_SZ3.hpp"
+              ],
+              "lib": [
+                "hdf5sz3"
+              ]
+            }
+          },
+          {
+            "files": {
+              "recipe": [
+                "test/hdf5-plugin/"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "cxx_compiler_stub",
+                "cmake",
+                "ninja"
+              ]
+            },
+            "script": "call test\\hdf5-plugin\\run_test.bat"
+          }
+        ],
+        "version": "3.4.0"
+      },
       {
         "build": {
           "run_exports": {
