@@ -1,8 +1,12 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_root_base6.38.6root_cxx_standard20.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfastjet_contrib:\n- '1'\nfastjet_cxx:\n- '3.5'\npythia8:\n- '8.318'\nroot_base:\n- 6.38.6\nroot_cxx_standard:\n- '20'\ntarget_platform:\n- linux-64\nzip_keys:\n- - root_base\n  - root_cxx_standard\n",
+  "ci_support_linux_64_root_base6.38.6root_cxx_standard20.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfastjet_contrib:\n- '1'\nfastjet_cxx:\n- '3.6'\npythia8:\n- '8.318'\nroot_base:\n- 6.38.6\nroot_cxx_standard:\n- '20'\ntarget_platform:\n- linux-64\nzip_keys:\n- - root_base\n  - root_cxx_standard\n",
   "ci_support_migrations": {
+    "fastjet_cxx36": {
+      "migration_number": 1,
+      "migrator_ts": 1798053444.2985768
+    },
     "root_base64202": {
       "migration_number": 1,
       "migrator_ts": 1797519977.4511664
@@ -25,8 +29,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "9c7eee395a993e7a959818148d53a4870bcb5b17",
-  "feedstock_hash_ts": 1798059044,
+  "feedstock_hash": "d78b9f280bb9c5a6a0d7a49b1970bd353c5c8a66",
+  "feedstock_hash_ts": 1798088678,
   "feedstock_name": "delphes",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -41,7 +45,7 @@
       "summary": "A framework for fast simulation of a generic collider experiment"
     },
     "build": {
-      "number": "6",
+      "number": "7",
       "run_exports": {
         "weak": [
           "delphes"
@@ -479,7 +483,7 @@
       "summary": "A framework for fast simulation of a generic collider experiment"
     },
     "build": {
-      "number": "6",
+      "number": "7",
       "run_exports": {
         "weak": [
           "delphes"
@@ -917,7 +921,7 @@
       "summary": "A framework for fast simulation of a generic collider experiment"
     },
     "build": {
-      "number": "6",
+      "number": "7",
       "run_exports": {
         "weak": [
           "delphes"
@@ -2291,7 +2295,7 @@
       "summary": "A framework for fast simulation of a generic collider experiment"
     },
     "build": {
-      "number": "6",
+      "number": "7",
       "run_exports": {
         "weak": [
           "delphes"
@@ -2725,7 +2729,7 @@
       "summary": "A framework for fast simulation of a generic collider experiment"
     },
     "build": {
-      "number": "6",
+      "number": "7",
       "run_exports": {
         "weak": [
           "delphes"
@@ -3163,7 +3167,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/delphes.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"3.5.1\"\n\npackage:\n  name: \"delphes\"\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/delphes/delphes/archive/refs/tags/${{ version }}.tar.gz\n  sha256: b60d26d2ee2c84b58fbf2cf397fabd0ef3e89d3a0546d843c4ada82cc802d787\n  patches:\n    # Build against the FastJet and fjcontrib shared libraries instead of the\n    # copy vendored in external/fastjet\n    # c.f. https://github.com/conda-forge/delphes-feedstock/issues/20\n    # Remove when the upstream CMake build supports an external FastJet\n    # c.f. https://github.com/delphes/delphes/issues/210\n    - unvendor-fastjet.patch\n    # SimpleCalorimeter indexes the track fractions with a particle index, which\n    # reads out of bounds. Remove at the next release after v3.5.1.\n    # c.f. https://github.com/delphes/delphes/commit/7f2b717c96671e78b6724b27aceea2580c9ce73a\n    - fix-neutral-energy-calculation.patch\n\nbuild:\n  number: 6\n  skip:\n    - win\n  script:\n    # Remove the vendored FastJet so that its headers can not be found before\n    # the ones from fastjet-cxx-devel and fastjet-contrib-devel\n    - rm -r external/fastjet\n    # Make the examples location independent by removing the 'external/' prefix\n    # in includes to instead use the installed versions\n    - grep -r -l \"external/\" examples/ | xargs sed -i 's|external/||g'\n    - CXXFLAGS=\"${CXXFLAGS}\" cmake ${CMAKE_ARGS} -DPYTHIA8_DATA=$(pythia8-config --datadir) -S . -B build\n    - cmake build -LH\n    - cmake --build build --clean-first --parallel=\"${CPU_COUNT}\"\n    - cmake --install build\n\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n    - grep\n    - sed\n  host:\n    - root_base\n    - root_cxx_standard\n    - pythia8\n    # fastjet-cxx and fastjet-contrib pick up the global pinning\n    - fastjet-cxx\n    - fastjet-cxx-devel\n    - fastjet-contrib\n    - fastjet-contrib-devel\n  run_exports:\n    - ${{ pin_subpackage(\"delphes\", upper_bound=\"x.x.x\") }}\n\ntests:\n  - package_contents:\n      bin:\n        - DelphesHepMC2\n        - DelphesHepMC3\n        - DelphesLHEF\n        - DelphesPythia8\n        - DelphesROOT\n        - DelphesSTDHEP\n\n  - script:\n      - bash test_fastjet_unvendored.sh\n    files:\n      recipe:\n        - test_fastjet_unvendored.sh\n    requirements:\n      run:\n        - llvm-tools\n        - grep\n\n  - script:\n      - curl -sLO https://github.com/hep-packaging-coordination/conda-forge-test-files/raw/refs/heads/main/delphes/z_ee.hep.gz\n      - gunzip z_ee.hep.gz\n      - DelphesSTDHEP \"${PREFIX}\"/cards/delphes_card_CMS.tcl delphes_output.root z_ee.hep\n      # Jet clustering with libfastjet loaded ahead of libDelphes, as in a program\n      # that links both. This segfaults if libDelphes has its own copy of FastJet.\n      - if: linux\n        then: LD_PRELOAD=\"${PREFIX}/lib/libfastjet.so\" DelphesSTDHEP \"${PREFIX}\"/cards/delphes_card_CMS.tcl delphes_output_preload.root z_ee.hep\n\n      # avoid lots of output to stdout\n      - root -l -b -q \"${PREFIX}\"/examples/Example1.C'(\"delphes_output.root\")' &> /dev/null\n      - root -l -b -q \"${PREFIX}\"/examples/Example2.C'(\"delphes_output.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example3.C'(\"delphes_output.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example4.C'(\"delphes_output.root\", \"plots.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example5.C'(\"delphes_output.root\")' &> /dev/null\n      # FIXME: Example6.C is failing in CI but not locally\n      # - root -l -b -q $PREFIX/examples/Example6.C'(\"delphes_output.root\")'\n\n    requirements:\n      run:\n        - root_base\n        - pythia8\n        - gzip\n        - curl\n        - grep\n        - sed\n\nabout:\n  summary: 'A framework for fast simulation of a generic collider experiment'\n  description: |\n    Delphes is a C++ framework, performing a fast multipurpose detector\n    response simulation. The simulation includes a tracking system, embedded\n    into a magnetic field, calorimeters and a muon system. The framework is\n    interfaced to standard file formats (e.g. Les Houches Event File or HepMC)\n    and outputs observables such as isolated leptons, missing transverse energy\n    and collection of jets which can be used for dedicated analyses.\n    The simulation of the detector response takes into account the effect of\n    magnetic field, the granularity of the calorimeters and sub-detector resolutions.\n    Visualisation of the final state particles is also built-in using the\n    corresponding ROOT library.\n  license: GPL-3.0-or-later\n  license_file: COPYING\n  homepage: https://github.com/delphes/delphes\n  documentation: https://cp3.irmp.ucl.ac.be/projects/delphes\n  repository: https://github.com/delphes/delphes\n\nextra:\n  recipe-maintainers:\n    - pavel-demin\n    - matthewfeickert\n    - kratsg\n",
+  "raw_meta_yaml": "context:\n  version: \"3.5.1\"\n\npackage:\n  name: \"delphes\"\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/delphes/delphes/archive/refs/tags/${{ version }}.tar.gz\n  sha256: b60d26d2ee2c84b58fbf2cf397fabd0ef3e89d3a0546d843c4ada82cc802d787\n  patches:\n    # Build against the FastJet and fjcontrib shared libraries instead of the\n    # copy vendored in external/fastjet\n    # c.f. https://github.com/conda-forge/delphes-feedstock/issues/20\n    # Remove when the upstream CMake build supports an external FastJet\n    # c.f. https://github.com/delphes/delphes/issues/210\n    - unvendor-fastjet.patch\n    # SimpleCalorimeter indexes the track fractions with a particle index, which\n    # reads out of bounds. Remove at the next release after v3.5.1.\n    # c.f. https://github.com/delphes/delphes/commit/7f2b717c96671e78b6724b27aceea2580c9ce73a\n    - fix-neutral-energy-calculation.patch\n\nbuild:\n  number: 7\n  skip:\n    - win\n  script:\n    # Remove the vendored FastJet so that its headers can not be found before\n    # the ones from fastjet-cxx-devel and fastjet-contrib-devel\n    - rm -r external/fastjet\n    # Make the examples location independent by removing the 'external/' prefix\n    # in includes to instead use the installed versions\n    - grep -r -l \"external/\" examples/ | xargs sed -i 's|external/||g'\n    - CXXFLAGS=\"${CXXFLAGS}\" cmake ${CMAKE_ARGS} -DPYTHIA8_DATA=$(pythia8-config --datadir) -S . -B build\n    - cmake build -LH\n    - cmake --build build --clean-first --parallel=\"${CPU_COUNT}\"\n    - cmake --install build\n\nrequirements:\n  build:\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n    - grep\n    - sed\n  host:\n    - root_base\n    - root_cxx_standard\n    - pythia8\n    # fastjet-cxx and fastjet-contrib pick up the global pinning\n    - fastjet-cxx\n    - fastjet-cxx-devel\n    - fastjet-contrib\n    - fastjet-contrib-devel\n  run_exports:\n    - ${{ pin_subpackage(\"delphes\", upper_bound=\"x.x.x\") }}\n\ntests:\n  - package_contents:\n      bin:\n        - DelphesHepMC2\n        - DelphesHepMC3\n        - DelphesLHEF\n        - DelphesPythia8\n        - DelphesROOT\n        - DelphesSTDHEP\n\n  - script:\n      - bash test_fastjet_unvendored.sh\n    files:\n      recipe:\n        - test_fastjet_unvendored.sh\n    requirements:\n      run:\n        - llvm-tools\n        - grep\n\n  - script:\n      - curl -sLO https://github.com/hep-packaging-coordination/conda-forge-test-files/raw/refs/heads/main/delphes/z_ee.hep.gz\n      - gunzip z_ee.hep.gz\n      - DelphesSTDHEP \"${PREFIX}\"/cards/delphes_card_CMS.tcl delphes_output.root z_ee.hep\n      # Jet clustering with libfastjet loaded ahead of libDelphes, as in a program\n      # that links both. This segfaults if libDelphes has its own copy of FastJet.\n      - if: linux\n        then: LD_PRELOAD=\"${PREFIX}/lib/libfastjet.so\" DelphesSTDHEP \"${PREFIX}\"/cards/delphes_card_CMS.tcl delphes_output_preload.root z_ee.hep\n\n      # avoid lots of output to stdout\n      - root -l -b -q \"${PREFIX}\"/examples/Example1.C'(\"delphes_output.root\")' &> /dev/null\n      - root -l -b -q \"${PREFIX}\"/examples/Example2.C'(\"delphes_output.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example3.C'(\"delphes_output.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example4.C'(\"delphes_output.root\", \"plots.root\")'\n      - root -l -b -q \"${PREFIX}\"/examples/Example5.C'(\"delphes_output.root\")' &> /dev/null\n      # FIXME: Example6.C is failing in CI but not locally\n      # - root -l -b -q $PREFIX/examples/Example6.C'(\"delphes_output.root\")'\n\n    requirements:\n      run:\n        - root_base\n        - pythia8\n        - gzip\n        - curl\n        - grep\n        - sed\n\nabout:\n  summary: 'A framework for fast simulation of a generic collider experiment'\n  description: |\n    Delphes is a C++ framework, performing a fast multipurpose detector\n    response simulation. The simulation includes a tracking system, embedded\n    into a magnetic field, calorimeters and a muon system. The framework is\n    interfaced to standard file formats (e.g. Les Houches Event File or HepMC)\n    and outputs observables such as isolated leptons, missing transverse energy\n    and collection of jets which can be used for dedicated analyses.\n    The simulation of the detector response takes into account the effect of\n    magnetic field, the granularity of the calorimeters and sub-detector resolutions.\n    Visualisation of the final state particles is also built-in using the\n    corresponding ROOT library.\n  license: GPL-3.0-or-later\n  license_file: COPYING\n  homepage: https://github.com/delphes/delphes\n  documentation: https://cp3.irmp.ucl.ac.be/projects/delphes\n  repository: https://github.com/delphes/delphes\n\nextra:\n  recipe-maintainers:\n    - pavel-demin\n    - matthewfeickert\n    - kratsg\n",
   "req": {
     "__set__": true,
     "elements": [
