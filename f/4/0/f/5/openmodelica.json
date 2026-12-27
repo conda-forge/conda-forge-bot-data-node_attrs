@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nlibblas:\n- 3.9.* *netlib\nlibboost_devel:\n- '1.90'\nlibcurl:\n- '8'\nlibffi:\n- '3.7'\nlibiconv:\n- '1'\nliblapack:\n- 3.9.* *netlib\nreadline:\n- '8'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - fortran_compiler_version\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nexpat:\n- '2'\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nhdf5:\n- 1.14.6\nlibblas:\n- 3.9.* *netlib\nlibcurl:\n- '8'\nlibffi:\n- '3.7'\nlibiconv:\n- '1'\nliblapack:\n- 3.9.* *netlib\nreadline:\n- '8'\ntarget_platform:\n- linux-64\nzeromq:\n- 4.3.5\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n  - fortran_compiler_version\nzlib:\n- '1'\n",
   "ci_support_migrations": {
     "libboost190": {
       "migration_number": 1,
@@ -28,8 +28,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "a0d5b27a224f8af398a577eaf3a39c6450967dba",
-  "feedstock_hash_ts": 1795075407,
+  "feedstock_hash": "8b9e4f6fc47fcd3d4007209db01ae6f2c10d3550",
+  "feedstock_hash_ts": 1798363460,
   "feedstock_name": "openmodelica",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -41,7 +41,7 @@
       "summary": "The Open Source Modelica Suite"
     },
     "build": {
-      "number": "2",
+      "number": "0",
       "script": {
         "file": "build.sh",
         "interpreter": "bash"
@@ -60,26 +60,32 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
@@ -87,6 +93,9 @@
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
+            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -102,16 +111,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -120,34 +128,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -155,37 +169,43 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       }
     ],
     "package": {
       "name": "openmodelica-omc",
-      "version": "1.27.2"
+      "version": "1.28.0"
     },
     "requirements": {
       "build": [
         "cmake",
         "ninja",
+        "rust",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "fortran_compiler_stub",
-        "pkg-config",
+        "pkgconf",
         "autoconf",
         "automake",
         "make"
       ],
       "host": [
         "openjdk",
+        "hdf5",
         "libblas",
         "liblapack",
         "libcurl",
-        "libboost-devel",
         "libffi",
         "libiconv",
-        "readline",
+        "expat",
+        "minizip",
+        "zlib",
+        "zeromq",
+        "qt6-quick3d",
         "qt6-webengine",
-        "openscenegraph",
+        "qwt",
+        "readline",
         "libgl-devel",
         "libegl-devel"
       ],
@@ -193,6 +213,9 @@
         "cmake",
         "make",
         "zip",
+        "python",
+        "lxml",
+        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -201,18 +224,10 @@
     "schema_version": 1,
     "source": {
       "patches": [
-        "fmilib-gnusource.patch",
-        "zlib.patch",
-        "fmi4c.patch",
-        "boost.patch",
-        "syntaxerror.patch",
-        "random_shuffle.patch",
-        "fmil-visibility.patch",
-        "undefined.patch",
-        "0001-SimRT-C-Mismatching-clang-flags.patch"
+        "0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch"
       ],
-      "sha256": "b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6",
-      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.2/OpenModelica-v1.27.2-src-with-submodules.zip"
+      "sha256": "9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647",
+      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.28.0/OpenModelica-v1.28.0-src-with-submodules.zip"
     }
   },
   "linux_64_requirements": {
@@ -228,24 +243,30 @@
         "fortran_compiler_stub",
         "make",
         "ninja",
-        "pkg-config"
+        "pkgconf",
+        "rust"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "expat",
+        "hdf5",
         "libblas",
-        "libboost-devel",
         "libcurl",
         "libegl-devel",
         "libffi",
         "libgl-devel",
         "libiconv",
         "liblapack",
+        "minizip",
         "openjdk",
-        "openscenegraph",
+        "qt6-quick3d",
         "qt6-webengine",
-        "readline"
+        "qwt",
+        "readline",
+        "zeromq",
+        "zlib"
       ]
     },
     "run": {
@@ -255,10 +276,13 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
+        "lxml",
         "make",
+        "minizip",
         "openjdk",
         "openmodelica-omc",
-        "openscenegraph",
+        "python",
+        "qt6-quick3d",
         "qt6-webengine",
         "zip"
       ]
@@ -277,7 +301,7 @@
       "summary": "The Open Source Modelica Suite"
     },
     "build": {
-      "number": "2",
+      "number": "0",
       "script": {
         "file": "build.sh",
         "interpreter": "bash"
@@ -296,26 +320,32 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
@@ -323,6 +353,9 @@
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
+            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -338,16 +371,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -356,34 +388,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -391,37 +429,43 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       }
     ],
     "package": {
       "name": "openmodelica-omc",
-      "version": "1.27.2"
+      "version": "1.28.0"
     },
     "requirements": {
       "build": [
         "cmake",
         "ninja",
+        "rust",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "fortran_compiler_stub",
-        "pkg-config",
+        "pkgconf",
         "autoconf",
         "automake",
         "make"
       ],
       "host": [
         "openjdk",
+        "hdf5",
         "libblas",
         "liblapack",
         "libcurl",
-        "libboost-devel",
         "libffi",
         "libiconv",
-        "readline",
+        "expat",
+        "minizip",
+        "zlib",
+        "zeromq",
+        "qt6-quick3d",
         "qt6-webengine",
-        "openscenegraph",
+        "qwt",
+        "readline",
         "libgl-devel",
         "libegl-devel"
       ],
@@ -429,6 +473,9 @@
         "cmake",
         "make",
         "zip",
+        "python",
+        "lxml",
+        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -437,18 +484,10 @@
     "schema_version": 1,
     "source": {
       "patches": [
-        "fmilib-gnusource.patch",
-        "zlib.patch",
-        "fmi4c.patch",
-        "boost.patch",
-        "syntaxerror.patch",
-        "random_shuffle.patch",
-        "fmil-visibility.patch",
-        "undefined.patch",
-        "0001-SimRT-C-Mismatching-clang-flags.patch"
+        "0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch"
       ],
-      "sha256": "b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6",
-      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.2/OpenModelica-v1.27.2-src-with-submodules.zip"
+      "sha256": "9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647",
+      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.28.0/OpenModelica-v1.28.0-src-with-submodules.zip"
     }
   },
   "linux_aarch64_requirements": {
@@ -464,24 +503,30 @@
         "fortran_compiler_stub",
         "make",
         "ninja",
-        "pkg-config"
+        "pkgconf",
+        "rust"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "expat",
+        "hdf5",
         "libblas",
-        "libboost-devel",
         "libcurl",
         "libegl-devel",
         "libffi",
         "libgl-devel",
         "libiconv",
         "liblapack",
+        "minizip",
         "openjdk",
-        "openscenegraph",
+        "qt6-quick3d",
         "qt6-webengine",
-        "readline"
+        "qwt",
+        "readline",
+        "zeromq",
+        "zlib"
       ]
     },
     "run": {
@@ -491,10 +536,13 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
+        "lxml",
         "make",
+        "minizip",
         "openjdk",
         "openmodelica-omc",
-        "openscenegraph",
+        "python",
+        "qt6-quick3d",
         "qt6-webengine",
         "zip"
       ]
@@ -513,7 +561,7 @@
       "summary": "The Open Source Modelica Suite"
     },
     "build": {
-      "number": "2",
+      "number": "0",
       "script": {
         "file": "build.sh",
         "interpreter": "bash"
@@ -532,26 +580,32 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
@@ -559,6 +613,9 @@
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
+            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -574,16 +631,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -592,34 +648,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -627,7 +689,7 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -636,26 +698,32 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
@@ -663,6 +731,9 @@
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
+            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -678,16 +749,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -696,34 +766,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libgl-devel",
             "libegl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -731,7 +807,7 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -740,32 +816,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libintl-devel"
           ],
           "run": [
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -781,16 +865,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -799,33 +882,39 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libintl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -833,37 +922,43 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       }
     ],
     "package": {
       "name": "openmodelica-omc",
-      "version": "1.27.2"
+      "version": "1.28.0"
     },
     "requirements": {
       "build": [
         "cmake",
         "ninja",
+        "rust",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "fortran_compiler_stub",
-        "pkg-config",
+        "pkgconf",
         "autoconf",
         "automake",
         "make"
       ],
       "host": [
         "openjdk",
+        "hdf5",
         "libblas",
         "liblapack",
         "libcurl",
-        "libboost-devel",
         "libffi",
         "libiconv",
-        "readline",
+        "expat",
+        "minizip",
+        "zlib",
+        "zeromq",
+        "qt6-quick3d",
         "qt6-webengine",
-        "openscenegraph",
+        "qwt",
+        "readline",
         "libgl-devel",
         "libegl-devel",
         "libintl-devel"
@@ -872,6 +967,9 @@
         "cmake",
         "make",
         "zip",
+        "python",
+        "lxml",
+        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -880,18 +978,10 @@
     "schema_version": 1,
     "source": {
       "patches": [
-        "fmilib-gnusource.patch",
-        "zlib.patch",
-        "fmi4c.patch",
-        "boost.patch",
-        "syntaxerror.patch",
-        "random_shuffle.patch",
-        "fmil-visibility.patch",
-        "undefined.patch",
-        "0001-SimRT-C-Mismatching-clang-flags.patch"
+        "0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch"
       ],
-      "sha256": "b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6",
-      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.2/OpenModelica-v1.27.2-src-with-submodules.zip"
+      "sha256": "9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647",
+      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.28.0/OpenModelica-v1.28.0-src-with-submodules.zip"
     }
   },
   "name": "openmodelica-omc",
@@ -904,7 +994,7 @@
       "summary": "The Open Source Modelica Suite"
     },
     "build": {
-      "number": "2",
+      "number": "0",
       "script": {
         "file": "build.sh",
         "interpreter": "bash"
@@ -923,32 +1013,40 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libintl-devel"
           ],
           "run": [
             "cmake",
             "make",
             "zip",
+            "python",
+            "lxml",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -964,16 +1062,15 @@
             "script": [
               "omc --version",
               "OMSimulator --help",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos",
-              "omc export.mos",
-              "ls Circle.fmu",
+              "omc --export-fmu OMCompiler/Examples/Circle.mo",
+              "cmake -E md5sum Circle.fmu",
               "OMSimulator Circle.fmu",
-              "echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos",
-              "omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos"
+              "omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo",
+              "omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo"
             ]
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       },
       {
         "build": null,
@@ -982,33 +1079,39 @@
           "build": [
             "cmake",
             "ninja",
+            "rust",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub",
             "fortran_compiler_stub",
-            "pkg-config",
+            "pkgconf",
             "autoconf",
             "automake",
             "make"
           ],
           "host": [
             "openjdk",
+            "hdf5",
             "libblas",
             "liblapack",
             "libcurl",
-            "libboost-devel",
             "libffi",
             "libiconv",
-            "readline",
+            "expat",
+            "minizip",
+            "zlib",
+            "zeromq",
+            "qt6-quick3d",
             "qt6-webengine",
-            "openscenegraph",
+            "qwt",
+            "readline",
             "libintl-devel"
           ],
           "run": [
             "openmodelica-omc",
             "openjdk",
-            "qt6-webengine",
-            "openscenegraph"
+            "qt6-quick3d",
+            "qt6-webengine"
           ]
         },
         "tests": [
@@ -1016,43 +1119,51 @@
             "script": "OMEdit --help"
           }
         ],
-        "version": "1.27.2"
+        "version": "1.28.0"
       }
     ],
     "package": {
       "name": "openmodelica-omc",
-      "version": "1.27.2"
+      "version": "1.28.0"
     },
     "requirements": {
       "build": [
         "cmake",
         "ninja",
+        "rust",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub",
         "fortran_compiler_stub",
-        "pkg-config",
+        "pkgconf",
         "autoconf",
         "automake",
         "make"
       ],
       "host": [
         "openjdk",
+        "hdf5",
         "libblas",
         "liblapack",
         "libcurl",
-        "libboost-devel",
         "libffi",
         "libiconv",
-        "readline",
+        "expat",
+        "minizip",
+        "zlib",
+        "zeromq",
+        "qt6-quick3d",
         "qt6-webengine",
-        "openscenegraph",
+        "qwt",
+        "readline",
         "libintl-devel"
       ],
       "run": [
         "cmake",
         "make",
         "zip",
+        "python",
+        "lxml",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -1061,18 +1172,10 @@
     "schema_version": 1,
     "source": {
       "patches": [
-        "fmilib-gnusource.patch",
-        "zlib.patch",
-        "fmi4c.patch",
-        "boost.patch",
-        "syntaxerror.patch",
-        "random_shuffle.patch",
-        "fmil-visibility.patch",
-        "undefined.patch",
-        "0001-SimRT-C-Mismatching-clang-flags.patch"
+        "0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch"
       ],
-      "sha256": "b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6",
-      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.2/OpenModelica-v1.27.2-src-with-submodules.zip"
+      "sha256": "9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647",
+      "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.28.0/OpenModelica-v1.28.0-src-with-submodules.zip"
     }
   },
   "osx_arm64_requirements": {
@@ -1088,23 +1191,29 @@
         "fortran_compiler_stub",
         "make",
         "ninja",
-        "pkg-config"
+        "pkgconf",
+        "rust"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "expat",
+        "hdf5",
         "libblas",
-        "libboost-devel",
         "libcurl",
         "libffi",
         "libiconv",
         "libintl-devel",
         "liblapack",
+        "minizip",
         "openjdk",
-        "openscenegraph",
+        "qt6-quick3d",
         "qt6-webengine",
-        "readline"
+        "qwt",
+        "readline",
+        "zeromq",
+        "zlib"
       ]
     },
     "run": {
@@ -1114,10 +1223,12 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
+        "lxml",
         "make",
         "openjdk",
         "openmodelica-omc",
-        "openscenegraph",
+        "python",
+        "qt6-quick3d",
         "qt6-webengine",
         "zip"
       ]
@@ -1143,7 +1254,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/openmodelica.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"1.27.2\"\n\nrecipe:\n  name: openmodelica\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip\n  sha256: b724e7deba511d888c29f7e150abb2865522cdf9bb39d2ed84c653cbdffd20e6\n  patches:\n    # drop erroneous _GNU_SOURCE define (error seems specific to conda-forge)\n    - fmilib-gnusource.patch\n    # Add OM_USE_SYSTEM_ZLIB option to fix stdio.h:210:7: error: expected identifier or '(' (updated to zlib 1.3.2 upstream)\n    - zlib.patch\n    # add macos/aarch64 platforms (https://github.com/robbr48/fmi4c/pull/97)\n    - fmi4c.patch\n    # boost includes (https://github.com/OpenModelica/OpenModelica/pull/15982)\n    - boost.patch\n    # SyntaxError (https://github.com/OpenModelica/OpenModelica/pull/15983)\n    - syntaxerror.patch\n    # error: no member named 'random_shuffle' in namespace 'std' (https://github.com/OpenModelica/OMCompiler-3rdParty/pull/219)\n    - random_shuffle.patch\n    # hidden symbol `XML_SetUserData' in libfmilib.a(xmlparse.c.o) is referenced by DSO (OMEdit link with Qt6WebEngine/OSG)\n    - fmil-visibility.patch\n    # ld: unknown option: --no-undefined (https://github.com/OpenModelica/OpenModelica/pull/15990)\n    - undefined.patch\n    # cc1: error: '-Werror=c23-extensions': no option '-Wc23-extensions (https://github.com/OpenModelica/OpenModelica/pull/16297)\n    - 0001-SimRT-C-Mismatching-clang-flags.patch\n\nbuild:\n  number: 2\n  skip:\n    - win\n    - osx and x86_64\n\noutputs:\n  # Build once here, then split the install tree into the packages below.\n  # This avoids building twice (https://github.com/conda-forge/openmodelica-feedstock/issues/23).\n  - staging:\n      name: openmodelica-build\n    requirements:\n      build:\n        - cmake\n        - ninja\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ compiler('fortran') }}\n        - if: unix\n          then:\n            - pkg-config\n            - autoconf\n            - automake\n            - make\n      host:\n        - openjdk\n        - libblas\n        - liblapack\n        - libcurl\n        - libboost-devel\n        - libffi\n        - libiconv\n        - readline\n        - qt6-webengine\n        - openscenegraph\n        - if: linux\n          then:\n            - libgl-devel\n            - libegl-devel\n        - if: osx\n          then:\n            - libintl-devel\n    build:\n      script:\n        file: build.sh\n\n  # Compiler-only install: omc, OMSimulator and the simulation runtimes,\n  # without the Qt GUI clients or java.\n  - package:\n      name: openmodelica-omc\n    inherit: openmodelica-build\n    build:\n      files:\n        include:\n          - bin/**\n          - doc/**\n          - etc/**\n          - include/**\n          - lib/**\n          - share/**\n        exclude:\n          # Qt GUI clients and their private libs/data (shipped in `openmodelica`)\n          - bin/OMEdit\n          - bin/OMNotebook\n          - bin/OMPlot\n          - bin/OMShell\n          - lib/omc/libOMPlotLib.so\n          - lib/omc/libomqwt.so*\n          - lib/omc/libomsensplugin.so\n          - share/omedit/**\n          - share/omnotebook/**\n          - share/omshell/**\n    requirements:\n      run:\n        - cmake\n        - make\n        - zip\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n      # run exports are inherited from staging; drop the pins that only the\n      # excluded GUI files above link against (verified with readelf: only\n      # OMEdit/OMNotebook/OMPlot/OMShell plus libOMPlotLib/libomqwt/\n      # libomsensplugin need Qt / OpenSceneGraph).\n      ignore_run_exports:\n        by_name:\n          - qt6-webengine\n          - openscenegraph\n          - libgl\n          - libegl\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - omc --version\n          - OMSimulator --help\n          - echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle); getErrorString();' > export.mos\n          - omc export.mos\n          - ls Circle.fmu\n          - OMSimulator Circle.fmu\n          - echo 'loadFile(\"OMCompiler/Examples/Circle.mo\"); getErrorString(); buildModelFMU(Circle, platforms={\"dynamic\"}); getErrorString();' > export.mos\n          - omc --fmuCMakeBuild=true --fmuRuntimeDepends=modelica export.mos\n          - ls Circle.fmu\n          - OMSimulator Circle.fmu\n        files:\n          source:\n            - OMCompiler/Examples/Circle.mo\n\n  # Full install: the Qt GUI clients on top of openmodelica-omc.\n  # `install openmodelica` resolves to the same files in the same prefix as before.\n  - package:\n      name: openmodelica\n    inherit: openmodelica-build\n    build:\n      files:\n        - bin/OMEdit\n        - bin/OMNotebook\n        - bin/OMPlot\n        - bin/OMShell\n        - lib/omc/libOMPlotLib.so\n        - lib/omc/libomqwt.so*\n        - lib/omc/libomsensplugin.so\n        - share/omedit/**\n        - share/omnotebook/**\n        - share/omshell/**\n    requirements:\n      run:\n        - ${{ pin_subpackage('openmodelica-omc', exact=True) }}\n        - openjdk\n        - qt6-webengine\n        - openscenegraph\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - OMEdit --help\n\nabout:\n  homepage: https://openmodelica.org/\n  license: LicenseRef-OSMC-PL\n  license_family: GPL\n  license_file:\n    - OSMC-License.txt\n    - OMCompiler/3rdParty/antlr/3.2/libantlr3c-3.2/COPYING\n    - OMCompiler/3rdParty/Cdaskr/LICENSE\n    - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt\n    - OMCompiler/3rdParty/gc/README.md\n    - OMCompiler/3rdParty/FMIL/LICENSE.md\n    - OMCompiler/3rdParty/libffi/LICENSE\n    - OMCompiler/3rdParty/libzmq/COPYING.LESSER\n    - OMCompiler/3rdParty/lis-1.4.12/COPYING\n    - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt\n    - OMCompiler/3rdParty/moo-0.1.0/COPYING.LESSER\n    - OMCompiler/3rdParty/open62541/open62541.txt\n    - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt\n    - OMCompiler/3rdParty/ryu/LICENSE-Apache2\n    - OMCompiler/3rdParty/SuiteSparse-5.8.1/LICENSE.txt\n    - OMCompiler/3rdParty/sundials-5.4.0/LICENSE\n    - OMCompiler/3rdParty/zlib/LICENSE\n  summary: The Open Source Modelica Suite\n\nextra:\n  recipe-maintainers:\n    - jschueller\n",
+  "raw_meta_yaml": "context:\n  version: \"1.28.0\"\n\nrecipe:\n  name: openmodelica\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip\n  sha256: 9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647\n  patches:\n    - 0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch\n\nbuild:\n  number: 0\n  skip:\n    - win\n    - osx and x86_64\n\noutputs:\n  - staging:\n      name: openmodelica-build\n    requirements:\n      build:\n        - cmake\n        - ninja\n        - rust\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - if: unix\n          then:\n            - ${{ compiler('fortran') }}\n            - pkgconf\n            - autoconf\n            - automake\n            - make\n      host:\n        - openjdk\n        - hdf5\n        - libblas\n        - liblapack\n        - libcurl\n        - libffi\n        - libiconv\n        - expat\n        - minizip\n        - zlib\n        - zeromq\n        - qt6-quick3d\n        - qt6-webengine\n        - qwt\n        - if: unix\n          then: readline\n        - if: linux\n          then:\n            - libgl-devel\n            - libegl-devel\n        - if: osx\n          then:\n            - libintl-devel\n    build:\n      script:\n        file: ${{ \"build.bat\" if win else \"build.sh\" }}\n\n  # Compiler-only package\n  - package:\n      name: openmodelica-omc\n    inherit: openmodelica-build\n    build:\n      files:\n        include:\n          - bin/**\n          - doc/**\n          - etc/**\n          - include/**\n          - lib/**\n          - share/**\n        exclude:\n          # GUI clients and their private libs/data\n          - bin/OMEdit\n          - bin/OMNotebook\n          - bin/OMPlot\n          - bin/OMShell\n          - lib/omc/libOMPlotLib.so\n          - lib/omc/libomqwt.so*\n          - lib/omc/libomsensplugin.so\n          - share/omedit/**\n          - share/omnotebook/**\n          - share/omshell/**\n    requirements:\n      run:\n        - cmake\n        - make\n        - zip\n        - python\n        - lxml\n        - if: linux\n          then:\n            - minizip\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n      # drop GUI-only pinnings inherited from staging\n      ignore_run_exports:\n        by_name:\n          - qt6-quick3d\n          - qt6-webengine\n          - libgl\n          - libegl\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - omc --version\n          - OMSimulator --help\n          - omc --export-fmu OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n        files:\n          source:\n            - OMCompiler/Examples/Circle.mo\n\n  # GUI clients package\n  - package:\n      name: openmodelica\n    inherit: openmodelica-build\n    build:\n      files:\n        - bin/OMEdit\n        - bin/OMNotebook\n        - bin/OMPlot\n        - bin/OMShell\n        - lib/omc/libOMPlotLib.so\n        - lib/omc/libomqwt.so*\n        - lib/omc/libomsensplugin.so\n        - share/omedit/**\n        - share/omnotebook/**\n        - share/omshell/**\n    requirements:\n      run:\n        - ${{ pin_subpackage('openmodelica-omc', exact=True) }}\n        - openjdk\n        - qt6-quick3d\n        - qt6-webengine\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - OMEdit --help\n\nabout:\n  homepage: https://openmodelica.org/\n  license: LicenseRef-OSMC-PL\n  license_family: GPL\n  license_file:\n    - OSMC-License.txt\n    - OMCompiler/3rdParty/antlr/3.2/libantlr3c-3.2/COPYING\n    - OMCompiler/3rdParty/Cdaskr/LICENSE\n    - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt\n    - OMCompiler/3rdParty/gc/README.md\n    - OMCompiler/3rdParty/fmi-library/LICENSE.md\n    - OMCompiler/3rdParty/libffi/LICENSE\n    - OMCompiler/3rdParty/libzmq/COPYING.LESSER\n    - OMCompiler/3rdParty/lis-1.4.12/COPYING\n    - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt\n    - OMCompiler/3rdParty/moo/COPYING.LESSER\n    - OMCompiler/3rdParty/open62541/open62541.txt\n    - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt\n    - OMCompiler/3rdParty/ryu/LICENSE-Apache2\n    - OMCompiler/3rdParty/SuiteSparse/LICENSE.txt\n    - OMCompiler/3rdParty/sundials/LICENSE\n    - OMCompiler/3rdParty/zlib/LICENSE\n  summary: The Open Source Modelica Suite\n\nextra:\n  recipe-maintainers:\n    - jschueller\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -1153,9 +1264,10 @@
       "c_stdlib_stub",
       "cmake",
       "cxx_compiler_stub",
+      "expat",
       "fortran_compiler_stub",
+      "hdf5",
       "libblas",
-      "libboost-devel",
       "libcurl",
       "libegl-devel",
       "libffi",
@@ -1163,15 +1275,22 @@
       "libiconv",
       "libintl-devel",
       "liblapack",
+      "lxml",
       "make",
+      "minizip",
       "ninja",
       "openjdk",
       "openmodelica-omc",
-      "openscenegraph",
-      "pkg-config",
+      "pkgconf",
+      "python",
+      "qt6-quick3d",
       "qt6-webengine",
+      "qwt",
       "readline",
-      "zip"
+      "rust",
+      "zeromq",
+      "zip",
+      "zlib"
     ]
   },
   "requirements": {
@@ -1187,7 +1306,8 @@
         "fortran_compiler_stub",
         "make",
         "ninja",
-        "pkg-config"
+        "pkgconf",
+        "rust"
       ]
     },
     "host": {
@@ -1196,9 +1316,10 @@
         "c_compiler_stub",
         "c_stdlib_stub",
         "cxx_compiler_stub",
+        "expat",
         "fortran_compiler_stub",
+        "hdf5",
         "libblas",
-        "libboost-devel",
         "libcurl",
         "libegl-devel",
         "libffi",
@@ -1206,10 +1327,14 @@
         "libiconv",
         "libintl-devel",
         "liblapack",
+        "minizip",
         "openjdk",
-        "openscenegraph",
+        "qt6-quick3d",
         "qt6-webengine",
-        "readline"
+        "qwt",
+        "readline",
+        "zeromq",
+        "zlib"
       ]
     },
     "run": {
@@ -1220,10 +1345,13 @@
         "cmake",
         "cxx_compiler_stub",
         "fortran_compiler_stub",
+        "lxml",
         "make",
+        "minizip",
         "openjdk",
         "openmodelica-omc",
-        "openscenegraph",
+        "python",
+        "qt6-quick3d",
         "qt6-webengine",
         "zip"
       ]
@@ -1247,14 +1375,16 @@
         "fortran_compiler_stub",
         "make",
         "ninja",
-        "pkg-config"
+        "pkgconf",
+        "rust"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "expat",
+        "hdf5",
         "libblas",
-        "libboost-devel",
         "libcurl",
         "libegl-devel",
         "libffi",
@@ -1262,10 +1392,14 @@
         "libiconv",
         "libintl-devel",
         "liblapack",
+        "minizip",
         "openjdk",
-        "openscenegraph",
+        "qt6-quick3d",
         "qt6-webengine",
-        "readline"
+        "qwt",
+        "readline",
+        "zeromq",
+        "zlib"
       ]
     },
     "run": {
@@ -1275,10 +1409,13 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
+        "lxml",
         "make",
+        "minizip",
         "openjdk",
         "openmodelica-omc",
-        "openscenegraph",
+        "python",
+        "qt6-quick3d",
         "qt6-webengine",
         "zip"
       ]
@@ -1288,8 +1425,8 @@
       "elements": []
     }
   },
-  "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.27.2/OpenModelica-v1.27.2-src-with-submodules.zip",
-  "version": "1.27.2",
+  "url": "https://github.com/OpenModelica/OpenModelica/releases/download/v1.28.0/OpenModelica-v1.28.0-src-with-submodules.zip",
+  "version": "1.28.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/openmodelica.json"
   }
