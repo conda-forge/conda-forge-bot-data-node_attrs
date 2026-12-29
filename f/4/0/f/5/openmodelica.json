@@ -28,8 +28,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "a80d1bda18133856aa8ff5bacadd227d1330b21c",
-  "feedstock_hash_ts": 1798478927,
+  "feedstock_hash": "2b314bf7ba82c4fb1cedc97888289da25d740275",
+  "feedstock_hash_ts": 1798553252,
   "feedstock_name": "openmodelica",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -92,7 +92,6 @@
             "zip",
             "python",
             "lxml",
-            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -209,7 +208,6 @@
         "zip",
         "python",
         "lxml",
-        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -269,7 +267,6 @@
         "cxx_compiler_stub",
         "lxml",
         "make",
-        "minizip",
         "openjdk",
         "openmodelica-omc",
         "pyside6",
@@ -345,7 +342,6 @@
             "zip",
             "python",
             "lxml",
-            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -462,7 +458,6 @@
         "zip",
         "python",
         "lxml",
-        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -522,7 +517,6 @@
         "cxx_compiler_stub",
         "lxml",
         "make",
-        "minizip",
         "openjdk",
         "openmodelica-omc",
         "pyside6",
@@ -598,7 +592,6 @@
             "zip",
             "python",
             "lxml",
-            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -713,7 +706,6 @@
             "zip",
             "python",
             "lxml",
-            "minizip",
             "c_stdlib_stub",
             "c_compiler_stub",
             "cxx_compiler_stub"
@@ -943,7 +935,6 @@
         "zip",
         "python",
         "lxml",
-        "minizip",
         "c_stdlib_stub",
         "c_compiler_stub",
         "cxx_compiler_stub"
@@ -1221,7 +1212,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/openmodelica.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"1.28.0\"\n\nrecipe:\n  name: openmodelica\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip\n  sha256: 9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647\n  patches:\n    - 0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch\n\nbuild:\n  number: 2\n  skip:\n    - win\n    - osx and x86_64\n\noutputs:\n  - staging:\n      name: openmodelica-build\n    requirements:\n      build:\n        - cmake\n        - ninja\n        - rust\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - if: unix\n          then:\n            - ${{ compiler('fortran') }}\n            - pkgconf\n      host:\n        - openjdk\n        - hdf5\n        - libblas\n        - liblapack\n        - libcurl\n        - libffi\n        - libiconv\n        - expat\n        - minizip\n        - zlib\n        - zeromq\n        - qt6-quick3d\n        - qt6-webengine\n        - qwt\n        - if: unix\n          then: readline\n        - if: linux\n          then:\n            - libgl-devel\n            - libegl-devel\n        - if: osx\n          then:\n            - libintl-devel\n    build:\n      script:\n        file: ${{ \"build.bat\" if win else \"build.sh\" }}\n\n  # Compiler-only package\n  - package:\n      name: openmodelica-omc\n    inherit: openmodelica-build\n    build:\n      files:\n        include:\n          - bin/**\n          - etc/**\n          - include/**\n          - lib/**\n          - share/**\n        exclude:\n          # GUI clients, their private libs and data\n          - bin/OMEdit\n          - bin/OMNotebook\n          - bin/OMPlot\n          - bin/OMShell\n          - bin/OMSimulatorGui\n          - lib/omc/libOMPlotLib.*\n          - lib/omc/libomqwt.*\n          - lib/omc/libomsensplugin.*\n          - lib/*/omc/libOMPlotLib.*\n          - lib/*/omc/libomqwt.*\n          - lib/*/omc/libomsensplugin.*\n          - share/omedit/**\n          - share/omnotebook/**\n          - share/omplot/**\n          - share/omshell/**\n          - share/man/man1/OMEdit.1.gz\n          - share/man/man1/OMNotebook.1.gz\n          - share/man/man1/OMPlot.1.gz\n          - share/man/man1/OMShell.1.gz\n    requirements:\n      run:\n        - cmake\n        - make\n        - zip\n        - python\n        - lxml\n        - if: linux\n          then:\n            - minizip\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n      # drop GUI-only pinnings inherited from staging\n      ignore_run_exports:\n        by_name:\n          - qt6-quick3d\n          - qt6-webengine\n          - qwt\n          - libgl\n          - libegl\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - omc --version\n          - OMSimulator --help\n          - omc --export-fmu OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n        files:\n          source:\n            - OMCompiler/Examples/Circle.mo\n\n  # GUI clients package\n  - package:\n      name: openmodelica\n    inherit: openmodelica-build\n    build:\n      files:\n        - bin/OMEdit\n        - bin/OMNotebook\n        - bin/OMPlot\n        - bin/OMShell\n        - bin/OMSimulatorGui\n        - lib/omc/libOMPlotLib.*\n        - lib/omc/libomqwt.*\n        - lib/omc/libomsensplugin.*\n        - lib/*/omc/libOMPlotLib.*\n        - lib/*/omc/libomqwt.*\n        - lib/*/omc/libomsensplugin.*\n        - share/omedit/**\n        - share/omnotebook/**\n        - share/omplot/**\n        - share/omshell/**\n        - share/man/man1/OMEdit.1.gz\n        - share/man/man1/OMNotebook.1.gz\n        - share/man/man1/OMPlot.1.gz\n        - share/man/man1/OMShell.1.gz\n    requirements:\n      run:\n        - ${{ pin_subpackage('openmodelica-omc', exact=True) }}\n        - openjdk\n        - qt6-quick3d\n        - qt6-webengine\n        - qwt\n        - python\n        - pyside6\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - OMEdit --help\n\nabout:\n  homepage: https://openmodelica.org/\n  license: LicenseRef-OSMC-PL\n  license_family: GPL\n  license_file:\n    - OSMC-License.txt\n    - OMCompiler/3rdParty/antlr/3.2/libantlr3c-3.2/COPYING\n    - OMCompiler/3rdParty/Cdaskr/LICENSE\n    - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt\n    - OMCompiler/3rdParty/gc/README.md\n    - OMCompiler/3rdParty/fmi-library/LICENSE.md\n    - OMCompiler/3rdParty/libffi/LICENSE\n    - OMCompiler/3rdParty/libzmq/COPYING.LESSER\n    - OMCompiler/3rdParty/lis-1.4.12/COPYING\n    - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt\n    - OMCompiler/3rdParty/moo/COPYING.LESSER\n    - OMCompiler/3rdParty/open62541/open62541.txt\n    - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt\n    - OMCompiler/3rdParty/ryu/LICENSE-Apache2\n    - OMCompiler/3rdParty/SuiteSparse/LICENSE.txt\n    - OMCompiler/3rdParty/sundials/LICENSE\n    - OMCompiler/3rdParty/zlib/LICENSE\n  summary: The Open Source Modelica Suite\n\nextra:\n  recipe-maintainers:\n    - jschueller\n",
+  "raw_meta_yaml": "context:\n  version: \"1.28.0\"\n\nrecipe:\n  name: openmodelica\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/OpenModelica/OpenModelica/releases/download/v${{ version }}/OpenModelica-v${{ version }}-src-with-submodules.zip\n  sha256: 9e9246f23cfd45f5085c290a71bee6974183d7b00aa5a9c2dbc0567e59d65647\n  patches:\n    - 0001-RT-Use-libc-on-macOS-for-Rust-runtime.patch\n\nbuild:\n  number: 2\n  skip:\n    - win\n    - osx and x86_64\n\noutputs:\n  - staging:\n      name: openmodelica-build\n    requirements:\n      build:\n        - cmake\n        - ninja\n        - rust\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n        - if: unix\n          then:\n            - ${{ compiler('fortran') }}\n            - pkgconf\n      host:\n        - openjdk\n        - hdf5\n        - libblas\n        - liblapack\n        - libcurl\n        - libffi\n        - libiconv\n        - expat\n        - minizip\n        - zlib\n        - zeromq\n        - qt6-quick3d\n        - qt6-webengine\n        - qwt\n        - if: unix\n          then: readline\n        - if: linux\n          then:\n            - libgl-devel\n            - libegl-devel\n        - if: osx\n          then:\n            - libintl-devel\n    build:\n      script:\n        file: ${{ \"build.bat\" if win else \"build.sh\" }}\n\n  # Compiler-only package\n  - package:\n      name: openmodelica-omc\n    inherit: openmodelica-build\n    build:\n      files:\n        include:\n          - bin/**\n          - etc/**\n          - include/**\n          - lib/**\n          - share/**\n        exclude:\n          # GUI clients, their private libs and data\n          - bin/OMEdit\n          - bin/OMNotebook\n          - bin/OMPlot\n          - bin/OMShell\n          - bin/OMSimulatorGui\n          - lib/omc/libOMPlotLib.*\n          - lib/omc/libomqwt.*\n          - lib/omc/libomsensplugin.*\n          - lib/*/omc/libOMPlotLib.*\n          - lib/*/omc/libomqwt.*\n          - lib/*/omc/libomsensplugin.*\n          - share/omedit/**\n          - share/omnotebook/**\n          - share/omplot/**\n          - share/omshell/**\n          - share/man/man1/OMEdit.1.gz\n          - share/man/man1/OMNotebook.1.gz\n          - share/man/man1/OMPlot.1.gz\n          - share/man/man1/OMShell.1.gz\n    requirements:\n      run:\n        - cmake\n        - make\n        - zip\n        - python\n        - lxml\n        - ${{ stdlib('c') }}\n        - ${{ compiler('c') }}\n        - ${{ compiler('cxx') }}\n      # drop GUI-only pinnings inherited from staging\n      ignore_run_exports:\n        by_name:\n          - qt6-quick3d\n          - qt6-webengine\n          - qwt\n          - libgl\n          - libegl\n      run_constraints:\n        - omcompiler <0\n    tests:\n      - script:\n          - omc --version\n          - OMSimulator --help\n          - omc --export-fmu OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --fmuPlatforms=dynamic OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n          - omc --export-fmu --simCodeTarget=Cpp OMCompiler/Examples/Circle.mo\n          - cmake -E md5sum Circle.fmu\n          - OMSimulator Circle.fmu\n        files:\n          source:\n            - OMCompiler/Examples/Circle.mo\n\n  # GUI clients package\n  - package:\n      name: openmodelica\n    inherit: openmodelica-build\n    build:\n      files:\n        - bin/OMEdit\n        - bin/OMNotebook\n        - bin/OMPlot\n        - bin/OMShell\n        - bin/OMSimulatorGui\n        - lib/omc/libOMPlotLib.*\n        - lib/omc/libomqwt.*\n        - lib/omc/libomsensplugin.*\n        - lib/*/omc/libOMPlotLib.*\n        - lib/*/omc/libomqwt.*\n        - lib/*/omc/libomsensplugin.*\n        - share/omedit/**\n        - share/omnotebook/**\n        - share/omplot/**\n        - share/omshell/**\n        - share/man/man1/OMEdit.1.gz\n        - share/man/man1/OMNotebook.1.gz\n        - share/man/man1/OMPlot.1.gz\n        - share/man/man1/OMShell.1.gz\n    requirements:\n      run:\n        - ${{ pin_subpackage('openmodelica-omc', exact=True) }}\n        - openjdk\n        - qt6-quick3d\n        - qt6-webengine\n        - qwt\n        - python\n        - pyside6\n    tests:\n      - script:\n          - OMEdit --help\n\nabout:\n  homepage: https://openmodelica.org/\n  license: LicenseRef-OSMC-PL\n  license_family: GPL\n  license_file:\n    - OSMC-License.txt\n    - OMCompiler/3rdParty/antlr/3.2/libantlr3c-3.2/COPYING\n    - OMCompiler/3rdParty/Cdaskr/LICENSE\n    - OMCompiler/3rdParty/CMinpack/CopyrightMINPACK.txt\n    - OMCompiler/3rdParty/gc/README.md\n    - OMCompiler/3rdParty/fmi-library/LICENSE.md\n    - OMCompiler/3rdParty/libffi/LICENSE\n    - OMCompiler/3rdParty/libzmq/COPYING.LESSER\n    - OMCompiler/3rdParty/lis-1.4.12/COPYING\n    - OMCompiler/3rdParty/metis-5.1.0/LICENSE.txt\n    - OMCompiler/3rdParty/moo/COPYING.LESSER\n    - OMCompiler/3rdParty/open62541/open62541.txt\n    - OMCompiler/3rdParty/primme-3.2.3/COPYING.txt\n    - OMCompiler/3rdParty/ryu/LICENSE-Apache2\n    - OMCompiler/3rdParty/SuiteSparse/LICENSE.txt\n    - OMCompiler/3rdParty/sundials/LICENSE\n    - OMCompiler/3rdParty/zlib/LICENSE\n  summary: The Open Source Modelica Suite\n\nextra:\n  recipe-maintainers:\n    - jschueller\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -1310,7 +1301,6 @@
         "fortran_compiler_stub",
         "lxml",
         "make",
-        "minizip",
         "openjdk",
         "openmodelica-omc",
         "pyside6",
@@ -1373,7 +1363,6 @@
         "cxx_compiler_stub",
         "lxml",
         "make",
-        "minizip",
         "openjdk",
         "openmodelica-omc",
         "pyside6",
