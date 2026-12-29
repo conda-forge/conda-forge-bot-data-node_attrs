@@ -26,8 +26,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "ad9d047f3ed70862d4d911b2215f126d70fd7cc1",
-  "feedstock_hash_ts": 1795403174,
+  "feedstock_hash": "27e4252bfe9d0cc5d2f4ecba6a0dbb3978756050",
+  "feedstock_hash_ts": 1798564734,
   "feedstock_name": "diffpy.srreal",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -46,13 +46,13 @@
       "summary": "Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction."
     },
     "build": {
-      "number": "101",
+      "number": "102",
       "script": [
         "export CMAKE_GENERATOR=Ninja",
         "export CUDAARCHS=\"${CUDAARCHS//50-real;52-real;60-real;61-real;/}\"",
         "PYTHON -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA=ON"
       ],
-      "string": "cuda134_py314h1234567_101"
+      "string": "cuda134_py314h1234567_102"
     },
     "extra": {
       "recipe-maintainers": [
@@ -191,7 +191,7 @@
       "summary": "Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction."
     },
     "build": {
-      "number": "101",
+      "number": "102",
       "script": [
         "export CMAKE_GENERATOR=Ninja",
         "export CUDAARCHS=\"${CUDAARCHS//50-real;52-real;60-real;61-real;/}\"",
@@ -201,7 +201,7 @@
         "set \"CMAKE_GENERATOR_TOOLSET=\"",
         "set \"CUDAARCHS=%CUDAARCHS:50-real;52-real;60-real;61-real;=%\""
       ],
-      "string": "cudaNone_py314h1234567_1"
+      "string": "cudaNone_py314h1234567_2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -297,11 +297,11 @@
       "summary": "Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction."
     },
     "build": {
-      "number": "101",
+      "number": "102",
       "script": [
         "PYTHON -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA=ON"
       ],
-      "string": "cudaNone_py314h1234567_1"
+      "string": "cudaNone_py314h1234567_2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -430,11 +430,11 @@
       "summary": "Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction."
     },
     "build": {
-      "number": "101",
+      "number": "102",
       "script": [
         "PYTHON -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA=ON"
       ],
-      "string": "cudaNone_py314h1234567_1"
+      "string": "cudaNone_py314h1234567_2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -563,7 +563,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/diffpy.srreal.json"
   },
-  "raw_meta_yaml": "{% set name = \"diffpy.srreal\" %}\n{% set version = \"1.5.1\" %}\n{% set build_number = 1 %}\n\n# CPU and CUDA variants.  The CUDA variant has the higher build number, so it\n# is preferred where it can be installed.\n{% set build_variant = \"cpu\" %}    # [cuda_compiler_version == \"None\"]\n{% set srreal_cuda = \"OFF\" %}      # [cuda_compiler_version == \"None\"]\n{% set build_number = build_number + 100 %}                                  # [cuda_compiler_version != \"None\"]\n{% set build_variant = \"cuda\" ~ cuda_compiler_version | replace(\".\", \"\") %}  # [cuda_compiler_version != \"None\"]\n{% set srreal_cuda = \"ON\" %}                                                 # [cuda_compiler_version != \"None\"]\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/d/diffpy_srreal/diffpy_srreal-{{ version }}.tar.gz\n  sha256: a7b3f5a0ae6d4ed88535c17e53385753ea509a233db3a3609e97564822efb55b\n  patches:\n    # conda-forge provides the CUDA runtime as a package, link it dynamically\n    - patches/0001-link-cudart-dynamically.patch\n\nbuild:\n  number: {{ build_number }}\n  string: {{ build_variant }}_py{{ CONDA_PY }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}\n  skip: true  # [py<312 or py>=315]\n  script:\n    - export CMAKE_GENERATOR=Ninja  # [linux]\n    # The Visual Studio generator cannot compile CUDA without the MSBuild\n    # integration of the CUDA toolkit.  Ninja takes no platform or toolset.\n    - set \"CMAKE_GENERATOR=Ninja\"  # [win]\n    - set \"CMAKE_GENERATOR_PLATFORM=\"  # [win]\n    - set \"CMAKE_GENERATOR_TOOLSET=\"  # [win]\n    # The CUDA kernels need compute capability 7.0 (Volta).  CUDA 12 still\n    # targets older devices by default; drop them from the default list.\n    - export CUDAARCHS=\"${CUDAARCHS//50-real;52-real;60-real;61-real;/}\"  # [linux and (cuda_compiler_version or \"\").startswith(\"12\")]\n    - set \"CUDAARCHS=%CUDAARCHS:50-real;52-real;60-real;61-real;=%\"  # [win and (cuda_compiler_version or \"\").startswith(\"12\")]\n    # Without xsimd the build silently drops the SIMD kernels, so require it\n    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA={{ srreal_cuda }}\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('cuda') }}              # [cuda_compiler_version != \"None\"]\n    - {{ stdlib('c') }}\n    - cmake\n    - ninja\n    - m2-patch                            # [win]\n    - python                              # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}  # [build_platform != target_platform]\n    - nanobind >=3.1,<4                   # [build_platform != target_platform]\n  host:\n    - python\n    - pip\n    - scikit-build-core >=0.10\n    - setuptools-scm >=8\n    - nanobind >=3.1,<4\n    - libboost-devel\n    - gsl\n    # conda-forge's libgslcblas is a symlink to the BLAS-switchable libcblas\n    - libcblas\n    - xsimd >=14\n    - cuda-version {{ cuda_compiler_version }}.*  # [cuda_compiler_version != \"None\"]\n    - cuda-cudart-dev                             # [cuda_compiler_version != \"None\"]\n  run:\n    - python\n    - numpy\n    - pyobjcryst\n    - periodictable\n    - diffpy.structure\n    # Leaves the CPU variant to machines without a CUDA driver\n    - __cuda                                      # [cuda_compiler_version != \"None\"]\n    # cuda-cudart-dev has run_exports on Linux only\n    - cuda-cudart                                 # [win and cuda_compiler_version != \"None\"]\n\ntest:\n  source_files:\n    - tests\n  files:\n    - check_kernels.py\n  imports:\n    - diffpy.srreal\n    - diffpy.srreal.srreal_ext\n  requires:\n    - pip\n    - pytest\n  commands:\n    - pip check\n    - test -f $SP_DIR/diffpy/srreal/data/bvparm2011sel.cif  # [unix]\n    - if not exist %SP_DIR%\\diffpy\\srreal\\data\\bvparm2011sel.cif exit 1  # [win]\n    - python check_kernels.py         # [cuda_compiler_version == \"None\"]\n    - python check_kernels.py --cuda  # [cuda_compiler_version != \"None\"]\n    - pytest\n\nabout:\n  home: https://github.com/diffpy/diffpy.srreal/\n  summary: Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction.\n  description: |\n    The diffpy.srreal package provides calculators for atomic pair distribution\n    function (PDF), bond valence sums (BVS), atom overlaps for a hard-sphere\n    model, bond distances and directions up to specified maximum distance.   The\n    atomic structure models are represented with internal classes as non-periodic,\n    periodic or structures with space group symmetries.  The package provides\n    implicit adapters from diffpy.structure classes or from Crystal or Molecule\n    objects from pyobjcryst.  Adapters can be easily defined for any other\n    structure representations in Python allowing their direct use with the\n    calculators.  Calculators support two evaluation models - BASIC, which\n    performs a full pair-summation every time, and OPTIMIZED, which updates only\n    pair contributions that have changed since the last evaluation.  Calculations\n    can be split among parallel jobs using Python multiprocessing package or any\n    other library that provides parallel map function.  PDF calculations can\n    be done in two modes - either as a real-space summation of peak profiles\n    (PDFCalculator) or as a reciprocal-space Debye summation and Fourier\n    transform of the total scattering structure function (DebyePDFCalculator).\n  license: LicenseRef-diffpy\n  license_file:\n    - LICENSE.rst\n    - LICENSE_DANSE.rst\n    - extern/libdiffpy/LICENSE.rst\n    - extern/libdiffpy/LICENSE_DANSE.rst\n  doc_url: http://www.diffpy.org/diffpy.srreal/\n  dev_url: https://github.com/diffpy/diffpy.srreal\n\nextra:\n  recipe-maintainers:\n    - sbillinge\n    - Tieqiong\n",
+  "raw_meta_yaml": "{% set name = \"diffpy.srreal\" %}\n{% set version = \"1.5.1\" %}\n{% set build_number = 2 %}\n\n# CPU and CUDA variants.  The CUDA variant has the higher build number, so it\n# is preferred where it can be installed.\n{% set build_variant = \"cpu\" %}    # [cuda_compiler_version == \"None\"]\n{% set srreal_cuda = \"OFF\" %}      # [cuda_compiler_version == \"None\"]\n{% set build_number = build_number + 100 %}                                  # [cuda_compiler_version != \"None\"]\n{% set build_variant = \"cuda\" ~ cuda_compiler_version | replace(\".\", \"\") %}  # [cuda_compiler_version != \"None\"]\n{% set srreal_cuda = \"ON\" %}                                                 # [cuda_compiler_version != \"None\"]\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://files.pythonhosted.org/packages/source/d/diffpy_srreal/diffpy_srreal-{{ version }}.tar.gz\n  sha256: a7b3f5a0ae6d4ed88535c17e53385753ea509a233db3a3609e97564822efb55b\n  patches:\n    # conda-forge provides the CUDA runtime as a package, link it dynamically\n    - patches/0001-link-cudart-dynamically.patch\n\nbuild:\n  number: {{ build_number }}\n  string: {{ build_variant }}_py{{ CONDA_PY }}h{{ PKG_HASH }}_{{ PKG_BUILDNUM }}\n  skip: true  # [py<312 or py>=315]\n  script:\n    - export CMAKE_GENERATOR=Ninja  # [linux]\n    # The Visual Studio generator cannot compile CUDA without the MSBuild\n    # integration of the CUDA toolkit.  Ninja takes no platform or toolset.\n    - set \"CMAKE_GENERATOR=Ninja\"  # [win]\n    - set \"CMAKE_GENERATOR_PLATFORM=\"  # [win]\n    - set \"CMAKE_GENERATOR_TOOLSET=\"  # [win]\n    # The CUDA kernels need compute capability 7.0 (Volta).  CUDA 12 still\n    # targets older devices by default; drop them from the default list.\n    - export CUDAARCHS=\"${CUDAARCHS//50-real;52-real;60-real;61-real;/}\"  # [linux and (cuda_compiler_version or \"\").startswith(\"12\")]\n    - set \"CUDAARCHS=%CUDAARCHS:50-real;52-real;60-real;61-real;=%\"  # [win and (cuda_compiler_version or \"\").startswith(\"12\")]\n    # Without xsimd the build silently drops the SIMD kernels, so require it\n    - {{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA={{ srreal_cuda }}\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ compiler('cuda') }}              # [cuda_compiler_version != \"None\"]\n    - {{ stdlib('c') }}\n    - cmake\n    - ninja\n    - m2-patch                            # [win]\n    - python                              # [build_platform != target_platform]\n    - cross-python_{{ target_platform }}  # [build_platform != target_platform]\n    - nanobind >=3.1,<4                   # [build_platform != target_platform]\n  host:\n    - python\n    - pip\n    - scikit-build-core >=0.10\n    - setuptools-scm >=8\n    - nanobind >=3.1,<4\n    - libboost-devel\n    - gsl\n    # conda-forge's libgslcblas is a symlink to the BLAS-switchable libcblas\n    - libcblas\n    - xsimd >=14\n    - cuda-version {{ cuda_compiler_version }}.*  # [cuda_compiler_version != \"None\"]\n    - cuda-cudart-dev                             # [cuda_compiler_version != \"None\"]\n  run:\n    - python\n    - numpy\n    - pyobjcryst\n    - periodictable\n    - diffpy.structure\n    # Leaves the CPU variant to machines without a CUDA driver\n    - __cuda                                      # [cuda_compiler_version != \"None\"]\n    # cuda-cudart-dev has run_exports on Linux only\n    - cuda-cudart                                 # [win and cuda_compiler_version != \"None\"]\n\ntest:\n  source_files:\n    - tests\n  files:\n    - check_kernels.py\n  imports:\n    - diffpy.srreal\n    - diffpy.srreal.srreal_ext\n  requires:\n    - pip\n    - pytest\n  commands:\n    - pip check\n    - test -f $SP_DIR/diffpy/srreal/data/bvparm2011sel.cif  # [unix]\n    - if not exist %SP_DIR%\\diffpy\\srreal\\data\\bvparm2011sel.cif exit 1  # [win]\n    - python check_kernels.py         # [cuda_compiler_version == \"None\"]\n    - python check_kernels.py --cuda  # [cuda_compiler_version != \"None\"]\n    - pytest\n\nabout:\n  home: https://github.com/diffpy/diffpy.srreal/\n  summary: Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction.\n  description: |\n    The diffpy.srreal package provides calculators for atomic pair distribution\n    function (PDF), bond valence sums (BVS), atom overlaps for a hard-sphere\n    model, bond distances and directions up to specified maximum distance.   The\n    atomic structure models are represented with internal classes as non-periodic,\n    periodic or structures with space group symmetries.  The package provides\n    implicit adapters from diffpy.structure classes or from Crystal or Molecule\n    objects from pyobjcryst.  Adapters can be easily defined for any other\n    structure representations in Python allowing their direct use with the\n    calculators.  Calculators support two evaluation models - BASIC, which\n    performs a full pair-summation every time, and OPTIMIZED, which updates only\n    pair contributions that have changed since the last evaluation.  Calculations\n    can be split among parallel jobs using Python multiprocessing package or any\n    other library that provides parallel map function.  PDF calculations can\n    be done in two modes - either as a real-space summation of peak profiles\n    (PDFCalculator) or as a reciprocal-space Debye summation and Fourier\n    transform of the total scattering structure function (DebyePDFCalculator).\n  license: LicenseRef-diffpy\n  license_file:\n    - LICENSE.rst\n    - LICENSE_DANSE.rst\n    - extern/libdiffpy/LICENSE.rst\n    - extern/libdiffpy/LICENSE_DANSE.rst\n  doc_url: http://www.diffpy.org/diffpy.srreal/\n  dev_url: https://github.com/diffpy/diffpy.srreal\n\nextra:\n  recipe-maintainers:\n    - sbillinge\n    - Tieqiong\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -722,7 +722,7 @@
       "summary": "Calculators for PDF, bond valence sum, and other quantities based on atom pair interaction."
     },
     "build": {
-      "number": "101",
+      "number": "102",
       "script": [
         "set \"CMAKE_GENERATOR=Ninja\"",
         "set \"CMAKE_GENERATOR_PLATFORM=\"",
@@ -730,7 +730,7 @@
         "set \"CUDAARCHS=%CUDAARCHS:50-real;52-real;60-real;61-real;=%\"",
         "PYTHON -m pip install . -vv --no-deps --no-build-isolation -Ccmake.define.CMAKE_REQUIRE_FIND_PACKAGE_xsimd=ON -Ccmake.define.SRREAL_CUDA=ON"
       ],
-      "string": "cudaNone_py314h1234567_1"
+      "string": "cudaNone_py314h1234567_2"
     },
     "extra": {
       "recipe-maintainers": [
