@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npython_min:\n- '3.11'\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "conda_build": {
@@ -13,26 +13,35 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
+    },
+    "provider": {
+      "linux_aarch64": "default",
+      "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "b0c4dd7722d59f8b9cbcb935b5d9f7a131a8487c",
-  "feedstock_hash_ts": 1793276132,
+  "feedstock_hash": "4a4ef9a4aea46fe324f14d23e96372c3387286dc",
+  "feedstock_hash_ts": 1798762213,
   "feedstock_name": "sceua",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "dev_url": "https://github.com/cheginit/sceua/",
-      "doc_url": "https://sceua.readthedocs.io/en/latest/",
-      "home": "https://sceua.readthedocs.io/en/latest/",
+      "dev_url": "https://github.com/cheginit/sceua",
+      "doc_url": "https://cheginit.github.io/sceua/",
+      "home": "https://github.com/cheginit/sceua",
       "license": "MIT",
       "license_family": "MIT",
       "license_file": "LICENSE",
-      "summary": "Parameter calibration using Shuffle Complex Evolution algorithm."
+      "summary": "Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration."
     },
     "build": {
-      "noarch": "python",
       "number": "0",
-      "script": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -42,105 +51,141 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python"
+          "python": {
+            "version_independent": true
+          }
         },
         "name": "sceua",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.13.*",
-            "hatch-vcs",
-            "hatchling",
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
             "pip"
           ],
           "run": [
-            "python >=3.13",
-            "numpy >=2",
-            "scipy >=1.15"
+            "python >=3.12",
+            "numpy >=2"
           ]
         },
         "tests": [
           {
             "python": {
               "imports": [
-                "sceua"
+                "sceua",
+                "sceua._core"
               ],
               "python_version": [
-                "3.13.*",
+                "3.12.*",
                 "*"
               ]
             }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.2.0"
+        "version": "0.3.1"
       }
     ],
     "package": {
       "name": "sceua",
-      "version": "0.2.0"
+      "version": "0.3.1"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
       "host": [
-        "python 3.13.*",
-        "hatch-vcs",
-        "hatchling",
+        "python 3.12.*",
+        "python-abi3",
+        "maturin >=1.4,<2",
         "pip"
       ],
       "run": [
-        "python >=3.13",
-        "numpy >=2",
-        "scipy >=1.15"
+        "python >=3.12",
+        "numpy >=2"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "d2cda78b6dfd2c0722dfdb0da42831184d37ef79a5087a0e05bdd97253350a4b",
-      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.2.0.tar.gz"
+      "sha256": "46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4",
+      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz"
     }
   },
   "linux_64_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-vcs",
-        "hatchling",
+        "maturin",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "numpy",
-        "python",
-        "scipy"
+        "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
         "pip"
       ]
     }
   },
-  "meta_yaml": {
+  "linux_aarch64_meta_yaml": {
     "about": {
-      "dev_url": "https://github.com/cheginit/sceua/",
-      "doc_url": "https://sceua.readthedocs.io/en/latest/",
-      "home": "https://sceua.readthedocs.io/en/latest/",
+      "dev_url": "https://github.com/cheginit/sceua",
+      "doc_url": "https://cheginit.github.io/sceua/",
+      "home": "https://github.com/cheginit/sceua",
       "license": "MIT",
       "license_family": "MIT",
       "license_file": "LICENSE",
-      "summary": "Parameter calibration using Shuffle Complex Evolution algorithm."
+      "summary": "Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration."
     },
     "build": {
-      "noarch": "python",
       "number": "0",
-      "script": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -150,63 +195,542 @@
     "outputs": [
       {
         "build": {
-          "noarch": "python"
+          "python": {
+            "version_independent": true
+          }
         },
         "name": "sceua",
         "requirements": {
-          "build": [],
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
           "host": [
-            "python 3.13.*",
-            "hatch-vcs",
-            "hatchling",
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
             "pip"
           ],
           "run": [
-            "python >=3.13",
-            "numpy >=2",
-            "scipy >=1.15"
+            "python >=3.12",
+            "numpy >=2"
           ]
         },
         "tests": [
           {
             "python": {
               "imports": [
-                "sceua"
+                "sceua",
+                "sceua._core"
               ],
               "python_version": [
-                "3.13.*",
+                "3.12.*",
                 "*"
               ]
             }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.2.0"
+        "version": "0.3.1"
       }
     ],
     "package": {
       "name": "sceua",
-      "version": "0.2.0"
+      "version": "0.3.1"
     },
     "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
       "host": [
-        "python 3.13.*",
-        "hatch-vcs",
-        "hatchling",
+        "python 3.12.*",
+        "python-abi3",
+        "maturin >=1.4,<2",
         "pip"
       ],
       "run": [
-        "python >=3.13",
-        "numpy >=2",
-        "scipy >=1.15"
+        "python >=3.12",
+        "numpy >=2"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "d2cda78b6dfd2c0722dfdb0da42831184d37ef79a5087a0e05bdd97253350a4b",
-      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.2.0.tar.gz"
+      "sha256": "46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4",
+      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz"
+    }
+  },
+  "linux_aarch64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/cheginit/sceua",
+      "doc_url": "https://cheginit.github.io/sceua/",
+      "home": "https://github.com/cheginit/sceua",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "cheginit"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      },
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%\\sceua\\_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      }
+    ],
+    "package": {
+      "name": "sceua",
+      "version": "0.3.1"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python 3.12.*",
+        "python-abi3",
+        "maturin >=1.4,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.12",
+        "numpy >=2"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4",
+      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz"
     }
   },
   "name": "sceua",
+  "osx_arm64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/cheginit/sceua",
+      "doc_url": "https://cheginit.github.io/sceua/",
+      "home": "https://github.com/cheginit/sceua",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "cheginit"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      }
+    ],
+    "package": {
+      "name": "sceua",
+      "version": "0.3.1"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python 3.12.*",
+        "python-abi3",
+        "maturin >=1.4,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.12",
+        "numpy >=2"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4",
+      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz"
+    }
+  },
+  "osx_arm64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
+  },
   "outputs_names": {
     "__set__": true,
     "elements": [
@@ -215,48 +739,63 @@
   },
   "parsing_error": false,
   "platforms": [
-    "linux_64"
+    "linux_64",
+    "linux_aarch64",
+    "osx_arm64",
+    "win_64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/sceua.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: sceua\n  version: \"0.2.0\"\n  python_min: \"3.13\"\n\npackage:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/sceua-${{ version }}.tar.gz\n  sha256: d2cda78b6dfd2c0722dfdb0da42831184d37ef79a5087a0e05bdd97253350a4b\n\nbuild:\n  noarch: python\n  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n  number: 0\n\nrequirements:\n  host:\n    - python ${{ python_min }}.*\n    - hatch-vcs\n    - hatchling\n    - pip\n  run:\n    - python >=${{ python_min }}\n    - numpy >=2\n    - scipy >=1.15\n\ntests:\n  - python:\n      imports:\n        - sceua\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - \"*\"\n\nabout:\n  summary: Parameter calibration using Shuffle Complex Evolution algorithm.\n  license: MIT\n  license_file: LICENSE\n  homepage: https://sceua.readthedocs.io/en/latest/\n  repository: https://github.com/cheginit/sceua/\n  documentation: https://sceua.readthedocs.io/en/latest/\n\nextra:\n  recipe-maintainers:\n    - cheginit\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: sceua\n  version: \"0.3.1\"\n  python_min: \"3.12\"\n\npackage:\n  name: ${{ name|lower }}\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/sceua-${{ version }}.tar.gz\n  sha256: 46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4\n\nbuild:\n  number: 0\n  # No Intel Mac builds, matching the wheels on PyPI.\n  skip: osx and x86_64\n  # One abi3 build serves every Python from python_min on.\n  python:\n    version_independent: true\n  script:\n    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml\n    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n  host:\n    - python ${{ python_min }}.*\n    - python-abi3\n    - maturin >=1.4,<2\n    - pip\n  run:\n    - python >=${{ python_min }}\n    - numpy >=2\n\ntests:\n  - python:\n      imports:\n        - sceua\n        - sceua._core\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - \"*\"\n  - script:\n      interpreter: python\n      content: |\n        import sceua\n\n        assert sceua.__version__ == \"${{ version }}\"\n        result = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\n        assert result.success and result.fun < 1e-8\n  - requirements:\n      run:\n        - abi3audit\n    script:\n      - if: unix\n        then: abi3audit $SP_DIR/sceua/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n        else: abi3audit %SP_DIR%\\sceua\\_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n\nabout:\n  summary: Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration.\n  license: MIT\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n  homepage: https://github.com/cheginit/sceua\n  repository: https://github.com/cheginit/sceua\n  documentation: https://cheginit.github.io/sceua/\n\nextra:\n  recipe-maintainers:\n    - cheginit\n",
   "req": {
     "__set__": true,
     "elements": [
-      "hatch-vcs",
-      "hatchling",
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cargo-bundle-licenses",
+      "maturin",
       "numpy",
       "pip",
       "python",
-      "scipy"
+      "python-abi3",
+      "rust_compiler_stub"
     ]
   },
   "requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-vcs",
-        "hatchling",
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "maturin",
         "pip",
-        "python"
+        "python",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
         "numpy",
-        "python",
-        "scipy"
+        "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
         "pip"
       ]
     }
@@ -265,35 +804,184 @@
   "total_requirements": {
     "build": {
       "__set__": true,
-      "elements": []
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
     },
     "host": {
       "__set__": true,
       "elements": [
-        "hatch-vcs",
-        "hatchling",
+        "maturin >=1.4,<2",
         "pip",
-        "python 3.13.*"
+        "python 3.12.*",
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
         "numpy >=2",
-        "python >=3.13",
-        "scipy >=1.15"
+        "python >=3.12"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
         "pip"
       ]
     }
   },
-  "url": "https://pypi.org/packages/source/s/sceua/sceua-0.2.0.tar.gz",
-  "version": "0.2.0",
+  "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz",
+  "version": "0.3.1",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/sceua.json"
+  },
+  "win_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/cheginit/sceua",
+      "doc_url": "https://cheginit.github.io/sceua/",
+      "home": "https://github.com/cheginit/sceua",
+      "license": "MIT",
+      "license_family": "MIT",
+      "license_file": "LICENSE",
+      "summary": "Shuffled Complex Evolution (SCE-UA) optimizer in Rust with a Python API, for model calibration."
+    },
+    "build": {
+      "number": "0",
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation"
+      ]
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "cheginit"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
+        "name": "sceua",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "c_stdlib_stub",
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "python 3.12.*",
+            "python-abi3",
+            "maturin >=1.4,<2",
+            "pip"
+          ],
+          "run": [
+            "python >=3.12",
+            "numpy >=2"
+          ]
+        },
+        "tests": [
+          {
+            "python": {
+              "imports": [
+                "sceua",
+                "sceua._core"
+              ],
+              "python_version": [
+                "3.12.*",
+                "*"
+              ]
+            }
+          },
+          {
+            "script": {
+              "content": "import sceua\n\nassert sceua.__version__ == \"${{ version }}\"\nresult = sceua.minimize(lambda x: float((x[0] - 0.3) ** 2), [(-2, 2)], seed=0, max_workers=2)\nassert result.success and result.fun < 1e-8\n",
+              "interpreter": "python"
+            }
+          },
+          {
+            "requirements": {
+              "run": [
+                "abi3audit"
+              ]
+            },
+            "script": "abi3audit %SP_DIR%\\sceua\\_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
+          }
+        ],
+        "version": "0.3.1"
+      }
+    ],
+    "package": {
+      "name": "sceua",
+      "version": "0.3.1"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "python 3.12.*",
+        "python-abi3",
+        "maturin >=1.4,<2",
+        "pip"
+      ],
+      "run": [
+        "python >=3.12",
+        "numpy >=2"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "46e3a81e234a4f1fcb471600c28fd01bedda9afc6b16d11786ef051703b871d4",
+      "url": "https://pypi.org/packages/source/s/sceua/sceua-0.3.1.tar.gz"
+    }
+  },
+  "win_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "maturin",
+        "pip",
+        "python",
+        "python-abi3"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "numpy",
+        "python"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "abi3audit",
+        "pip"
+      ]
+    }
   }
 }
