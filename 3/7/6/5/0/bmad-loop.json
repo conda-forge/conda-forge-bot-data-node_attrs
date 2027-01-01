@@ -7,8 +7,7 @@
     "bot": {
       "automerge": true,
       "check_solvable": true,
-      "inspection": "update",
-      "run_deps_from_wheel": true
+      "inspection": "hint"
     },
     "build_platform": {
       "linux_ppc64le": "linux_64"
@@ -26,29 +25,43 @@
     },
     "noarch_platforms": [
       "linux_64",
+      "linux_aarch64",
+      "linux_ppc64le",
       "osx_64",
       "osx_arm64",
-      "linux_ppc64le",
-      "linux_aarch64",
       "win_64"
     ],
     "provider": {
       "linux_aarch64": "default",
-      "linux_ppc64le": "default",
       "osx_arm64": "default"
     },
     "shellcheck": {
       "enabled": true
     },
-    "test": "native_and_emulated"
+    "test": "native_and_emulated",
+    "workflow_settings": {
+      "store_build_artifacts": [
+        {
+          "platform": [
+            "linux_64",
+            "linux_aarch64",
+            "linux_ppc64le",
+            "osx_64",
+            "osx_arm64",
+            "win_64"
+          ],
+          "value": true
+        }
+      ]
+    }
   },
-  "feedstock_hash": "69a1f1653ea6fac2d2c1b680632d76637144e542",
-  "feedstock_hash_ts": 1798182696,
+  "feedstock_hash": "396ed9d56d6505a804a31098810a1730896f00a0",
+  "feedstock_hash_ts": 1798834311,
   "feedstock_name": "bmad-loop",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -59,13 +72,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -78,7 +95,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -93,6 +111,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -110,6 +130,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -119,9 +140,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -141,6 +169,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -175,6 +205,7 @@
       "__set__": true,
       "elements": [
         "__unix",
+        "git",
         "httpx",
         "psutil",
         "pyte",
@@ -184,7 +215,8 @@
         "rich",
         "textual",
         "tmux",
-        "tomlkit"
+        "tomlkit",
+        "uv"
       ]
     },
     "test": {
@@ -196,7 +228,7 @@
   },
   "linux_aarch64_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -207,13 +239,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -226,7 +262,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -241,6 +278,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -258,6 +297,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -267,9 +307,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -289,6 +336,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -323,6 +372,7 @@
       "__set__": true,
       "elements": [
         "__unix",
+        "git",
         "httpx",
         "psutil",
         "pyte",
@@ -332,7 +382,8 @@
         "rich",
         "textual",
         "tmux",
-        "tomlkit"
+        "tomlkit",
+        "uv"
       ]
     },
     "test": {
@@ -344,7 +395,7 @@
   },
   "linux_ppc64le_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -355,13 +406,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -374,7 +429,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -389,6 +445,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -406,6 +464,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -415,9 +474,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -437,6 +503,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -471,6 +539,7 @@
       "__set__": true,
       "elements": [
         "__unix",
+        "git",
         "httpx",
         "psutil",
         "pyte",
@@ -480,7 +549,8 @@
         "rich",
         "textual",
         "tmux",
-        "tomlkit"
+        "tomlkit",
+        "uv"
       ]
     },
     "test": {
@@ -492,7 +562,7 @@
   },
   "meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -503,13 +573,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -522,7 +596,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -537,6 +612,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -554,6 +631,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -563,9 +641,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -576,7 +661,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -591,6 +677,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -608,6 +696,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -617,9 +706,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -630,7 +726,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -645,6 +742,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -662,6 +761,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -671,9 +771,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -684,7 +791,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -699,6 +807,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -716,6 +826,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -725,9 +836,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -738,7 +856,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -753,6 +872,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -770,6 +891,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -779,9 +901,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -792,7 +921,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -806,7 +936,9 @@
           ],
           "run": [
             "__win",
-            "uv",
+            "python-tzdata >=2026.5",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -824,6 +956,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -833,9 +966,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -855,6 +995,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -865,7 +1007,7 @@
         "rich >=14.2",
         "httpx >=0.28",
         "__win",
-        "uv"
+        "python-tzdata >=2026.5"
       ]
     },
     "schema_version": 1,
@@ -877,7 +1019,7 @@
   "name": "bmad-loop",
   "osx_64_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -888,13 +1030,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -907,7 +1053,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -922,6 +1069,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -939,6 +1088,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -948,9 +1098,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -970,6 +1127,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -1004,6 +1163,7 @@
       "__set__": true,
       "elements": [
         "__unix",
+        "git",
         "httpx",
         "psutil",
         "pyte",
@@ -1013,7 +1173,8 @@
         "rich",
         "textual",
         "tmux",
-        "tomlkit"
+        "tomlkit",
+        "uv"
       ]
     },
     "test": {
@@ -1025,7 +1186,7 @@
   },
   "osx_arm64_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -1036,13 +1197,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -1055,7 +1220,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -1070,6 +1236,8 @@
           "run": [
             "__unix",
             "tmux >=3.2",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -1087,6 +1255,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -1096,9 +1265,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -1118,6 +1294,8 @@
       "run": [
         "__unix",
         "tmux >=3.2",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -1152,6 +1330,7 @@
       "__set__": true,
       "elements": [
         "__unix",
+        "git",
         "httpx",
         "psutil",
         "pyte",
@@ -1161,7 +1340,8 @@
         "rich",
         "textual",
         "tmux",
-        "tomlkit"
+        "tomlkit",
+        "uv"
       ]
     },
     "test": {
@@ -1189,18 +1369,20 @@
   "pr_info": {
     "__lazy_json__": "pr_info/bmad-loop.json"
   },
-  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\nschema_version: 1\n\ncontext:\n  version: 0.13.2\n\npackage:\n  name: bmad-loop\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/bmad-code-org/bmad-loop/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: c6251744314d898be1bf5e94043d14dfbe19fcc4c6995bcab99f252648464ee4\n\nbuild:\n  noarch: python\n  number: 1\n  script: python -m pip install . -vv --no-deps --no-build-isolation\n  python:\n    entry_points:\n      - bmad-loop = bmad_loop.cli:main\n\nrequirements:\n  host:\n    - python ${{ python_min }}.*\n    - pip\n    - hatchling >=1.30\n  run:\n    - if: unix\n      then:\n        - __unix\n        - tmux >=3.2  # or herdr or psmux\n      else:\n        - __win\n        - uv\n    - python >=${{ python_min }}\n    - pyyaml >=6.0\n    - regex >=2024.11.6\n    - psutil >=7.2.2\n    - textual >=8.0,<9  # tui\n    - tomlkit >=0.13  # tui\n    - pyte >=0.8.2  # tui\n    - rich >=14.2  # tui\n    - httpx >=0.28  # opencode\n  run_constraints:\n    - herdr\n\ntests:\n  - python:\n      imports:\n        - bmad_loop\n        - bmad_loop.tui.app\n        - httpx\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - '*'\n  - script:\n      - bmad-loop --version\n      - bmad-loop --help\n\nabout:\n  summary: Deterministic ralph-loop orchestrator for the BMAD implementation phase\n  description: |\n    bmad-loop drives the BMAD Method implementation phase as a\n    deterministic outer loop: for each story in the sprint plan it\n    dispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\n    fresh agent sessions (tmux-multiplexed), gating progression on\n    configurable policy (.bmad-loop/policy.toml). Includes a Textual\n    TUI dashboard (`bmad-loop tui`) for live run monitoring.\n  homepage: https://github.com/bmad-code-org/bmad-loop\n  repository: https://github.com/bmad-code-org/bmad-loop\n  documentation: https://github.com/bmad-code-org/bmad-loop#readme\n  license: MIT\n  license_file: LICENSE\n\nextra:\n  recipe-maintainers:\n    - rxm7706\n",
+  "raw_meta_yaml": "# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json\nschema_version: 1\n\ncontext:\n  version: 0.13.2\n\npackage:\n  name: bmad-loop\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/bmad-code-org/bmad-loop/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: c6251744314d898be1bf5e94043d14dfbe19fcc4c6995bcab99f252648464ee4\n\nbuild:\n  noarch: python\n  number: 2\n  script:\n    - python -m pip install . -vv --no-deps --no-build-isolation\n    - python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\"\n  python:\n    entry_points:\n      - bmad-loop = bmad_loop_conda:main\n      - bmad-loop-install = bmad_loop_conda:install\n\nrequirements:\n  host:\n    - python ${{ python_min }}.*\n    - pip\n    - hatchling >=1.30\n  run:\n    - if: unix\n      then:\n        - __unix\n        - tmux >=3.2  # or herdr or psmux\n      else:\n        - __win\n        # Required on Windows by the default branch.\n        - python-tzdata >=2026.5\n    # `bmad-loop-install` fetches the default branch with these two.\n    - uv >=0.13.4\n    - git\n    - python >=${{ python_min }}\n    - pyyaml >=6.0\n    - regex >=2024.11.6\n    - psutil >=7.2.2\n    - textual >=8.0,<9  # tui\n    - tomlkit >=0.13  # tui\n    - pyte >=0.8.2  # tui\n    - rich >=14.2  # tui\n    - httpx >=0.28  # opencode\n  run_constraints:\n    - herdr\n\ntests:\n  - python:\n      imports:\n        - bmad_loop\n        - bmad_loop.tui.app\n        - bmad_loop_conda\n        - httpx\n      pip_check: true\n      python_version:\n        - ${{ python_min }}.*\n        - '*'\n  - script:\n      - bmad-loop --version\n      - bmad-loop --help\n      - bmad-loop-install --help\n      - python test_bmad_loop_conda.py\n    files:\n      recipe:\n        - test_bmad_loop_conda.py\n\nabout:\n  summary: Deterministic ralph-loop orchestrator for the BMAD implementation phase\n  description: |\n    bmad-loop drives the BMAD Method implementation phase as a\n    deterministic outer loop: for each story in the sprint plan it\n    dispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\n    fresh agent sessions (tmux-multiplexed), gating progression on\n    configurable policy (.bmad-loop/policy.toml). Includes a Textual\n    TUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n    `bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\n    the newest code of the default branch into this environment, and `bmad-loop`\n    then runs that. `bmad-loop-install --pinned` goes back to the release, and\n    `--status` says which one runs. A BMad v7 project needs the default branch:\n    release ${{ version }} runs the plans of BMad v6 and not the ticket tree of BMad v7.\n    `bmad-install-all`, in the `bmad-method` package, does this step for you.\n  homepage: https://github.com/bmad-code-org/bmad-loop\n  repository: https://github.com/bmad-code-org/bmad-loop\n  documentation: https://github.com/bmad-code-org/bmad-loop#readme\n  license: MIT\n  license_file: LICENSE\n\nextra:\n  recipe-maintainers:\n    - rxm7706\n",
   "req": {
     "__set__": true,
     "elements": [
       "__unix",
       "__win",
+      "git",
       "hatchling",
       "httpx",
       "pip",
       "psutil",
       "pyte",
       "python",
+      "python-tzdata",
       "pyyaml",
       "regex",
       "rich",
@@ -1228,10 +1410,12 @@
       "elements": [
         "__unix",
         "__win",
+        "git",
         "httpx",
         "psutil",
         "pyte",
         "python",
+        "python-tzdata",
         "pyyaml",
         "regex",
         "rich",
@@ -1267,17 +1451,19 @@
       "elements": [
         "__unix",
         "__win",
+        "git",
         "httpx >=0.28",
         "psutil >=7.2.2",
         "pyte >=0.8.2",
         "python >=3.11",
+        "python-tzdata >=2026.5",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
         "rich >=14.2",
         "textual >=8.0,<9",
         "tmux >=3.2",
         "tomlkit >=0.13",
-        "uv"
+        "uv >=0.13.4"
       ]
     },
     "test": {
@@ -1294,7 +1480,7 @@
   },
   "win_64_meta_yaml": {
     "about": {
-      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.",
+      "description": "bmad-loop drives the BMAD Method implementation phase as a\ndeterministic outer loop: for each story in the sprint plan it\ndispatches DEV -> VERIFY -> REVIEW -> VERIFY -> COMMIT stages in\nfresh agent sessions (tmux-multiplexed), gating progression on\nconfigurable policy (.bmad-loop/policy.toml). Includes a Textual\nTUI dashboard (`bmad-loop tui`) for live run monitoring.\n\n`bmad-loop` runs the release this package holds. `bmad-loop-install` fetches\nthe newest code of the default branch into this environment, and `bmad-loop`\nthen runs that. `bmad-loop-install --pinned` goes back to the release, and\n`--status` says which one runs. A BMad v7 project needs the default branch:\nrelease 0.13.2 runs the plans of BMad v6 and not the ticket tree of BMad v7.\n`bmad-install-all`, in the `bmad-method` package, does this step for you.",
       "dev_url": "https://github.com/bmad-code-org/bmad-loop",
       "doc_url": "https://github.com/bmad-code-org/bmad-loop#readme",
       "home": "https://github.com/bmad-code-org/bmad-loop",
@@ -1305,13 +1491,17 @@
     },
     "build": {
       "noarch": "python",
-      "number": "1",
+      "number": "2",
       "python": {
         "entry_points": [
-          "bmad-loop = bmad_loop.cli:main"
+          "bmad-loop = bmad_loop_conda:main",
+          "bmad-loop-install = bmad_loop_conda:install"
         ]
       },
-      "script": "python -m pip install . -vv --no-deps --no-build-isolation"
+      "script": [
+        "python -m pip install . -vv --no-deps --no-build-isolation",
+        "python -c \"import os, shutil, sysconfig; shutil.copy(os.path.join(os.environ['RECIPE_DIR'], 'bmad_loop_conda.py'), sysconfig.get_path('purelib'))\""
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -1324,7 +1514,8 @@
           "noarch": "python",
           "python": {
             "entry_points": [
-              "bmad-loop = bmad_loop.cli:main"
+              "bmad-loop = bmad_loop_conda:main",
+              "bmad-loop-install = bmad_loop_conda:install"
             ]
           }
         },
@@ -1338,7 +1529,9 @@
           ],
           "run": [
             "__win",
-            "uv",
+            "python-tzdata >=2026.5",
+            "uv >=0.13.4",
+            "git",
             "python >=3.11",
             "pyyaml >=6.0",
             "regex >=2024.11.6",
@@ -1356,6 +1549,7 @@
               "imports": [
                 "bmad_loop",
                 "bmad_loop.tui.app",
+                "bmad_loop_conda",
                 "httpx"
               ],
               "python_version": [
@@ -1365,9 +1559,16 @@
             }
           },
           {
+            "files": {
+              "recipe": [
+                "test_bmad_loop_conda.py"
+              ]
+            },
             "script": [
               "bmad-loop --version",
-              "bmad-loop --help"
+              "bmad-loop --help",
+              "bmad-loop-install --help",
+              "python test_bmad_loop_conda.py"
             ]
           }
         ],
@@ -1386,7 +1587,9 @@
       ],
       "run": [
         "__win",
-        "uv",
+        "python-tzdata >=2026.5",
+        "uv >=0.13.4",
+        "git",
         "python >=3.11",
         "pyyaml >=6.0",
         "regex >=2024.11.6",
@@ -1421,10 +1624,12 @@
       "__set__": true,
       "elements": [
         "__win",
+        "git",
         "httpx",
         "psutil",
         "pyte",
         "python",
+        "python-tzdata",
         "pyyaml",
         "regex",
         "rich",
