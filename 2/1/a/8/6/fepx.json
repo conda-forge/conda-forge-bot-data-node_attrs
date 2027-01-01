@@ -1,8 +1,13 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_mpimpich.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nmpi:\n- mpich\nmpich:\n- '4'\nopenmpi:\n- '5'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - fortran_compiler_version\n",
-  "ci_support_migrations": {},
+  "ci_support_linux_64_mpimpich.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nmpi:\n- mpich\nmpich:\n- '5'\nopenmpi:\n- '5'\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - fortran_compiler_version\n",
+  "ci_support_migrations": {
+    "mpich5": {
+      "migration_number": 1,
+      "migrator_ts": 1771653339.3913436
+    }
+  },
   "conda-forge.yml": {
     "conda_build": {
       "error_overlinking": true
@@ -17,8 +22,8 @@
       "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "9ef9239e618d838a0a16924c11eab0712d8a0b33",
-  "feedstock_hash_ts": 1798825435,
+  "feedstock_hash": "48e230e8009ec20ebcadb3aaed38cc9125ca6f0c",
+  "feedstock_hash_ts": 1798830915,
   "feedstock_name": "fepx",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -33,7 +38,7 @@
       "summary": "Finite element software for polycrystal plasticity"
     },
     "build": {
-      "number": "1"
+      "number": "2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -192,7 +197,7 @@
       "summary": "Finite element software for polycrystal plasticity"
     },
     "build": {
-      "number": "1"
+      "number": "2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -473,7 +478,7 @@
       "summary": "Finite element software for polycrystal plasticity"
     },
     "build": {
-      "number": "1"
+      "number": "2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -638,7 +643,7 @@
       "summary": "Finite element software for polycrystal plasticity"
     },
     "build": {
-      "number": "1"
+      "number": "2"
     },
     "extra": {
       "recipe-maintainers": [
@@ -806,7 +811,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/fepx.json"
   },
-  "raw_meta_yaml": "context:\n  version: \"3.0.0\"\n  build_number: 1\n\npackage:\n  name: fepx\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/neperfepx/FEPX/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 3a27c78b8b06cb637ffa1294aae79afd08aa6589cb1390e7f4e1cc585441c8d3\n\nbuild:\n  number: ${{ build_number }}\n  # one package per MPI implementation (variant mpi: openmpi or mpich)\n  string: ${{ mpi }}_h${{ hash }}_${{ build_number }}\n  skip:\n    - win\n\nrequirements:\n  build:\n    - ${{ compiler('fortran') }}\n    # C: for the CMake package file of HDF5 (it looks for the threads library)\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n    # cross-compilation (osx-arm64 from osx-64): Open MPI's Fortran wrapper is a\n    # program, run from the build machine (with OPAL_PREFIX, build.sh)\n    - if: mpi == \"openmpi\" and build_platform != target_platform\n      then:\n        - ${{ mpi }}\n        - ${{ mpi }}-mpifort\n  host:\n    - ${{ mpi }}\n    # the MPI Fortran wrapper (mpifort), used by CMake to find MPI\n    - ${{ mpi }}-mpifort\n    # serial HDF5 (FEPX writes the HDF5 file from rank 0 only)\n    - hdf5 * nompi_*\n  run:\n    - ${{ mpi }}\n\ntests:\n  - script:\n      - fepx --version\n      - test -f \"${PREFIX}/share/man/man1/fepx.1\"\n      # Open MPI in a container: no ssh launcher, oversubscription allowed\n      - export OMPI_MCA_plm=isolated OMPI_MCA_rmaps_base_oversubscribe=yes\n      - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n      # an installed tutorial case, with the text output...\n      - cp -r \"${PREFIX}/share/doc/fepx/examples/hcp_basal\" ascii\n      - cd ascii && mpirun -np 1 fepx && test -d simulation.sim && cd ..\n      # ... and with the HDF5 output\n      - cp -r \"${PREFIX}/share/doc/fepx/examples/hcp_basal\" hdf5\n      - cd hdf5 && echo \"output_format hdf5\" >> simulation.cfg && mpirun -np 1 fepx\n      - test -f simulation.sim/simulation.h5 && cd ..\n\nabout:\n  homepage: https://fepx.info\n  repository: https://github.com/neperfepx/FEPX\n  documentation: https://fepx.info\n  license: MIT\n  license_file:\n    - COPYING\n  summary: Finite element software for polycrystal plasticity\n  description: |\n    FEPX is a finite element software package for polycrystal plasticity.\n    It can model the elastic-plastic deformation of polycrystalline\n    materials, at the scale of the grains, with MPI parallelism.\n\nextra:\n  recipe-maintainers:\n    - rquey\n    - mkasemer\n",
+  "raw_meta_yaml": "context:\n  version: \"3.0.0\"\n  build_number: 2\n\npackage:\n  name: fepx\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/neperfepx/FEPX/archive/refs/tags/v${{ version }}.tar.gz\n  sha256: 3a27c78b8b06cb637ffa1294aae79afd08aa6589cb1390e7f4e1cc585441c8d3\n\nbuild:\n  number: ${{ build_number }}\n  # one package per MPI implementation (variant mpi: openmpi or mpich)\n  string: ${{ mpi }}_h${{ hash }}_${{ build_number }}\n  skip:\n    - win\n\nrequirements:\n  build:\n    - ${{ compiler('fortran') }}\n    # C: for the CMake package file of HDF5 (it looks for the threads library)\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - make\n    # cross-compilation (osx-arm64 from osx-64): Open MPI's Fortran wrapper is a\n    # program, run from the build machine (with OPAL_PREFIX, build.sh)\n    - if: mpi == \"openmpi\" and build_platform != target_platform\n      then:\n        - ${{ mpi }}\n        - ${{ mpi }}-mpifort\n  host:\n    - ${{ mpi }}\n    # the MPI Fortran wrapper (mpifort), used by CMake to find MPI\n    - ${{ mpi }}-mpifort\n    # serial HDF5 (FEPX writes the HDF5 file from rank 0 only)\n    - hdf5 * nompi_*\n  run:\n    - ${{ mpi }}\n\ntests:\n  - script:\n      - fepx --version\n      - test -f \"${PREFIX}/share/man/man1/fepx.1\"\n      # Open MPI in a container: no ssh launcher, oversubscription allowed\n      - export OMPI_MCA_plm=isolated OMPI_MCA_rmaps_base_oversubscribe=yes\n      - export OMPI_MCA_btl_vader_single_copy_mechanism=none\n      # an installed tutorial case, with the text output...\n      - cp -r \"${PREFIX}/share/doc/fepx/examples/hcp_basal\" ascii\n      - cd ascii && mpirun -np 1 fepx && test -d simulation.sim && cd ..\n      # ... and with the HDF5 output\n      - cp -r \"${PREFIX}/share/doc/fepx/examples/hcp_basal\" hdf5\n      - cd hdf5 && echo \"output_format hdf5\" >> simulation.cfg && mpirun -np 1 fepx\n      - test -f simulation.sim/simulation.h5 && cd ..\n\nabout:\n  homepage: https://fepx.info\n  repository: https://github.com/neperfepx/FEPX\n  documentation: https://fepx.info\n  license: MIT\n  license_file:\n    - COPYING\n  summary: Finite element software for polycrystal plasticity\n  description: |\n    FEPX is a finite element software package for polycrystal plasticity.\n    It can model the elastic-plastic deformation of polycrystalline\n    materials, at the scale of the grains, with MPI parallelism.\n\nextra:\n  recipe-maintainers:\n    - rquey\n    - mkasemer\n",
   "req": {
     "__set__": true,
     "elements": [
