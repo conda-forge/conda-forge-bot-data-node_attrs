@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "c_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '14'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma9\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '14'\nlibboost_devel:\n- '1.90'\ntarget_platform:\n- linux-64\nzip_keys:\n- - cxx_compiler_version\n  - fortran_compiler_version\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nfortran_compiler:\n- gfortran\nfortran_compiler_version:\n- '15'\nlhapdf:\n- '6.5'\nlibboost_devel:\n- '1.90'\ntarget_platform:\n- linux-64\nzip_keys:\n- - cxx_compiler_version\n  - fortran_compiler_version\n",
   "ci_support_migrations": {
     "libboost190": {
       "migration_number": 1,
@@ -30,8 +30,8 @@
     },
     "test": "native_and_emulated"
   },
-  "feedstock_hash": "c177ebb05c7723aa0061f4984dd82736df1f830b",
-  "feedstock_hash_ts": 1777103606,
+  "feedstock_hash": "b168091f4b6e169a2e25df32f09ea738502b88fc",
+  "feedstock_hash_ts": 1798842885,
   "feedstock_name": "emela",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -45,7 +45,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -59,6 +59,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -125,11 +126,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -143,14 +142,57 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
+            ]
+          }
+        ],
+        "version": "1.0.1"
+      },
+      {
+        "build": {
+          "noarch": "generic"
+        },
+        "name": "emela-grids",
+        "requirements": {
+          "build": [],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "share/eMELA/pdfsets.index",
+                "share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR.info",
+                "share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR_0000.dat"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "source/example/GetPdfGrid.cc"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "emela",
+                "cxx-compiler",
+                "awk"
+              ]
+            },
+            "script": [
+              "test \"$(eMELA-config --data)\" = \"$PREFIX/share/eMELA\"",
+              "test -z \"$(grep -L '^eMELA_version: ${{ version }}$' $PREFIX/share/eMELA/*/*.info)\"\n",
+              "for set in $(awk '{print $2}' $PREFIX/share/eMELA/pdfsets.index); do\n  test -f \"$PREFIX/share/eMELA/$set/$set.info\"\ndone\n",
+              "cd source/example",
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "export LHAPDF_DATA_PATH=$(eMELA-config --data):$(lhapdf-config --datadir)",
               "./GetPdfGrid"
             ]
           }
@@ -211,11 +253,11 @@
     "test": {
       "__set__": true,
       "elements": [
+        "awk",
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "emela",
+        "make"
       ]
     }
   },
@@ -230,7 +272,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -244,6 +286,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -310,11 +353,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -328,15 +369,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -397,10 +435,8 @@
       "__set__": true,
       "elements": [
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "make"
       ]
     }
   },
@@ -415,7 +451,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -429,6 +465,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -495,11 +532,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -513,15 +548,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -582,10 +614,8 @@
       "__set__": true,
       "elements": [
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "make"
       ]
     }
   },
@@ -600,7 +630,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -614,6 +644,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -680,11 +711,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -698,14 +727,57 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
+            ]
+          }
+        ],
+        "version": "1.0.1"
+      },
+      {
+        "build": {
+          "noarch": "generic"
+        },
+        "name": "emela-grids",
+        "requirements": {
+          "build": [],
+          "host": [],
+          "run": []
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "files": [
+                "share/eMELA/pdfsets.index",
+                "share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR.info",
+                "share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR_0000.dat"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "source/example/GetPdfGrid.cc"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "emela",
+                "cxx-compiler",
+                "awk"
+              ]
+            },
+            "script": [
+              "test \"$(eMELA-config --data)\" = \"$PREFIX/share/eMELA\"",
+              "test -z \"$(grep -L '^eMELA_version: ${{ version }}$' $PREFIX/share/eMELA/*/*.info)\"\n",
+              "for set in $(awk '{print $2}' $PREFIX/share/eMELA/pdfsets.index); do\n  test -f \"$PREFIX/share/eMELA/$set/$set.info\"\ndone\n",
+              "cd source/example",
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "export LHAPDF_DATA_PATH=$(eMELA-config --data):$(lhapdf-config --datadir)",
               "./GetPdfGrid"
             ]
           }
@@ -772,11 +844,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -790,15 +860,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -864,11 +931,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -882,15 +947,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -956,11 +1018,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -974,15 +1034,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -1048,11 +1105,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -1066,15 +1121,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -1119,7 +1171,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -1133,6 +1185,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -1199,11 +1252,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -1217,15 +1268,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -1286,10 +1334,8 @@
       "__set__": true,
       "elements": [
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "make"
       ]
     }
   },
@@ -1304,7 +1350,7 @@
       "summary": "emela: an improved QED-version of MELA"
     },
     "build": {
-      "number": "1",
+      "number": "2",
       "run_exports": {
         "weak": [
           "emela"
@@ -1318,6 +1364,7 @@
       ]
     },
     "extra": {
+      "feedstock-name": "emela",
       "recipe-maintainers": [
         "gstagnit",
         "matthewfeickert"
@@ -1384,11 +1431,9 @@
             },
             "requirements": {
               "run": [
-                "cxx_compiler_stub",
+                "cxx-compiler",
                 "cmake",
-                "make",
-                "curl",
-                "tar"
+                "make"
               ]
             },
             "script": [
@@ -1402,15 +1447,12 @@
               "eMELA-config --cxxflags",
               "eMELA-config --ldflags",
               "cd source/example",
-              "$CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)",
               "test -f ./CreateGrid",
-              "$CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)",
+              "c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)",
               "./GetPdf",
-              "curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz",
-              "tar -xzf grids.tar.gz",
-              "export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH",
-              "$CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
-              "./GetPdfGrid"
+              "c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)",
+              "test -f ./GetPdfGrid"
             ]
           }
         ],
@@ -1471,17 +1513,16 @@
       "__set__": true,
       "elements": [
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "make"
       ]
     }
   },
   "outputs_names": {
     "__set__": true,
     "elements": [
-      "emela"
+      "emela",
+      "emela-grids"
     ]
   },
   "parsing_error": false,
@@ -1495,7 +1536,7 @@
   "pr_info": {
     "__lazy_json__": "pr_info/emela.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: emela\n  version: \"1.0.1\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/gstagnit/${{ name }}/archive/v${{ version }}.tar.gz\n  sha256: 4495aaf754fb9da22d222f2a58761262beb012a907d6d2ec1d9b637c4f4743d2\n  target_directory: source\n\nbuild:\n  number: 1\n  skip: win\n  script:\n    - cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=$PREFIX -DWITH_LHAPDF=ON -S source -B build\n    - cmake -LH build\n    - cmake --build build --clean-first --parallel=\"${CPU_COUNT}\"\n    - cmake --install build\n\nrequirements:\n  build:\n    - ${{ stdlib('c') }}\n    - ${{ compiler('cxx') }}\n    - ${{ compiler('fortran') }}\n    - cmake\n    - make\n  host:\n    - libboost-devel\n    - lhapdf\n  run:\n    - lhapdf\n  run_exports:\n    - ${{ pin_subpackage('emela', upper_bound='x.x') }}\n\ntests:\n  - package_contents:\n      strict: true\n      files:\n        - etc/conda/test-files/emela/0/source/example/*\n      include:\n        - eMELA/version.h\n        - eMELA/bspdf.hh\n        - eMELA/analytics.hh\n        - eMELA/specialfunctions.hh\n        - eMELA/version.h.in\n        - eMELA/constants.hh\n        - eMELA/eMELA.hh\n        - eMELA/grid.hh\n        - eMELA/ilc500.hh\n        - eMELA/numerics.hh\n      lib:\n        - eMELA\n      bin:\n        - eMELA-config\n\n  - files:\n      source:\n        - source/example\n    requirements:\n      run:\n        - ${{ compiler('cxx') }}\n        - cmake\n        - make\n        - curl\n        - tar\n    script:\n      - eMELA-config --help\n      - eMELA-config --version\n      - eMELA-config --prefix\n      - eMELA-config --incdir\n      - eMELA-config --libdir\n      - eMELA-config --data\n      - eMELA-config --cppflags\n      - eMELA-config --cxxflags\n      - eMELA-config --ldflags\n\n      - cd source/example\n      - $CXX CreateGrid.cc -o CreateGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)\n      # Skip as extremely slow with 50000 grid points\n      # - ./CreateGrid NLL DELTA MSBAR\n      - test -f ./CreateGrid\n      - $CXX GetPdf.cc -o GetPdf $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags)\n      - ./GetPdf\n\n      # Download the grids from the GitHub releases page\n      # https://github.com/gstagnit/eMELA/releases/tag/v1.0.1\n      - curl -sLO https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz\n      - tar -xzf grids.tar.gz\n      - export LHAPDF_DATA_PATH=$(readlink -f ./grids):$(lhapdf-config --datadir):$LHAPDF_DATA_PATH\n\n      - $CXX GetPdfGrid.cc -o GetPdfGrid $CXXFLAGS $LDFLAGS $(eMELA-config --ldflags) $(lhapdf-config --ldflags)\n      - ./GetPdfGrid\n\nabout:\n  summary: \"emela: an improved QED-version of MELA\"\n  description: |\n    ``eMELA`` is a library that implements the evolution in pure QED of the\n    unpolarised electron parton distribution functions (PDFs) up to\n    next-to-leading logarithmic (NLL) approximation, according to the papers\n    listed on the GitHub repository. ``eMELA`` includes the evolution with\n    multiple fermion families and their mass thresholds, and it gives one the\n    possibility of choosing among three different UV-renormalisation schemes\n    (`MSBAR`: $\\overline{\\rm MS}$, `ALPMZ`: $\\alpha(m_Z)$, `ALGMU`: $G_\\mu$)\n    and two different factorisation schemes\n    (`MSBAR`: $\\overline{\\rm MS}$, `DELTA`: $\\Delta$).\n\n    More in detail, ``eMELA`` is an improved QED-version of\n    [MELA](https://github.com/vbertone/MELA). It consists of a Fortran code\n    responsible for the numerical evolution of the PDFs, and a C++ wrapper that\n    provides one with the analytical solutions in the asymptotic $z \\to 1$\n    region. Moreover, the possibility is given to the user to output the PDFs\n    as grids compliant with the\n    [LHAPDF](https://lhapdf.hepforge.org/index.html) format, that can be\n    employed at a later stage. Regardless of whether the numerical solution is\n    computed at runtime or read from the grids, eMELA offers the possibility\n    to switch to the analytical solution in the asymptotic region. This must be\n    considered as the default option when using the PDFs for physics\n    simulations.\n\n    **Note**: eMELA supersedes [ePDF](https://github.com/gstagnit/ePDF), that\n    was limited to the evolution with a single lepton in the $\\overline{\\rm MS}$\n    renormalisation and factorisation schemes.\n  license: MIT\n  license_file: source/LICENSE\n  homepage: https://github.com/gstagnit/eMELA\n  repository: https://github.com/gstagnit/eMELA\n\nextra:\n  recipe-maintainers:\n    - gstagnit\n    - matthewfeickert\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"1.0.1\"\n\nrecipe:\n  name: emela-suite\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/gstagnit/emela/archive/v${{ version }}.tar.gz\n  sha256: 4495aaf754fb9da22d222f2a58761262beb012a907d6d2ec1d9b637c4f4743d2\n  target_directory: source\n\nbuild:\n  number: 2\n  skip: win\n\noutputs:\n  - package:\n      name: emela\n    build:\n      script:\n        - cmake ${CMAKE_ARGS} -DCMAKE_INSTALL_PREFIX=$PREFIX -DWITH_LHAPDF=ON -S source -B build\n        - cmake -LH build\n        - cmake --build build --clean-first --parallel=\"${CPU_COUNT}\"\n        - cmake --install build\n    requirements:\n      build:\n        - ${{ stdlib('c') }}\n        - ${{ compiler('cxx') }}\n        - ${{ compiler('fortran') }}\n        - cmake\n        - make\n      host:\n        - libboost-devel\n        - lhapdf\n      run:\n        - lhapdf\n      run_exports:\n        - ${{ pin_subpackage('emela', upper_bound='x.x') }}\n      run_constraints:\n        # eMELA refuses grids written by another version (src/cpp/grid.cc)\n        - emela-grids ==${{ version }}\n    tests:\n      - package_contents:\n          strict: true\n          files:\n            - etc/conda/test-files/emela/0/source/example/*\n          include:\n            - eMELA/version.h\n            - eMELA/bspdf.hh\n            - eMELA/analytics.hh\n            - eMELA/specialfunctions.hh\n            - eMELA/version.h.in\n            - eMELA/constants.hh\n            - eMELA/eMELA.hh\n            - eMELA/grid.hh\n            - eMELA/ilc500.hh\n            - eMELA/numerics.hh\n          lib:\n            - eMELA\n          bin:\n            - eMELA-config\n      - files:\n          source:\n            - source/example\n        requirements:\n          run:\n            - cxx-compiler\n            - cmake\n            - make\n        script:\n          - eMELA-config --help\n          - eMELA-config --version\n          - eMELA-config --prefix\n          - eMELA-config --incdir\n          - eMELA-config --libdir\n          - eMELA-config --data\n          - eMELA-config --cppflags\n          - eMELA-config --cxxflags\n          - eMELA-config --ldflags\n\n          - cd source/example\n          - c++ CreateGrid.cc -o CreateGrid $(eMELA-config --ldflags)\n          # Skip as extremely slow with 50000 grid points\n          # - ./CreateGrid NLL DELTA MSBAR\n          - test -f ./CreateGrid\n          - c++ GetPdf.cc -o GetPdf $(eMELA-config --ldflags)\n          - ./GetPdf\n          # GetPdfGrid needs the grids, so it is run in the tests of emela-grids\n          - c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)\n          - test -f ./GetPdfGrid\n\n  - package:\n      name: emela-grids\n    source:\n      url: https://github.com/gstagnit/eMELA/releases/download/v${{ version }}/grids.tar.gz\n      sha256: f3b3b0a2007740efec6b5ec35c9a9a7a0d67c25b98d819ac0950667b31761114\n      target_directory: grids\n    build:\n      noarch: generic\n      # The grids are the same on every platform, so build them in one job only\n      skip: not (linux and x86_64)\n      script:\n        - mkdir -p $PREFIX/share/eMELA\n        - cp -R grids/. $PREFIX/share/eMELA/\n    requirements:\n      run_constraints:\n        # eMELA refuses grids written by another version (src/cpp/grid.cc)\n        - emela ==${{ version }}\n    tests:\n      - package_contents:\n          files:\n            - share/eMELA/pdfsets.index\n            - share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR.info\n            - share/eMELA/NLL_DELTA_MSBAR/NLL_DELTA_MSBAR_0000.dat\n      - files:\n          source:\n            - source/example/GetPdfGrid.cc\n        requirements:\n          run:\n            - ${{ pin_subpackage('emela', exact=True) }}\n            - cxx-compiler\n            - awk\n        script:\n          - test \"$(eMELA-config --data)\" = \"$PREFIX/share/eMELA\"\n          # Every grid has to carry the version of this package\n          - |\n            test -z \"$(grep -L '^eMELA_version: ${{ version }}$' $PREFIX/share/eMELA/*/*.info)\"\n          # Every set listed in the index has to be there\n          - |\n            for set in $(awk '{print $2}' $PREFIX/share/eMELA/pdfsets.index); do\n              test -f \"$PREFIX/share/eMELA/$set/$set.info\"\n            done\n          - cd source/example\n          - c++ GetPdfGrid.cc -o GetPdfGrid $(eMELA-config --ldflags) $(lhapdf-config --ldflags)\n          - export LHAPDF_DATA_PATH=$(eMELA-config --data):$(lhapdf-config --datadir)\n          - ./GetPdfGrid\n    about:\n      summary: Pre-computed electron PDF grids for eMELA\n      description: |\n        The electron parton distribution function (PDF) grids in LHAPDF format\n        that are distributed with each eMELA release. They are installed in\n        `$PREFIX/share/eMELA`, the directory that `eMELA-config --data` prints,\n        which is where programs such as MadGraph5_aMC@NLO look for them.\n        To use them through LHAPDF directly add that directory to\n        `LHAPDF_DATA_PATH`.\n\n        eMELA only reads grids that were written by the same eMELA version, so\n        this package has the version of the `emela` release it belongs to.\n\nabout:\n  summary: \"emela: an improved QED-version of MELA\"\n  description: |\n    ``eMELA`` is a library that implements the evolution in pure QED of the\n    unpolarised electron parton distribution functions (PDFs) up to\n    next-to-leading logarithmic (NLL) approximation, according to the papers\n    listed on the GitHub repository. ``eMELA`` includes the evolution with\n    multiple fermion families and their mass thresholds, and it gives one the\n    possibility of choosing among three different UV-renormalisation schemes\n    (`MSBAR`: $\\overline{\\rm MS}$, `ALPMZ`: $\\alpha(m_Z)$, `ALGMU`: $G_\\mu$)\n    and two different factorisation schemes\n    (`MSBAR`: $\\overline{\\rm MS}$, `DELTA`: $\\Delta$).\n\n    More in detail, ``eMELA`` is an improved QED-version of\n    [MELA](https://github.com/vbertone/MELA). It consists of a Fortran code\n    responsible for the numerical evolution of the PDFs, and a C++ wrapper that\n    provides one with the analytical solutions in the asymptotic $z \\to 1$\n    region. Moreover, the possibility is given to the user to output the PDFs\n    as grids compliant with the\n    [LHAPDF](https://lhapdf.hepforge.org/index.html) format, that can be\n    employed at a later stage. Regardless of whether the numerical solution is\n    computed at runtime or read from the grids, eMELA offers the possibility\n    to switch to the analytical solution in the asymptotic region. This must be\n    considered as the default option when using the PDFs for physics\n    simulations.\n\n    **Note**: eMELA supersedes [ePDF](https://github.com/gstagnit/ePDF), that\n    was limited to the evolution with a single lepton in the $\\overline{\\rm MS}$\n    renormalisation and factorisation schemes.\n  license: MIT\n  license_file: source/LICENSE\n  homepage: https://github.com/gstagnit/eMELA\n  repository: https://github.com/gstagnit/eMELA\n\nextra:\n  feedstock-name: emela\n  recipe-maintainers:\n    - gstagnit\n    - matthewfeickert\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -1541,11 +1582,11 @@
     "test": {
       "__set__": true,
       "elements": [
+        "awk",
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "emela",
+        "make"
       ]
     }
   },
@@ -1577,11 +1618,11 @@
     "test": {
       "__set__": true,
       "elements": [
+        "awk",
         "cmake",
-        "curl",
-        "cxx_compiler_stub",
-        "make",
-        "tar"
+        "cxx-compiler",
+        "emela",
+        "make"
       ]
     }
   },
