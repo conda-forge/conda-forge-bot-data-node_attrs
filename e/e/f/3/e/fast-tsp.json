@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_python3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\ntarget_platform:\n- linux-64\n",
+  "ci_support_linux_64_is_python_mintruepython3.11.____cpython.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nis_abi3:\n- true\nis_python_min:\n- true\npin_run_as_build:\n  python:\n    min_pin: x.x\n    max_pin: x.x\npython:\n- 3.11.* *_cpython\npython_min:\n- '3.11'\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\nzip_keys:\n- - python\n  - is_python_min\n",
   "ci_support_migrations": {},
   "conda-forge.yml": {
     "conda_build": {
@@ -12,10 +12,11 @@
     "github": {
       "branch_name": "main",
       "tooling_branch_name": "main"
-    }
+    },
+    "upload_on_branch": "main"
   },
-  "feedstock_hash": "677d2315fefdee1871e6e5fd3d5668e9a3e545a7",
-  "feedstock_hash_ts": 1798824367,
+  "feedstock_hash": "4af93b6273bf77ee5265b122a659e9acaed88a2a",
+  "feedstock_hash_ts": 1798843079,
   "feedstock_name": "fast-tsp",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -24,19 +25,20 @@
       "dev_url": "https://github.com/shmulvad/fast-tsp",
       "doc_url": "https://fast-tsp.readthedocs.io/",
       "home": "https://github.com/shmulvad/fast-tsp",
-      "license": "MIT AND BSD-3-Clause",
-      "license_family": "MIT AND BSD-3-Clause",
+      "license": "MIT AND BSD-2-Clause",
+      "license_family": "MIT AND BSD-2-Clause",
       "license_file": "LICENSE",
       "summary": "A fast TSP solver with Python bindings"
     },
     "build": {
       "number": "0",
-      "script": {
-        "content": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check",
-        "env": {
-          "CMAKE_GENERATOR": "Ninja"
-        }
-      }
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --features python,numpy --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -45,25 +47,27 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "fast-tsp",
         "requirements": {
           "build": [
-            "cxx_compiler_stub",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -71,6 +75,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -82,212 +90,81 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit $SP_DIR/fast_tsp/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       }
     ],
     "package": {
       "name": "fast-tsp",
-      "version": "0.1.5"
+      "version": "0.2.3"
     },
     "requirements": {
       "build": [
-        "cxx_compiler_stub",
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "ninja"
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
       ],
       "host": [
         "python",
+        "python-abi3",
         "pip",
-        "setuptools",
-        "scikit-build",
-        "pybind11"
+        "maturin >=1.14,<2"
       ],
       "run": [
-        "python",
-        "numpy >=1.0.0"
+        "python"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "0c801492ce5e56363faec5d9657a1b138a6765133f5b758f336e14a5185ee4b1",
-      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.1.5.tar.gz"
+      "sha256": "3c303bf03f9dab7f01c6083c96a9dbca2d9d14a4241e3407cde709ecd23d1d88",
+      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.2.3.tar.gz"
     }
   },
   "linux_64_requirements": {
     "build": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "cxx_compiler_stub",
-        "ninja"
+        "cargo-bundle-licenses",
+        "rust_compiler_stub"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin",
         "pip",
-        "pybind11",
         "python",
-        "scikit-build",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "numpy",
         "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "numpy",
         "pip",
         "pytest"
       ]
@@ -299,19 +176,20 @@
       "dev_url": "https://github.com/shmulvad/fast-tsp",
       "doc_url": "https://fast-tsp.readthedocs.io/",
       "home": "https://github.com/shmulvad/fast-tsp",
-      "license": "MIT AND BSD-3-Clause",
-      "license_family": "MIT AND BSD-3-Clause",
+      "license": "MIT AND BSD-2-Clause",
+      "license_family": "MIT AND BSD-2-Clause",
       "license_file": "LICENSE",
       "summary": "A fast TSP solver with Python bindings"
     },
     "build": {
       "number": "0",
-      "script": {
-        "content": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check",
-        "env": {
-          "CMAKE_GENERATOR": "Ninja"
-        }
-      }
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --features python,numpy --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -320,25 +198,27 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "fast-tsp",
         "requirements": {
           "build": [
-            "cxx_compiler_stub",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -346,6 +226,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -357,175 +241,48 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit $SP_DIR/fast_tsp/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       },
       {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
+        "build": {
+          "python": {
+            "version_independent": true
+          }
         },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
         "name": "fast-tsp",
         "requirements": {
           "build": [
             "python",
             "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
+            "maturin >=1.14,<2",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -533,6 +290,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -544,184 +305,48 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit $SP_DIR/fast_tsp/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       },
       {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
+        "build": {
+          "python": {
+            "version_independent": true
+          }
         },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
         "name": "fast-tsp",
         "requirements": {
           "build": [
             "python",
             "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
+            "maturin >=1.14,<2",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -729,6 +354,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -740,193 +369,53 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit %SP_DIR%/fast_tsp/_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       }
     ],
     "package": {
       "name": "fast-tsp",
-      "version": "0.1.5"
+      "version": "0.2.3"
     },
     "requirements": {
       "build": [
-        "cxx_compiler_stub",
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "ninja",
+        "rust_compiler_stub",
+        "cargo-bundle-licenses",
         "python",
         "cross-python_osx-64",
-        "pybind11",
+        "maturin >=1.14,<2",
         "cross-python_win-64"
       ],
       "host": [
         "python",
+        "python-abi3",
         "pip",
-        "setuptools",
-        "scikit-build",
-        "pybind11"
+        "maturin >=1.14,<2"
       ],
       "run": [
-        "python",
-        "numpy >=1.0.0"
+        "python"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "0c801492ce5e56363faec5d9657a1b138a6765133f5b758f336e14a5185ee4b1",
-      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.1.5.tar.gz"
+      "sha256": "3c303bf03f9dab7f01c6083c96a9dbca2d9d14a4241e3407cde709ecd23d1d88",
+      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.2.3.tar.gz"
     }
   },
   "name": "fast-tsp",
@@ -936,19 +425,20 @@
       "dev_url": "https://github.com/shmulvad/fast-tsp",
       "doc_url": "https://fast-tsp.readthedocs.io/",
       "home": "https://github.com/shmulvad/fast-tsp",
-      "license": "MIT AND BSD-3-Clause",
-      "license_family": "MIT AND BSD-3-Clause",
+      "license": "MIT AND BSD-2-Clause",
+      "license_family": "MIT AND BSD-2-Clause",
       "license_file": "LICENSE",
       "summary": "A fast TSP solver with Python bindings"
     },
     "build": {
       "number": "0",
-      "script": {
-        "content": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check",
-        "env": {
-          "CMAKE_GENERATOR": "Ninja"
-        }
-      }
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --features python,numpy --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -957,28 +447,30 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "fast-tsp",
         "requirements": {
           "build": [
             "python",
             "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
+            "maturin >=1.14,<2",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -986,6 +478,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -997,227 +493,87 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit $SP_DIR/fast_tsp/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_osx-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       }
     ],
     "package": {
       "name": "fast-tsp",
-      "version": "0.1.5"
+      "version": "0.2.3"
     },
     "requirements": {
       "build": [
         "python",
         "cross-python_osx-64",
-        "pybind11",
-        "cxx_compiler_stub",
+        "maturin >=1.14,<2",
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "ninja"
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
       ],
       "host": [
         "python",
+        "python-abi3",
         "pip",
-        "setuptools",
-        "scikit-build",
-        "pybind11"
+        "maturin >=1.14,<2"
       ],
       "run": [
-        "python",
-        "numpy >=1.0.0"
+        "python"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "0c801492ce5e56363faec5d9657a1b138a6765133f5b758f336e14a5185ee4b1",
-      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.1.5.tar.gz"
+      "sha256": "3c303bf03f9dab7f01c6083c96a9dbca2d9d14a4241e3407cde709ecd23d1d88",
+      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.2.3.tar.gz"
     }
   },
   "osx_64_requirements": {
     "build": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
+        "cargo-bundle-licenses",
         "cross-python_osx-64",
-        "cxx_compiler_stub",
-        "ninja",
-        "pybind11",
-        "python"
+        "maturin",
+        "python",
+        "rust_compiler_stub"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin",
         "pip",
-        "pybind11",
         "python",
-        "scikit-build",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "numpy",
         "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "numpy",
         "pip",
         "pytest"
       ]
@@ -1238,64 +594,62 @@
   "pr_info": {
     "__lazy_json__": "pr_info/fast-tsp.json"
   },
-  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: fast-tsp\n  version: \"0.1.5\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/fast_tsp-${{ version }}.tar.gz\n  sha256: 0c801492ce5e56363faec5d9657a1b138a6765133f5b758f336e14a5185ee4b1\n\nbuild:\n  number: 0\n  script:\n    # scikit-build (classic) otherwise falls back to Makefiles/MSBuild\n    env:\n      CMAKE_GENERATOR: Ninja\n    content: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - pybind11\n    - ${{ compiler('cxx') }}\n    - ${{ stdlib('c') }}\n    - cmake\n    - ninja\n  host:\n    - python\n    - pip\n    - setuptools\n    - scikit-build\n    - pybind11\n  run:\n    - python\n    # pybind11/numpy.h binds to numpy at runtime, no numpy headers needed at build time\n    - numpy >=1.0.0\n\ntests:\n  - python:\n      imports:\n        - fast_tsp\n      pip_check: true\n  - files:\n      source:\n        - tests/\n    requirements:\n      run:\n        - pytest\n    script:\n      - pytest tests -v\n\nabout:\n  homepage: https://github.com/shmulvad/fast-tsp\n  summary: A fast TSP solver with Python bindings\n  description: An SLS (Stochastic Local Search) solver for TSP (Travelling Salesman Problem).\n  license: MIT AND BSD-3-Clause\n  license_file: LICENSE\n  documentation: https://fast-tsp.readthedocs.io\n  repository: https://github.com/shmulvad/fast-tsp\n\nextra:\n  recipe-maintainers:\n    - pmrv\n",
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  name: fast-tsp\n  version: \"0.2.3\"\n\npackage:\n  name: ${{ name }}\n  version: ${{ version }}\n\nsource:\n  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/fast_tsp-${{ version }}.tar.gz\n  sha256: 3c303bf03f9dab7f01c6083c96a9dbca2d9d14a4241e3407cde709ecd23d1d88\n\nbuild:\n  number: 0\n  # a single abi3 build covers all python versions\n  skip: is_abi3 and not is_python_min\n  script:\n    # features as enabled for maturin in pyproject.toml, their crates are missed otherwise\n    - cargo-bundle-licenses --features python,numpy --format yaml --output THIRDPARTY.yml\n    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check\n  python:\n    version_independent: ${{ is_abi3 }}\n\nrequirements:\n  build:\n    - if: build_platform != target_platform\n      then:\n        - python\n        - cross-python_${{ target_platform }}\n        - maturin >=1.14,<2\n    - ${{ compiler('c') }}\n    - ${{ stdlib('c') }}\n    - ${{ compiler('rust') }}\n    - cargo-bundle-licenses\n  host:\n    - python\n    - if: is_abi3\n      then: python-abi3\n    - pip\n    - maturin >=1.14,<2\n  run:\n    - python\n  run_constraints:\n    # optional: integer arrays are read directly if numpy is installed\n    - numpy >=1.0.0\n\ntests:\n  - python:\n      imports:\n        - fast_tsp\n      pip_check: true\n      python_version:\n        - if: is_abi3\n          then: ${{ python_min }}.*\n        - \"*\"\n  - files:\n      source:\n        - tests/\n    requirements:\n      run:\n        - pytest\n        - numpy\n    script:\n      - pytest tests -v\n  - if: is_abi3\n    then:\n      requirements:\n        run:\n          - abi3audit\n      script:\n        - if: unix\n          then: abi3audit $SP_DIR/fast_tsp/_core.abi3.so -s -v --assume-minimum-abi3 ${{ python_min }}\n          else: abi3audit %SP_DIR%/fast_tsp/_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}\n\nabout:\n  homepage: https://github.com/shmulvad/fast-tsp\n  summary: A fast TSP solver with Python bindings\n  description: An SLS (Stochastic Local Search) solver for TSP (Travelling Salesman Problem).\n  license: MIT AND BSD-2-Clause\n  license_file:\n    - LICENSE\n    - THIRDPARTY.yml\n  documentation: https://fast-tsp.readthedocs.io\n  repository: https://github.com/shmulvad/fast-tsp\n\nextra:\n  recipe-maintainers:\n    - pmrv\n",
   "req": {
     "__set__": true,
     "elements": [
+      "c_compiler_stub",
       "c_stdlib_stub",
-      "cmake",
+      "cargo-bundle-licenses",
       "cross-python_osx-64",
       "cross-python_win-64",
-      "cxx_compiler_stub",
-      "ninja",
-      "numpy",
+      "maturin",
       "pip",
-      "pybind11",
       "python",
-      "scikit-build",
-      "setuptools"
+      "python-abi3",
+      "rust_compiler_stub"
     ]
   },
   "requirements": {
     "build": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
+        "cargo-bundle-licenses",
         "cross-python_osx-64",
         "cross-python_win-64",
-        "cxx_compiler_stub",
-        "ninja",
-        "pybind11",
-        "python"
+        "maturin",
+        "python",
+        "rust_compiler_stub"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
         "cross-python",
-        "cxx_compiler_stub",
+        "maturin",
         "pip",
-        "pybind11",
         "python",
-        "scikit-build",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
         "cross-python",
-        "cxx_compiler_stub",
-        "numpy",
         "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "numpy",
         "pip",
         "pytest"
       ]
@@ -1306,43 +660,43 @@
     "build": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
+        "cargo-bundle-licenses",
         "cross-python_osx-64",
         "cross-python_win-64",
-        "cxx_compiler_stub",
-        "ninja",
-        "pybind11",
-        "python"
+        "maturin >=1.14,<2",
+        "python",
+        "rust_compiler_stub"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin >=1.14,<2",
         "pip",
-        "pybind11",
         "python",
-        "scikit-build",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "numpy >=1.0.0",
         "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "numpy",
         "pip",
         "pytest"
       ]
     }
   },
-  "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.1.5.tar.gz",
-  "version": "0.1.5",
+  "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.2.3.tar.gz",
+  "version": "0.2.3",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/fast-tsp.json"
   },
@@ -1352,19 +706,20 @@
       "dev_url": "https://github.com/shmulvad/fast-tsp",
       "doc_url": "https://fast-tsp.readthedocs.io/",
       "home": "https://github.com/shmulvad/fast-tsp",
-      "license": "MIT AND BSD-3-Clause",
-      "license_family": "MIT AND BSD-3-Clause",
+      "license": "MIT AND BSD-2-Clause",
+      "license_family": "MIT AND BSD-2-Clause",
       "license_file": "LICENSE",
       "summary": "A fast TSP solver with Python bindings"
     },
     "build": {
       "number": "0",
-      "script": {
-        "content": "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check",
-        "env": {
-          "CMAKE_GENERATOR": "Ninja"
-        }
-      }
+      "python": {
+        "version_independent": true
+      },
+      "script": [
+        "cargo-bundle-licenses --features python,numpy --format yaml --output THIRDPARTY.yml",
+        "${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation --disable-pip-version-check"
+      ]
     },
     "extra": {
       "recipe-maintainers": [
@@ -1373,28 +728,30 @@
     },
     "outputs": [
       {
-        "build": null,
+        "build": {
+          "python": {
+            "version_independent": true
+          }
+        },
         "name": "fast-tsp",
         "requirements": {
           "build": [
             "python",
             "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
+            "maturin >=1.14,<2",
+            "c_compiler_stub",
             "c_stdlib_stub",
-            "cmake",
-            "ninja"
+            "rust_compiler_stub",
+            "cargo-bundle-licenses"
           ],
           "host": [
             "python",
+            "python-abi3",
             "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
+            "maturin >=1.14,<2"
           ],
           "run": [
-            "python",
-            "numpy >=1.0.0"
+            "python"
           ]
         },
         "tests": [
@@ -1402,6 +759,10 @@
             "python": {
               "imports": [
                 "fast_tsp"
+              ],
+              "python_version": [
+                "3.11.*",
+                "*"
               ]
             }
           },
@@ -1413,227 +774,87 @@
             },
             "requirements": {
               "run": [
-                "pytest"
+                "pytest",
+                "numpy"
               ]
             },
             "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
           },
           {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
             "requirements": {
               "run": [
-                "pytest"
+                "abi3audit"
               ]
             },
-            "script": "pytest tests -v"
+            "script": "abi3audit %SP_DIR%/fast_tsp/_core.pyd -s -v --assume-minimum-abi3 ${{ python_min }}"
           }
         ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
-      },
-      {
-        "build": null,
-        "name": "fast-tsp",
-        "requirements": {
-          "build": [
-            "python",
-            "cross-python_win-64",
-            "pybind11",
-            "cxx_compiler_stub",
-            "c_stdlib_stub",
-            "cmake",
-            "ninja"
-          ],
-          "host": [
-            "python",
-            "pip",
-            "setuptools",
-            "scikit-build",
-            "pybind11"
-          ],
-          "run": [
-            "python",
-            "numpy >=1.0.0"
-          ]
-        },
-        "tests": [
-          {
-            "python": {
-              "imports": [
-                "fast_tsp"
-              ]
-            }
-          },
-          {
-            "files": {
-              "source": [
-                "tests/"
-              ]
-            },
-            "requirements": {
-              "run": [
-                "pytest"
-              ]
-            },
-            "script": "pytest tests -v"
-          }
-        ],
-        "version": "0.1.5"
+        "version": "0.2.3"
       }
     ],
     "package": {
       "name": "fast-tsp",
-      "version": "0.1.5"
+      "version": "0.2.3"
     },
     "requirements": {
       "build": [
         "python",
         "cross-python_win-64",
-        "pybind11",
-        "cxx_compiler_stub",
+        "maturin >=1.14,<2",
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "ninja"
+        "rust_compiler_stub",
+        "cargo-bundle-licenses"
       ],
       "host": [
         "python",
+        "python-abi3",
         "pip",
-        "setuptools",
-        "scikit-build",
-        "pybind11"
+        "maturin >=1.14,<2"
       ],
       "run": [
-        "python",
-        "numpy >=1.0.0"
+        "python"
       ]
     },
     "schema_version": 1,
     "source": {
-      "sha256": "0c801492ce5e56363faec5d9657a1b138a6765133f5b758f336e14a5185ee4b1",
-      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.1.5.tar.gz"
+      "sha256": "3c303bf03f9dab7f01c6083c96a9dbca2d9d14a4241e3407cde709ecd23d1d88",
+      "url": "https://pypi.org/packages/source/f/fast-tsp/fast_tsp-0.2.3.tar.gz"
     }
   },
   "win_64_requirements": {
     "build": {
       "__set__": true,
       "elements": [
+        "c_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
+        "cargo-bundle-licenses",
         "cross-python_win-64",
-        "cxx_compiler_stub",
-        "ninja",
-        "pybind11",
-        "python"
+        "maturin",
+        "python",
+        "rust_compiler_stub"
       ]
     },
     "host": {
       "__set__": true,
       "elements": [
+        "maturin",
         "pip",
-        "pybind11",
         "python",
-        "scikit-build",
-        "setuptools"
+        "python-abi3"
       ]
     },
     "run": {
       "__set__": true,
       "elements": [
-        "numpy",
         "python"
       ]
     },
     "test": {
       "__set__": true,
       "elements": [
+        "abi3audit",
+        "numpy",
         "pip",
         "pytest"
       ]
