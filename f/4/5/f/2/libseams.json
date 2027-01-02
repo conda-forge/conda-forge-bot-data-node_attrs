@@ -1,6 +1,840 @@
 {
-  "archived": true,
+  "archived": false,
   "bad": false,
+  "branch": "main",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\nrust_compiler:\n- rust\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
+  "ci_support_migrations": {},
+  "conda-forge.yml": {
+    "conda_build": {
+      "error_overlinking": true
+    },
+    "conda_build_tool": "rattler-build",
+    "conda_forge_output_validation": true,
+    "github": {
+      "branch_name": "main",
+      "tooling_branch_name": "main"
+    }
+  },
+  "feedstock_hash": "611f2215c0c71c8f41deafdbe91d6057d0d10eca",
+  "feedstock_hash_ts": 1798875393,
   "feedstock_name": "libseams",
-  "parsing_error": false
+  "hash_type": "sha256",
+  "linux_64_meta_yaml": {
+    "about": {
+      "description": "d-SEAMS (Deferred Structural Elucidation Analysis for Molecular\nSimulations) classifies ice, clathrates and interfaces in molecular\ndynamics trajectories. This package is the C++ engine (libyodaLib),\nthe stable C API (libseams, seams.h), the C ABI the language bindings\nlink (libseams_lang), and the seams command. The Python binding is\nthe separate pydseamslib package.",
+      "dev_url": "https://github.com/d-SEAMS/seams-core",
+      "doc_url": "https://docs.dseams.info/",
+      "home": "https://dseams.info/",
+      "license": "MIT AND BSD-3-Clause",
+      "license_family": "MIT AND BSD-3-Clause",
+      "license_file": "LICENSE",
+      "summary": "Structural analysis engine for molecular simulations of water and ice"
+    },
+    "build": {
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libseams"
+        ]
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "HaoZeke"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libseams"
+            ]
+          }
+        },
+        "name": "libseams",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "meson >=1.3",
+            "ninja",
+            "pkgconf",
+            "python",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "eigen >=3.4.0,<5",
+            "linkcell >=0.8.8,<0.9",
+            "libhwy >=1.3.0",
+            "libgomp"
+          ],
+          "run": [
+            "eigen >=3.4.0,<5",
+            "libgomp"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "seams",
+                "brine_front",
+                "science-front",
+                "nucleation-pathway"
+              ],
+              "files": {
+                "exists": [
+                  "lib/pkgconfig/seams.pc",
+                  "lib/pkgconfig/seams-core.pc",
+                  "lib/pkgconfig/seams-lang.pc",
+                  "lib/cmake/seams/seams-config.cmake",
+                  "lib/cmake/seams/seams-config-version.cmake"
+                ],
+                "not_exists": [
+                  "lib/libbackward-cpp*",
+                  "include/backward/backward.hpp",
+                  "lib/liblinkcell*"
+                ]
+              },
+              "include": [
+                "seams.h",
+                "seams.hpp",
+                "seams_version.h",
+                "seams/seams_lang.h"
+              ],
+              "lib": [
+                "seams",
+                "seams_lang",
+                "yodaLib"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "docs/examples/quickstart.c",
+                "input/traj/ice1h.lammpstrj"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "c_stdlib_stub",
+                "pkgconf"
+              ]
+            },
+            "script": [
+              "seams --version",
+              "seams --help",
+              "seams --features | grep '^rgsafemath.*enabled'",
+              "test \"$(pkg-config --modversion seams)\" = \"${{ version }}\"",
+              "pkg-config --exists --print-errors seams-core",
+              "pkg-config --exists --print-errors seams-lang",
+              "pkg-config --print-requires seams-core | grep '^linkcell'",
+              "test \"$(pkg-config --variable=rgsafemath_version seams)\" = \"0.9.0\"",
+              "${CC} ${CFLAGS} -std=c11 docs/examples/quickstart.c $(pkg-config --cflags --libs seams) -lm ${LDFLAGS} -Wl,-rpath,${PREFIX}/lib -o quickstart",
+              "./quickstart",
+              "test \"$(seams chill-plus input/traj/ice1h.lammpstrj)\" = \"nop 128 hexagonal 128\"",
+              "test \"$(seams cages input/traj/ice1h.lammpstrj)\" = \"nop 128 graph seeded hexagonal 128 cubic 0 both 0 water 0\"",
+              "test \"$(seams cluster input/traj/ice1h.lammpstrj)\" = \"nop 128 largest 127 subset 128 percolation 0.992188\"",
+              "test \"$(nucleation-pathway input/traj/ice1h.lammpstrj --out nucleation.tsv --summary nucleation.summary 2>&1)\" = \"frame 1 nop 128 chill 128 ovito 128 q6 128 sym 128 n6 256\"",
+              "test \"$(awk '$1 == \"molecules\" {print $2}' nucleation.summary)\" = \"128\"",
+              "test \"$(science-front nucleation input/traj/ice1h.lammpstrj --out-dir front 2>&1)\" = \"nucleus frame 1 ext 128 core 128 q6 128 shell 128\"",
+              "test -s front/nucleation-summary.csv",
+              "for mode in fp64 dot2 repro ozaki-i ozaki-ii; do\n  census=$(SEAMS_PRODUCT=\"$mode\" SEAMS_SUM=repro seams chill-plus input/traj/ice1h.lammpstrj --type 1 --cutoff 3.5)\n  test \"$census\" = \"nop 128 hexagonal 128\" || exit 1\ndone\n"
+            ]
+          }
+        ],
+        "version": "2.20.3"
+      }
+    ],
+    "package": {
+      "name": "libseams",
+      "version": "2.20.3"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "cxx_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "meson >=1.3",
+        "ninja",
+        "pkgconf",
+        "python",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "eigen >=3.4.0,<5",
+        "linkcell >=0.8.8,<0.9",
+        "libhwy >=1.3.0",
+        "libgomp"
+      ],
+      "run": [
+        "eigen >=3.4.0,<5",
+        "libgomp"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "563f0d0fe8dfe24da77526d3b3170b0045913266d80be103493ab58af1e01a6e",
+      "url": "https://github.com/d-SEAMS/seams-core/releases/download/v2.20.3/seams-core-2.20.3.tar.gz"
+    }
+  },
+  "linux_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cxx_compiler_stub",
+        "meson",
+        "ninja",
+        "pkgconf",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "eigen",
+        "libgomp",
+        "libhwy",
+        "linkcell"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "eigen",
+        "libgomp"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "pkgconf"
+      ]
+    }
+  },
+  "meta_yaml": {
+    "about": {
+      "description": "d-SEAMS (Deferred Structural Elucidation Analysis for Molecular\nSimulations) classifies ice, clathrates and interfaces in molecular\ndynamics trajectories. This package is the C++ engine (libyodaLib),\nthe stable C API (libseams, seams.h), the C ABI the language bindings\nlink (libseams_lang), and the seams command. The Python binding is\nthe separate pydseamslib package.",
+      "dev_url": "https://github.com/d-SEAMS/seams-core",
+      "doc_url": "https://docs.dseams.info/",
+      "home": "https://dseams.info/",
+      "license": "MIT AND BSD-3-Clause",
+      "license_family": "MIT AND BSD-3-Clause",
+      "license_file": "LICENSE",
+      "summary": "Structural analysis engine for molecular simulations of water and ice"
+    },
+    "build": {
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libseams"
+        ]
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "HaoZeke"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libseams"
+            ]
+          }
+        },
+        "name": "libseams",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "meson >=1.3",
+            "ninja",
+            "pkgconf",
+            "python",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "eigen >=3.4.0,<5",
+            "linkcell >=0.8.8,<0.9",
+            "libhwy >=1.3.0",
+            "libgomp"
+          ],
+          "run": [
+            "eigen >=3.4.0,<5",
+            "libgomp"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "seams",
+                "brine_front",
+                "science-front",
+                "nucleation-pathway"
+              ],
+              "files": {
+                "exists": [
+                  "lib/pkgconfig/seams.pc",
+                  "lib/pkgconfig/seams-core.pc",
+                  "lib/pkgconfig/seams-lang.pc",
+                  "lib/cmake/seams/seams-config.cmake",
+                  "lib/cmake/seams/seams-config-version.cmake"
+                ],
+                "not_exists": [
+                  "lib/libbackward-cpp*",
+                  "include/backward/backward.hpp",
+                  "lib/liblinkcell*"
+                ]
+              },
+              "include": [
+                "seams.h",
+                "seams.hpp",
+                "seams_version.h",
+                "seams/seams_lang.h"
+              ],
+              "lib": [
+                "seams",
+                "seams_lang",
+                "yodaLib"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "docs/examples/quickstart.c",
+                "input/traj/ice1h.lammpstrj"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "c_stdlib_stub",
+                "pkgconf"
+              ]
+            },
+            "script": [
+              "seams --version",
+              "seams --help",
+              "seams --features | grep '^rgsafemath.*enabled'",
+              "test \"$(pkg-config --modversion seams)\" = \"${{ version }}\"",
+              "pkg-config --exists --print-errors seams-core",
+              "pkg-config --exists --print-errors seams-lang",
+              "pkg-config --print-requires seams-core | grep '^linkcell'",
+              "test \"$(pkg-config --variable=rgsafemath_version seams)\" = \"0.9.0\"",
+              "${CC} ${CFLAGS} -std=c11 docs/examples/quickstart.c $(pkg-config --cflags --libs seams) -lm ${LDFLAGS} -Wl,-rpath,${PREFIX}/lib -o quickstart",
+              "./quickstart",
+              "test \"$(seams chill-plus input/traj/ice1h.lammpstrj)\" = \"nop 128 hexagonal 128\"",
+              "test \"$(seams cages input/traj/ice1h.lammpstrj)\" = \"nop 128 graph seeded hexagonal 128 cubic 0 both 0 water 0\"",
+              "test \"$(seams cluster input/traj/ice1h.lammpstrj)\" = \"nop 128 largest 127 subset 128 percolation 0.992188\"",
+              "test \"$(nucleation-pathway input/traj/ice1h.lammpstrj --out nucleation.tsv --summary nucleation.summary 2>&1)\" = \"frame 1 nop 128 chill 128 ovito 128 q6 128 sym 128 n6 256\"",
+              "test \"$(awk '$1 == \"molecules\" {print $2}' nucleation.summary)\" = \"128\"",
+              "test \"$(science-front nucleation input/traj/ice1h.lammpstrj --out-dir front 2>&1)\" = \"nucleus frame 1 ext 128 core 128 q6 128 shell 128\"",
+              "test -s front/nucleation-summary.csv",
+              "for mode in fp64 dot2 repro ozaki-i ozaki-ii; do\n  census=$(SEAMS_PRODUCT=\"$mode\" SEAMS_SUM=repro seams chill-plus input/traj/ice1h.lammpstrj --type 1 --cutoff 3.5)\n  test \"$census\" = \"nop 128 hexagonal 128\" || exit 1\ndone\n"
+            ]
+          }
+        ],
+        "version": "2.20.3"
+      },
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libseams"
+            ]
+          }
+        },
+        "name": "libseams",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "meson >=1.3",
+            "ninja",
+            "pkgconf",
+            "python",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "eigen >=3.4.0,<5",
+            "linkcell >=0.8.8,<0.9",
+            "libhwy >=1.3.0",
+            "llvm-openmp"
+          ],
+          "run": [
+            "eigen >=3.4.0,<5",
+            "llvm-openmp"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "seams",
+                "brine_front",
+                "science-front",
+                "nucleation-pathway"
+              ],
+              "files": {
+                "exists": [
+                  "lib/pkgconfig/seams.pc",
+                  "lib/pkgconfig/seams-core.pc",
+                  "lib/pkgconfig/seams-lang.pc",
+                  "lib/cmake/seams/seams-config.cmake",
+                  "lib/cmake/seams/seams-config-version.cmake"
+                ],
+                "not_exists": [
+                  "lib/libbackward-cpp*",
+                  "include/backward/backward.hpp",
+                  "lib/liblinkcell*"
+                ]
+              },
+              "include": [
+                "seams.h",
+                "seams.hpp",
+                "seams_version.h",
+                "seams/seams_lang.h"
+              ],
+              "lib": [
+                "seams",
+                "seams_lang",
+                "yodaLib"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "docs/examples/quickstart.c",
+                "input/traj/ice1h.lammpstrj"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "c_stdlib_stub",
+                "pkgconf"
+              ]
+            },
+            "script": [
+              "seams --version",
+              "seams --help",
+              "seams --features | grep '^rgsafemath.*enabled'",
+              "test \"$(pkg-config --modversion seams)\" = \"${{ version }}\"",
+              "pkg-config --exists --print-errors seams-core",
+              "pkg-config --exists --print-errors seams-lang",
+              "pkg-config --print-requires seams-core | grep '^linkcell'",
+              "test \"$(pkg-config --variable=rgsafemath_version seams)\" = \"0.9.0\"",
+              "${CC} ${CFLAGS} -std=c11 docs/examples/quickstart.c $(pkg-config --cflags --libs seams) -lm ${LDFLAGS} -Wl,-rpath,${PREFIX}/lib -o quickstart",
+              "./quickstart",
+              "test \"$(seams chill-plus input/traj/ice1h.lammpstrj)\" = \"nop 128 hexagonal 128\"",
+              "test \"$(seams cages input/traj/ice1h.lammpstrj)\" = \"nop 128 graph seeded hexagonal 128 cubic 0 both 0 water 0\"",
+              "test \"$(seams cluster input/traj/ice1h.lammpstrj)\" = \"nop 128 largest 127 subset 128 percolation 0.992188\"",
+              "test \"$(nucleation-pathway input/traj/ice1h.lammpstrj --out nucleation.tsv --summary nucleation.summary 2>&1)\" = \"frame 1 nop 128 chill 128 ovito 128 q6 128 sym 128 n6 256\"",
+              "test \"$(awk '$1 == \"molecules\" {print $2}' nucleation.summary)\" = \"128\"",
+              "test \"$(science-front nucleation input/traj/ice1h.lammpstrj --out-dir front 2>&1)\" = \"nucleus frame 1 ext 128 core 128 q6 128 shell 128\"",
+              "test -s front/nucleation-summary.csv",
+              "for mode in fp64 dot2 repro ozaki-i ozaki-ii; do\n  census=$(SEAMS_PRODUCT=\"$mode\" SEAMS_SUM=repro seams chill-plus input/traj/ice1h.lammpstrj --type 1 --cutoff 3.5)\n  test \"$census\" = \"nop 128 hexagonal 128\" || exit 1\ndone\n"
+            ]
+          }
+        ],
+        "version": "2.20.3"
+      }
+    ],
+    "package": {
+      "name": "libseams",
+      "version": "2.20.3"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "cxx_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "meson >=1.3",
+        "ninja",
+        "pkgconf",
+        "python",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "eigen >=3.4.0,<5",
+        "linkcell >=0.8.8,<0.9",
+        "libhwy >=1.3.0",
+        "libgomp",
+        "llvm-openmp"
+      ],
+      "run": [
+        "eigen >=3.4.0,<5",
+        "libgomp",
+        "llvm-openmp"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "563f0d0fe8dfe24da77526d3b3170b0045913266d80be103493ab58af1e01a6e",
+      "url": "https://github.com/d-SEAMS/seams-core/releases/download/v2.20.3/seams-core-2.20.3.tar.gz"
+    }
+  },
+  "name": "libseams",
+  "osx_64_meta_yaml": {
+    "about": {
+      "description": "d-SEAMS (Deferred Structural Elucidation Analysis for Molecular\nSimulations) classifies ice, clathrates and interfaces in molecular\ndynamics trajectories. This package is the C++ engine (libyodaLib),\nthe stable C API (libseams, seams.h), the C ABI the language bindings\nlink (libseams_lang), and the seams command. The Python binding is\nthe separate pydseamslib package.",
+      "dev_url": "https://github.com/d-SEAMS/seams-core",
+      "doc_url": "https://docs.dseams.info/",
+      "home": "https://dseams.info/",
+      "license": "MIT AND BSD-3-Clause",
+      "license_family": "MIT AND BSD-3-Clause",
+      "license_file": "LICENSE",
+      "summary": "Structural analysis engine for molecular simulations of water and ice"
+    },
+    "build": {
+      "number": "0",
+      "run_exports": {
+        "weak": [
+          "libseams"
+        ]
+      }
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "HaoZeke"
+      ]
+    },
+    "outputs": [
+      {
+        "build": {
+          "run_exports": {
+            "weak": [
+              "libseams"
+            ]
+          }
+        },
+        "name": "libseams",
+        "requirements": {
+          "build": [
+            "c_compiler_stub",
+            "cxx_compiler_stub",
+            "rust_compiler_stub",
+            "c_stdlib_stub",
+            "meson >=1.3",
+            "ninja",
+            "pkgconf",
+            "python",
+            "cargo-bundle-licenses"
+          ],
+          "host": [
+            "eigen >=3.4.0,<5",
+            "linkcell >=0.8.8,<0.9",
+            "libhwy >=1.3.0",
+            "llvm-openmp"
+          ],
+          "run": [
+            "eigen >=3.4.0,<5",
+            "llvm-openmp"
+          ]
+        },
+        "tests": [
+          {
+            "package_contents": {
+              "bin": [
+                "seams",
+                "brine_front",
+                "science-front",
+                "nucleation-pathway"
+              ],
+              "files": {
+                "exists": [
+                  "lib/pkgconfig/seams.pc",
+                  "lib/pkgconfig/seams-core.pc",
+                  "lib/pkgconfig/seams-lang.pc",
+                  "lib/cmake/seams/seams-config.cmake",
+                  "lib/cmake/seams/seams-config-version.cmake"
+                ],
+                "not_exists": [
+                  "lib/libbackward-cpp*",
+                  "include/backward/backward.hpp",
+                  "lib/liblinkcell*"
+                ]
+              },
+              "include": [
+                "seams.h",
+                "seams.hpp",
+                "seams_version.h",
+                "seams/seams_lang.h"
+              ],
+              "lib": [
+                "seams",
+                "seams_lang",
+                "yodaLib"
+              ]
+            }
+          },
+          {
+            "files": {
+              "source": [
+                "docs/examples/quickstart.c",
+                "input/traj/ice1h.lammpstrj"
+              ]
+            },
+            "requirements": {
+              "run": [
+                "c_compiler_stub",
+                "c_stdlib_stub",
+                "pkgconf"
+              ]
+            },
+            "script": [
+              "seams --version",
+              "seams --help",
+              "seams --features | grep '^rgsafemath.*enabled'",
+              "test \"$(pkg-config --modversion seams)\" = \"${{ version }}\"",
+              "pkg-config --exists --print-errors seams-core",
+              "pkg-config --exists --print-errors seams-lang",
+              "pkg-config --print-requires seams-core | grep '^linkcell'",
+              "test \"$(pkg-config --variable=rgsafemath_version seams)\" = \"0.9.0\"",
+              "${CC} ${CFLAGS} -std=c11 docs/examples/quickstart.c $(pkg-config --cflags --libs seams) -lm ${LDFLAGS} -Wl,-rpath,${PREFIX}/lib -o quickstart",
+              "./quickstart",
+              "test \"$(seams chill-plus input/traj/ice1h.lammpstrj)\" = \"nop 128 hexagonal 128\"",
+              "test \"$(seams cages input/traj/ice1h.lammpstrj)\" = \"nop 128 graph seeded hexagonal 128 cubic 0 both 0 water 0\"",
+              "test \"$(seams cluster input/traj/ice1h.lammpstrj)\" = \"nop 128 largest 127 subset 128 percolation 0.992188\"",
+              "test \"$(nucleation-pathway input/traj/ice1h.lammpstrj --out nucleation.tsv --summary nucleation.summary 2>&1)\" = \"frame 1 nop 128 chill 128 ovito 128 q6 128 sym 128 n6 256\"",
+              "test \"$(awk '$1 == \"molecules\" {print $2}' nucleation.summary)\" = \"128\"",
+              "test \"$(science-front nucleation input/traj/ice1h.lammpstrj --out-dir front 2>&1)\" = \"nucleus frame 1 ext 128 core 128 q6 128 shell 128\"",
+              "test -s front/nucleation-summary.csv",
+              "for mode in fp64 dot2 repro ozaki-i ozaki-ii; do\n  census=$(SEAMS_PRODUCT=\"$mode\" SEAMS_SUM=repro seams chill-plus input/traj/ice1h.lammpstrj --type 1 --cutoff 3.5)\n  test \"$census\" = \"nop 128 hexagonal 128\" || exit 1\ndone\n"
+            ]
+          }
+        ],
+        "version": "2.20.3"
+      }
+    ],
+    "package": {
+      "name": "libseams",
+      "version": "2.20.3"
+    },
+    "requirements": {
+      "build": [
+        "c_compiler_stub",
+        "cxx_compiler_stub",
+        "rust_compiler_stub",
+        "c_stdlib_stub",
+        "meson >=1.3",
+        "ninja",
+        "pkgconf",
+        "python",
+        "cargo-bundle-licenses"
+      ],
+      "host": [
+        "eigen >=3.4.0,<5",
+        "linkcell >=0.8.8,<0.9",
+        "libhwy >=1.3.0",
+        "llvm-openmp"
+      ],
+      "run": [
+        "eigen >=3.4.0,<5",
+        "llvm-openmp"
+      ]
+    },
+    "schema_version": 1,
+    "source": {
+      "sha256": "563f0d0fe8dfe24da77526d3b3170b0045913266d80be103493ab58af1e01a6e",
+      "url": "https://github.com/d-SEAMS/seams-core/releases/download/v2.20.3/seams-core-2.20.3.tar.gz"
+    }
+  },
+  "osx_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cxx_compiler_stub",
+        "meson",
+        "ninja",
+        "pkgconf",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "eigen",
+        "libhwy",
+        "linkcell",
+        "llvm-openmp"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "eigen",
+        "llvm-openmp"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "pkgconf"
+      ]
+    }
+  },
+  "outputs_names": {
+    "__set__": true,
+    "elements": [
+      "libseams"
+    ]
+  },
+  "parsing_error": false,
+  "platforms": [
+    "linux_64",
+    "osx_64"
+  ],
+  "pr_info": {
+    "__lazy_json__": "pr_info/libseams.json"
+  },
+  "raw_meta_yaml": "schema_version: 1\n\ncontext:\n  version: \"2.20.3\"\n\npackage:\n  name: libseams\n  version: ${{ version }}\n\nsource:\n  url: https://github.com/d-SEAMS/seams-core/releases/download/v${{ version }}/seams-core-${{ version }}.tar.gz\n  sha256: 563f0d0fe8dfe24da77526d3b3170b0045913266d80be103493ab58af1e01a6e\n\nbuild:\n  number: 0\n  # Python is a build helper. It is not part of the library.\n  variant:\n    ignore_keys:\n      - python\n  # The Windows port of the engine is not done. packaging/yggdrasil\n  # excludes Windows for that reason, and this recipe follows it.\n  skip:\n    - win\n\nrequirements:\n  build:\n    - ${{ compiler('c') }}\n    - ${{ compiler('cxx') }}\n    # rgsafemath, the arithmetic library inside libyodaLib, is Rust.\n    - ${{ compiler('rust') }}\n    - ${{ stdlib('c') }}\n    - meson >=1.3\n    - ninja\n    - pkgconf\n    - python\n    - cargo-bundle-licenses\n  host:\n    - eigen >=3.4.0,<5\n    - linkcell >=0.8.8,<0.9\n    - libhwy >=1.3.0\n    - if: linux\n      then:\n        - libgomp\n    - if: osx\n      then:\n        - llvm-openmp\n  run:\n    # seams-core.pc requires eigen3. The headers are not linked into\n    # the shared libraries, so eigen's own run exports do not fire.\n    - eigen >=3.4.0,<5\n    - if: linux\n      then:\n        - libgomp\n    - if: osx\n      then:\n        - llvm-openmp\n  run_exports:\n    - ${{ pin_subpackage('libseams', upper_bound='x.x') }}\n  ignore_run_exports:\n    from_package:\n      # The kernel is compiled from Highway's headers and calls no library function.\n      - libhwy\n\ntests:\n  - package_contents:\n      lib:\n        - seams\n        - seams_lang\n        - yodaLib\n      include:\n        - seams.h\n        - seams.hpp\n        - seams_version.h\n        - seams/seams_lang.h\n      bin:\n        - seams\n        - brine_front\n        - science-front\n        - nucleation-pathway\n      files:\n        exists:\n          - lib/pkgconfig/seams.pc\n          - lib/pkgconfig/seams-core.pc\n          - lib/pkgconfig/seams-lang.pc\n          - lib/cmake/seams/seams-config.cmake\n          - lib/cmake/seams/seams-config-version.cmake\n        not_exists:\n          - lib/libbackward-cpp*\n          - include/backward/backward.hpp\n          - lib/liblinkcell*\n  - files:\n      source:\n        - docs/examples/quickstart.c\n        - input/traj/ice1h.lammpstrj\n    requirements:\n      run:\n        - ${{ compiler('c') }}\n        - ${{ stdlib('c') }}\n        - pkgconf\n    script:\n      - seams --version\n      - seams --help\n      - seams --features | grep '^rgsafemath.*enabled'\n      - test \"$(pkg-config --modversion seams)\" = \"${{ version }}\"\n      - pkg-config --exists --print-errors seams-core\n      - pkg-config --exists --print-errors seams-lang\n      - pkg-config --print-requires seams-core | grep '^linkcell'\n      - test \"$(pkg-config --variable=rgsafemath_version seams)\" = \"0.9.0\"\n      - ${CC} ${CFLAGS} -std=c11 docs/examples/quickstart.c $(pkg-config --cflags --libs seams) -lm ${LDFLAGS} -Wl,-rpath,${PREFIX}/lib -o quickstart\n      - ./quickstart\n      - test \"$(seams chill-plus input/traj/ice1h.lammpstrj)\" = \"nop 128 hexagonal 128\"\n      - test \"$(seams cages input/traj/ice1h.lammpstrj)\" = \"nop 128 graph seeded hexagonal 128 cubic 0 both 0 water 0\"\n      - test \"$(seams cluster input/traj/ice1h.lammpstrj)\" = \"nop 128 largest 127 subset 128 percolation 0.992188\"\n      - test \"$(nucleation-pathway input/traj/ice1h.lammpstrj --out nucleation.tsv --summary nucleation.summary 2>&1)\" = \"frame 1 nop 128 chill 128 ovito 128 q6 128 sym 128 n6 256\"\n      - test \"$(awk '$1 == \"molecules\" {print $2}' nucleation.summary)\" = \"128\"\n      - test \"$(science-front nucleation input/traj/ice1h.lammpstrj --out-dir front 2>&1)\" = \"nucleus frame 1 ext 128 core 128 q6 128 shell 128\"\n      - test -s front/nucleation-summary.csv\n      # Every arithmetic mode classifies the crystal the same way.\n      - |\n        for mode in fp64 dot2 repro ozaki-i ozaki-ii; do\n          census=$(SEAMS_PRODUCT=\"$mode\" SEAMS_SUM=repro seams chill-plus input/traj/ice1h.lammpstrj --type 1 --cutoff 3.5)\n          test \"$census\" = \"nop 128 hexagonal 128\" || exit 1\n        done\n\nabout:\n  homepage: https://dseams.info\n  repository: https://github.com/d-SEAMS/seams-core\n  documentation: https://docs.dseams.info\n  license: MIT AND BSD-3-Clause\n  license_file:\n    - LICENSE\n    - third_party/argum/LICENSE\n    - subprojects/backward-cpp-1.6/LICENSE.txt\n    - subprojects/rgsafemath/LICENSE\n    - THIRDPARTY.yml\n  summary: Structural analysis engine for molecular simulations of water and ice\n  description: |\n    d-SEAMS (Deferred Structural Elucidation Analysis for Molecular\n    Simulations) classifies ice, clathrates and interfaces in molecular\n    dynamics trajectories. This package is the C++ engine (libyodaLib),\n    the stable C API (libseams, seams.h), the C ABI the language bindings\n    link (libseams_lang), and the seams command. The Python binding is\n    the separate pydseamslib package.\n\nextra:\n  recipe-maintainers:\n    - HaoZeke\n",
+  "req": {
+    "__set__": true,
+    "elements": [
+      "c_compiler_stub",
+      "c_stdlib_stub",
+      "cargo-bundle-licenses",
+      "cxx_compiler_stub",
+      "eigen",
+      "libgomp",
+      "libhwy",
+      "linkcell",
+      "llvm-openmp",
+      "meson",
+      "ninja",
+      "pkgconf",
+      "python",
+      "rust_compiler_stub"
+    ]
+  },
+  "requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cxx_compiler_stub",
+        "meson",
+        "ninja",
+        "pkgconf",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "ctng-compilers",
+        "cxx_compiler_stub",
+        "eigen",
+        "libgomp",
+        "libhwy",
+        "linkcell",
+        "llvm-openmp",
+        "openmp"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "ctng-compilers",
+        "cxx_compiler_stub",
+        "eigen",
+        "libgomp",
+        "llvm-openmp",
+        "openmp"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "pkgconf"
+      ]
+    }
+  },
+  "strong_exports": false,
+  "total_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "cargo-bundle-licenses",
+        "cxx_compiler_stub",
+        "meson >=1.3",
+        "ninja",
+        "pkgconf",
+        "python",
+        "rust_compiler_stub"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "eigen >=3.4.0,<5",
+        "libgomp",
+        "libhwy >=1.3.0",
+        "linkcell >=0.8.8,<0.9",
+        "llvm-openmp"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "eigen >=3.4.0,<5",
+        "libgomp",
+        "llvm-openmp"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": [
+        "c_compiler_stub",
+        "c_stdlib_stub",
+        "pkgconf"
+      ]
+    }
+  },
+  "url": "https://github.com/d-SEAMS/seams-core/releases/download/v2.20.3/seams-core-2.20.3.tar.gz",
+  "version": "2.20.3",
+  "version_pr_info": {
+    "__lazy_json__": "version_pr_info/libseams.json"
+  }
 }
