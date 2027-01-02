@@ -1,7 +1,7 @@
 {
   "archived": false,
   "branch": "main",
-  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngsl:\n- '2.8'\nscotch:\n- 7.0.18\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
+  "ci_support_linux_64_.yaml": "DOCKER_PLATFORM:\n- linux/amd64\nc_compiler:\n- gcc\nc_compiler_version:\n- '15'\nc_stdlib:\n- sysroot\nc_stdlib_version:\n- '2.17'\nchannel_sources:\n- conda-forge\nchannel_targets:\n- conda-forge main\ncxx_compiler:\n- gxx\ncxx_compiler_version:\n- '15'\ndocker_image:\n- quay.io/condaforge/linux-anvil-x86_64:alma10\ngsl:\n- '2.8'\nhdf5:\n- 1.14.6\nscotch:\n- 7.0.18\ntarget_platform:\n- linux-64\nzip_keys:\n- - c_compiler_version\n  - cxx_compiler_version\n",
   "ci_support_migrations": {
     "gsl28": {
       "migration_number": 1,
@@ -29,8 +29,8 @@
       "osx_arm64": "default"
     }
   },
-  "feedstock_hash": "dac329a0b0b568fb12217bcc0eed5f88699cfa73",
-  "feedstock_hash_ts": 1797070432,
+  "feedstock_hash": "30dc37fcddfe2d16624413309776486aa0254225",
+  "feedstock_hash_ts": 1798878823,
   "feedstock_name": "neper",
   "hash_type": "sha256",
   "linux_64_meta_yaml": {
@@ -45,10 +45,10 @@
         "CREDITS",
         "src/contrib/muparser/LICENSE"
       ],
-      "summary": "Neper is a software package for polycrystal generation and meshing."
+      "summary": "Neper is a software package for polycrystal generation, meshing and post-processing."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -59,19 +59,20 @@
     },
     "package": {
       "name": "neper",
-      "version": "7.0.1"
+      "version": "8.0.0"
     },
     "requirements": {
       "build": [
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "make"
+        "make",
+        "cmake"
       ],
       "host": [
         "libgomp",
         "gmsh >=4.9",
+        "hdf5",
         "gsl",
         "scotch"
       ],
@@ -79,13 +80,15 @@
         "gmsh",
         "gsl",
         "scotch",
-        "povray"
+        "povray",
+        "matplotlib-base",
+        "ffmpeg"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807",
-      "url": "https://github.com/neperfepx/neper/archive/v7.0.1.tar.gz"
+      "sha256": "d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff",
+      "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -97,8 +100,16 @@
         "test -f n10.msh",
         "neper -M n10.tess -part 2 -o n10p",
         "grep -q NodePart n10p.msh",
+        "neper -T -n 10 -for h5 -o n10h",
+        "neper -M n10h.h5",
+        "neper -S n10h.h5 -format sim -o n10h",
+        "test -f n10h.sim/inputs/n10h.msh",
         "neper -V n10.tess,n10.msh -print img",
-        "test -f img.png"
+        "test -f img.png",
+        "neper -V n10.tess -space pf -crysym cubic -print pf",
+        "test -f pf.png",
+        "neper -V n10h.h5 -step all -imageformat gif -print anim",
+        "test -f anim.gif"
       ]
     }
   },
@@ -118,6 +129,7 @@
       "elements": [
         "gmsh",
         "gsl",
+        "hdf5",
         "libgomp",
         "scotch"
       ]
@@ -125,8 +137,10 @@
     "run": {
       "__set__": true,
       "elements": [
+        "ffmpeg",
         "gmsh",
         "gsl",
+        "matplotlib-base",
         "povray",
         "scotch"
       ]
@@ -148,10 +162,10 @@
         "CREDITS",
         "src/contrib/muparser/LICENSE"
       ],
-      "summary": "Neper is a software package for polycrystal generation and meshing."
+      "summary": "Neper is a software package for polycrystal generation, meshing and post-processing."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -162,19 +176,24 @@
     },
     "package": {
       "name": "neper",
-      "version": "7.0.1"
+      "version": "8.0.0"
     },
     "requirements": {
       "build": [
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
+        "make",
         "cmake",
-        "make"
+        "m2w64_c_compiler_stub",
+        "m2w64_cxx_compiler_stub",
+        "m2w64_c_stdlib_stub",
+        "ninja"
       ],
       "host": [
         "libgomp",
         "gmsh >=4.9",
+        "hdf5",
         "gsl",
         "scotch",
         "llvm-openmp"
@@ -183,13 +202,16 @@
         "gmsh",
         "gsl",
         "scotch",
-        "povray"
+        "povray",
+        "matplotlib-base",
+        "ffmpeg",
+        "pyvista"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807",
-      "url": "https://github.com/neperfepx/neper/archive/v7.0.1.tar.gz"
+      "sha256": "d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff",
+      "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -201,8 +223,20 @@
         "test -f n10.msh",
         "neper -M n10.tess -part 2 -o n10p",
         "grep -q NodePart n10p.msh",
+        "neper -T -n 10 -for h5 -o n10h",
+        "neper -M n10h.h5",
+        "neper -S n10h.h5 -format sim -o n10h",
+        "test -f n10h.sim/inputs/n10h.msh",
         "neper -V n10.tess,n10.msh -print img",
-        "test -f img.png"
+        "test -f img.png",
+        "neper -V n10.tess -space pf -crysym cubic -print pf",
+        "test -f pf.png",
+        "neper -V n10h.h5 -step all -imageformat gif -print anim",
+        "test -f anim.gif",
+        "if not exist n10.msh exit 1",
+        "findstr /c:NodePart n10p.msh",
+        "if not exist n10h.sim\\inputs\\n10h.msh exit 1",
+        "if not exist pf.png exit 1"
       ]
     }
   },
@@ -219,10 +253,10 @@
         "CREDITS",
         "src/contrib/muparser/LICENSE"
       ],
-      "summary": "Neper is a software package for polycrystal generation and meshing."
+      "summary": "Neper is a software package for polycrystal generation, meshing and post-processing."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -233,19 +267,20 @@
     },
     "package": {
       "name": "neper",
-      "version": "7.0.1"
+      "version": "8.0.0"
     },
     "requirements": {
       "build": [
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "make"
+        "make",
+        "cmake"
       ],
       "host": [
         "llvm-openmp",
         "gmsh >=4.9",
+        "hdf5",
         "gsl",
         "scotch"
       ],
@@ -253,13 +288,15 @@
         "gmsh",
         "gsl",
         "scotch",
-        "povray"
+        "povray",
+        "matplotlib-base",
+        "ffmpeg"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807",
-      "url": "https://github.com/neperfepx/neper/archive/v7.0.1.tar.gz"
+      "sha256": "d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff",
+      "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -271,8 +308,16 @@
         "test -f n10.msh",
         "neper -M n10.tess -part 2 -o n10p",
         "grep -q NodePart n10p.msh",
+        "neper -T -n 10 -for h5 -o n10h",
+        "neper -M n10h.h5",
+        "neper -S n10h.h5 -format sim -o n10h",
+        "test -f n10h.sim/inputs/n10h.msh",
         "neper -V n10.tess,n10.msh -print img",
-        "test -f img.png"
+        "test -f img.png",
+        "neper -V n10.tess -space pf -crysym cubic -print pf",
+        "test -f pf.png",
+        "neper -V n10h.h5 -step all -imageformat gif -print anim",
+        "test -f anim.gif"
       ]
     }
   },
@@ -292,6 +337,7 @@
       "elements": [
         "gmsh",
         "gsl",
+        "hdf5",
         "llvm-openmp",
         "scotch"
       ]
@@ -299,8 +345,10 @@
     "run": {
       "__set__": true,
       "elements": [
+        "ffmpeg",
         "gmsh",
         "gsl",
+        "matplotlib-base",
         "povray",
         "scotch"
       ]
@@ -322,10 +370,10 @@
         "CREDITS",
         "src/contrib/muparser/LICENSE"
       ],
-      "summary": "Neper is a software package for polycrystal generation and meshing."
+      "summary": "Neper is a software package for polycrystal generation, meshing and post-processing."
     },
     "build": {
-      "number": "1"
+      "number": "0"
     },
     "extra": {
       "recipe-maintainers": [
@@ -336,19 +384,20 @@
     },
     "package": {
       "name": "neper",
-      "version": "7.0.1"
+      "version": "8.0.0"
     },
     "requirements": {
       "build": [
         "c_compiler_stub",
         "cxx_compiler_stub",
         "c_stdlib_stub",
-        "cmake",
-        "make"
+        "make",
+        "cmake"
       ],
       "host": [
         "llvm-openmp",
         "gmsh >=4.9",
+        "hdf5",
         "gsl",
         "scotch"
       ],
@@ -356,13 +405,15 @@
         "gmsh",
         "gsl",
         "scotch",
-        "povray"
+        "povray",
+        "matplotlib-base",
+        "ffmpeg"
       ]
     },
     "schema_version": 0,
     "source": {
-      "sha256": "af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807",
-      "url": "https://github.com/neperfepx/neper/archive/v7.0.1.tar.gz"
+      "sha256": "d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff",
+      "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz"
     },
     "test": {
       "commands": [
@@ -374,8 +425,16 @@
         "test -f n10.msh",
         "neper -M n10.tess -part 2 -o n10p",
         "grep -q NodePart n10p.msh",
+        "neper -T -n 10 -for h5 -o n10h",
+        "neper -M n10h.h5",
+        "neper -S n10h.h5 -format sim -o n10h",
+        "test -f n10h.sim/inputs/n10h.msh",
         "neper -V n10.tess,n10.msh -print img",
-        "test -f img.png"
+        "test -f img.png",
+        "neper -V n10.tess -space pf -crysym cubic -print pf",
+        "test -f pf.png",
+        "neper -V n10h.h5 -step all -imageformat gif -print anim",
+        "test -f anim.gif"
       ]
     }
   },
@@ -395,6 +454,7 @@
       "elements": [
         "gmsh",
         "gsl",
+        "hdf5",
         "llvm-openmp",
         "scotch"
       ]
@@ -402,8 +462,10 @@
     "run": {
       "__set__": true,
       "elements": [
+        "ffmpeg",
         "gmsh",
         "gsl",
+        "matplotlib-base",
         "povray",
         "scotch"
       ]
@@ -423,12 +485,13 @@
   "platforms": [
     "linux_64",
     "osx_64",
-    "osx_arm64"
+    "osx_arm64",
+    "win_64"
   ],
   "pr_info": {
     "__lazy_json__": "pr_info/neper.json"
   },
-  "raw_meta_yaml": "{% set name = \"neper\" %}\n{% set version = \"7.0.1\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://github.com/neperfepx/neper/archive/v{{ version }}.tar.gz\n  sha256: af52494ea343df596f99303a8ebf1f2aef8acf63c00b2c7c90afccdcb7e80807\n\nbuild:\n  number: 1\n  skip: true  # [win]\n\nrequirements:\n  build:\n    - {{ compiler('c') }}\n    - {{ compiler('cxx') }}\n    - {{ stdlib('c') }}\n    - cmake\n    - make\n  host:\n    - llvm-openmp  # [osx]\n    - libgomp  # [linux]\n    # Gmsh library (libgmsh and gmshc.h), mandatory since Neper 7.0.0\n    - gmsh >=4.9\n    - gsl\n    - scotch\n  run:\n    # the Gmsh library changes name (soname) at each minor version\n    - {{ pin_compatible('gmsh', max_pin='x.x') }}\n    - gsl\n    - scotch\n    # image generation (neper -V)\n    - povray\n\ntest:\n  commands:\n    - test -f $PREFIX/bin/neper\n    - test -f $PREFIX/bin/orilib\n    - neper --version  # [build_platform == target_platform]\n    - neper -T -n 10 -reg 1 -o n10  # [build_platform == target_platform]\n    - neper -M n10.tess  # [build_platform == target_platform]\n    - test -f n10.msh  # [build_platform == target_platform]\n    - neper -M n10.tess -part 2 -o n10p  # [build_platform == target_platform]\n    - grep -q NodePart n10p.msh  # [build_platform == target_platform]\n    - neper -V n10.tess,n10.msh -print img  # [build_platform == target_platform]\n    - test -f img.png  # [build_platform == target_platform]\n\nabout:\n  home: https://neper.info/\n  license: GPL-3.0-only\n  license_family: GPL\n  license_file:\n    - COPYING\n    - CREDITS\n    - src/contrib/muparser/LICENSE\n  summary: Neper is a software package for polycrystal generation and meshing.\n  doc_url: https://neper.info/doc/\n  dev_url: https://github.com/neperfepx/neper\n\nextra:\n  recipe-maintainers:\n    - npavlovikj\n    - lang-m\n    - rquey\n",
+  "raw_meta_yaml": "{% set name = \"neper\" %}\n{% set version = \"8.0.0\" %}\n\npackage:\n  name: {{ name|lower }}\n  version: {{ version }}\n\nsource:\n  url: https://github.com/neperfepx/neper/archive/v{{ version }}.tar.gz\n  sha256: d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff\n\nbuild:\n  number: 0\n\nrequirements:\n  build:\n    - {{ compiler('c') }}  # [unix]\n    - {{ compiler('cxx') }}  # [unix]\n    - {{ stdlib('c') }}  # [unix]\n    - make  # [unix]\n    # Windows: MinGW-w64 GCC, with OpenMP\n    - {{ compiler('m2w64_c') }}  # [win]\n    - {{ compiler('m2w64_cxx') }}  # [win]\n    - {{ stdlib('m2w64_c') }}  # [win]\n    - ninja  # [win]\n    - cmake\n  host:\n    - llvm-openmp  # [osx]\n    - libgomp  # [linux]\n    # Gmsh library (libgmsh and gmshc.h), mandatory since Neper 7.0.0\n    - gmsh >=4.9\n    # HDF5 and GSL libraries, mandatory since Neper 8.0.0\n    - hdf5\n    - gsl\n    # (Windows: built in, as the package is a static MSVC library)\n    - scotch  # [unix]\n  run:\n    # the Gmsh library changes name (soname) at each minor version\n    - {{ pin_compatible('gmsh', max_pin='x.x') }}\n    - gsl\n    - scotch  # [unix]\n    # image generation (neper -V): real space (POV-Ray; on Windows, where it\n    # is not available, PyVista), pole figures and graphs\n    - povray  # [unix]\n    - pyvista  # [win]\n    - matplotlib-base\n    # animations (neper -V -imageformat gif and mp4)\n    - ffmpeg\n\ntest:\n  commands:\n    - test -f $PREFIX/bin/neper  # [unix]\n    - test -f $PREFIX/bin/orilib  # [unix]\n    - neper --version  # [build_platform == target_platform]\n    - neper -T -n 10 -reg 1 -o n10  # [build_platform == target_platform]\n    - neper -M n10.tess  # [build_platform == target_platform]\n    - test -f n10.msh  # [unix and build_platform == target_platform]\n    - if not exist n10.msh exit 1  # [win]\n    - neper -M n10.tess -part 2 -o n10p  # [build_platform == target_platform]\n    - grep -q NodePart n10p.msh  # [unix and build_platform == target_platform]\n    - findstr /c:NodePart n10p.msh  # [win]\n    # HDF5 simulation file, written and read\n    - neper -T -n 10 -for h5 -o n10h  # [build_platform == target_platform]\n    - neper -M n10h.h5  # [build_platform == target_platform]\n    - neper -S n10h.h5 -format sim -o n10h  # [build_platform == target_platform]\n    - test -f n10h.sim/inputs/n10h.msh  # [unix and build_platform == target_platform]\n    - if not exist n10h.sim\\inputs\\n10h.msh exit 1  # [win]\n    # images and animation\n    - neper -V n10.tess,n10.msh -print img  # [unix and build_platform == target_platform]\n    - test -f img.png  # [unix and build_platform == target_platform]\n    - neper -V n10.tess -space pf -crysym cubic -print pf  # [build_platform == target_platform]\n    - test -f pf.png  # [unix and build_platform == target_platform]\n    - if not exist pf.png exit 1  # [win]\n    # (not on Windows: conda-forge's Windows machines have no OpenGL for PyVista)\n    - neper -V n10h.h5 -step all -imageformat gif -print anim  # [unix and build_platform == target_platform]\n    - test -f anim.gif  # [unix and build_platform == target_platform]\n\nabout:\n  home: https://neper.info/\n  license: GPL-3.0-only\n  license_family: GPL\n  license_file:\n    - COPYING\n    - CREDITS\n    - src/contrib/muparser/LICENSE\n  summary: Neper is a software package for polycrystal generation, meshing and post-processing.\n  doc_url: https://neper.info/doc/\n  dev_url: https://github.com/neperfepx/neper\n\nextra:\n  recipe-maintainers:\n    - npavlovikj\n    - lang-m\n    - rquey\n",
   "req": {
     "__set__": true,
     "elements": [
@@ -436,12 +499,20 @@
       "c_stdlib_stub",
       "cmake",
       "cxx_compiler_stub",
+      "ffmpeg",
       "gmsh",
       "gsl",
+      "hdf5",
       "libgomp",
       "llvm-openmp",
+      "m2w64_c_compiler_stub",
+      "m2w64_c_stdlib_stub",
+      "m2w64_cxx_compiler_stub",
       "make",
+      "matplotlib-base",
+      "ninja",
       "povray",
+      "pyvista",
       "scotch"
     ]
   },
@@ -453,7 +524,11 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "m2w64_c_compiler_stub",
+        "m2w64_c_stdlib_stub",
+        "m2w64_cxx_compiler_stub",
+        "make",
+        "ninja"
       ]
     },
     "host": {
@@ -465,6 +540,7 @@
         "cxx_compiler_stub",
         "gmsh",
         "gsl",
+        "hdf5",
         "libgomp",
         "llvm-openmp",
         "openmp",
@@ -478,10 +554,13 @@
         "c_stdlib_stub",
         "ctng-compilers",
         "cxx_compiler_stub",
+        "ffmpeg",
         "gmsh",
         "gsl",
+        "matplotlib-base",
         "openmp",
         "povray",
+        "pyvista",
         "scotch"
       ]
     },
@@ -499,7 +578,11 @@
         "c_stdlib_stub",
         "cmake",
         "cxx_compiler_stub",
-        "make"
+        "m2w64_c_compiler_stub",
+        "m2w64_c_stdlib_stub",
+        "m2w64_cxx_compiler_stub",
+        "make",
+        "ninja"
       ]
     },
     "host": {
@@ -507,6 +590,7 @@
       "elements": [
         "gmsh >=4.9",
         "gsl",
+        "hdf5",
         "libgomp",
         "llvm-openmp",
         "scotch"
@@ -515,9 +599,12 @@
     "run": {
       "__set__": true,
       "elements": [
+        "ffmpeg",
         "gmsh",
         "gsl",
+        "matplotlib-base",
         "povray",
+        "pyvista",
         "scotch"
       ]
     },
@@ -526,9 +613,114 @@
       "elements": []
     }
   },
-  "url": "https://github.com/neperfepx/neper/archive/v7.0.1.tar.gz",
-  "version": "7.0.1",
+  "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz",
+  "version": "8.0.0",
   "version_pr_info": {
     "__lazy_json__": "version_pr_info/neper.json"
+  },
+  "win_64_meta_yaml": {
+    "about": {
+      "dev_url": "https://github.com/neperfepx/neper",
+      "doc_url": "https://neper.info/doc/",
+      "home": "https://neper.info/",
+      "license": "GPL-3.0-only",
+      "license_family": "GPL",
+      "license_file": [
+        "COPYING",
+        "CREDITS",
+        "src/contrib/muparser/LICENSE"
+      ],
+      "summary": "Neper is a software package for polycrystal generation, meshing and post-processing."
+    },
+    "build": {
+      "number": "0"
+    },
+    "extra": {
+      "recipe-maintainers": [
+        "npavlovikj",
+        "lang-m",
+        "rquey"
+      ]
+    },
+    "package": {
+      "name": "neper",
+      "version": "8.0.0"
+    },
+    "requirements": {
+      "build": [
+        "m2w64_c_compiler_stub",
+        "m2w64_cxx_compiler_stub",
+        "m2w64_c_stdlib_stub",
+        "ninja",
+        "cmake"
+      ],
+      "host": [
+        "gmsh >=4.9",
+        "hdf5",
+        "gsl"
+      ],
+      "run": [
+        "gmsh",
+        "gsl",
+        "pyvista",
+        "matplotlib-base",
+        "ffmpeg"
+      ]
+    },
+    "schema_version": 0,
+    "source": {
+      "sha256": "d0f6e5168d33ac57fd3fc678a1a7b0a049058408f6d137fe1cfba2e5b5a152ff",
+      "url": "https://github.com/neperfepx/neper/archive/v8.0.0.tar.gz"
+    },
+    "test": {
+      "commands": [
+        "neper --version",
+        "neper -T -n 10 -reg 1 -o n10",
+        "neper -M n10.tess",
+        "if not exist n10.msh exit 1",
+        "neper -M n10.tess -part 2 -o n10p",
+        "findstr /c:NodePart n10p.msh",
+        "neper -T -n 10 -for h5 -o n10h",
+        "neper -M n10h.h5",
+        "neper -S n10h.h5 -format sim -o n10h",
+        "if not exist n10h.sim\\inputs\\n10h.msh exit 1",
+        "neper -V n10.tess -space pf -crysym cubic -print pf",
+        "if not exist pf.png exit 1"
+      ]
+    }
+  },
+  "win_64_requirements": {
+    "build": {
+      "__set__": true,
+      "elements": [
+        "cmake",
+        "m2w64_c_compiler_stub",
+        "m2w64_c_stdlib_stub",
+        "m2w64_cxx_compiler_stub",
+        "ninja"
+      ]
+    },
+    "host": {
+      "__set__": true,
+      "elements": [
+        "gmsh",
+        "gsl",
+        "hdf5"
+      ]
+    },
+    "run": {
+      "__set__": true,
+      "elements": [
+        "ffmpeg",
+        "gmsh",
+        "gsl",
+        "matplotlib-base",
+        "pyvista"
+      ]
+    },
+    "test": {
+      "__set__": true,
+      "elements": []
+    }
   }
 }
